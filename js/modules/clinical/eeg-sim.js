@@ -378,17 +378,21 @@ S("pop", {title:"Electrode pop", seed:23,
 
 S("wicket", {title:"Wicket spikes", seed:24,
   events:[[0.1,"Drowsy, 64-year-old"]],
-  ann:[{t0:0.95,t1:1.95,el:["F7","T7","P7"],label:"Wicket train, 8–9 Hz"},{t0:3.6,t1:3.85,el:["T7"],label:"Single wicket"},{t0:4.4,t1:4.65,el:["T7"],label:"Single wicket"},
-    {t0:5.75,t1:6.55,el:["F8","T8","P8"],label:"Right side too"},{t0:7.35,t1:8.75,el:["F7","T7","P7"],label:"Same shape, no slow wave after"}],
-  look:"Trains of arch-shaped 8–9 Hz waves in the left mid-temporal channels during drowsiness, single 'wickets' at about 3.7 and 4.5 seconds, and a shorter run on the right. No after-going slow wave; the background carries on undisturbed.",
+  ann:[{t0:1.05,t1:1.75,el:["F7","T7","P7"],label:"Wicket burst, 8–9 Hz, waxing and waning"},{t0:3.6,t1:3.85,el:["T7"],label:"Single wicket"},{t0:4.4,t1:4.65,el:["T7"],label:"Single wicket"},
+    {t0:5.85,t1:6.45,el:["F8","T8","P8"],label:"Right side too"},{t0:7.45,t1:8.25,el:["F7","T7","P7"],label:"Same shape, no slow wave after"}],
+  look:"Short bursts of 3–6 arch-shaped 8–9 Hz waves that build up and fade (a diamond-shaped outline) in the left mid-temporal channels during drowsiness, phase-reversing at T7; single 'wickets' at about 3.7 and 4.5 seconds, and a smaller burst on the right. They stand only a little above the background. No after-going slow wave; the background carries on undisturbed.",
   why:"A benign variant in adults over 30, and the most overcalled one. A single wicket can look like a spike, so compare it with the trains: same shape, no slow wave, no disruption.",
   gen(g) {
     g.drowsyBg();
     const wk = p => -(Math.cos(p) + 0.5 * Math.cos(2 * p)) / 1.5;
-    const L = g.rhythm(8.6, 46, {shape:wk, jitter:0.08, env:g.sumWin([[1.0,1.9],[7.4,8.7]], 0.25)});
-    [3.72, 4.52].forEach(t => { g.ag(L, t, 0.022, 0.03, -46); g.g1(L, t + 0.06, 0.03, 14); });
+    // Short waxing-and-waning bursts (diamond / lozenge envelope, 3–6 waves), only a little above the background
+    const burst = list => t => list.reduce((s, [c, sd, k]) => s + (k ?? 1) * Math.exp(-0.5 * ((t - c) / sd) ** 2), 0);
+    const L = g.rhythm(8.6, 38, {shape:wk, jitter:0.08, env:burst([[1.4, 0.12], [2.6, 0.08, 0.7], [7.85, 0.14]])});
+    // Single wickets: one arch of the same shape, its neighbours barely there, no slow wave after
+    [3.72, 4.52].forEach(t0 => { const i0 = Math.floor((t0 - 0.2) * g.FS), i1 = Math.ceil((t0 + 0.2) * g.FS);
+      for (let i = Math.max(0, i0); i <= Math.min(g.n - 1, i1); i++) { const d = i / g.FS - t0; L[i] += 34 * wk(2 * Math.PI * 8.6 * d) * Math.exp(-0.5 * (d / 0.05) ** 2); } });
     g.put([-1, 0.03], 0.32, L);
-    g.put([1, 0.03], 0.32, g.rhythm(9, 34, {shape:wk, jitter:0.08, env:t => g.win(t, 5.8, 6.5, 0.2)}));
+    g.put([1, 0.03], 0.32, g.rhythm(9, 30, {shape:wk, jitter:0.08, env:burst([[6.15, 0.11]])}));
   }});
 
 S("sss", {title:"Small sharp spikes", seed:25,
