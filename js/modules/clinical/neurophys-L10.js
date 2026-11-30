@@ -145,7 +145,7 @@ numbers:[
  {h:"Use the rapid-fire list", head:["Where","What"], rows:[
   ["Lesson 4","25 high-yield numbers across all levels"],
   ["Levels 1–9, Numbers to Know","The full tables with sources"],
-  ["Progress tab","Every value still marked VERIFY"]]}
+  ["Progress tab","Every value still flagged for checking"]]}
 ],
 
 cards:[

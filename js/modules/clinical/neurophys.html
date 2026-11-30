@@ -677,7 +677,7 @@ function verifyItems() {
   const out = [];
   META.forEach(m => { const d = m.d; if (!d) return;
     const has = s => /\bVERIFY\b/.test(String(s || ""));
-    const strip = s => String(s).replace(/<[^>]+>/g, "");
+    const strip = s => String(s).replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
     d.objectives.forEach(o => { if (has(o)) out.push([m, "Objective", strip(o)]); });
     d.lessons.forEach((l, i) => l.blocks.forEach(b => { const t = b.p || b.pearl || b.trap || b.key || b.h || (b.ul || b.ol || []).join(" · ") || (b.tbl ? b.tbl.rows.map(r => r.join(" | ")).join(" / ") : ""); if (has(t)) out.push([m, `Lesson ${i + 1}`, strip(t)]); }));
     (d.numbers || []).forEach(s => s.rows.forEach(r => { if (r.some(has)) out.push([m, `Numbers · ${strip(s.h)}`, strip(r.join(" | "))]); }));
