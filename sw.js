@@ -2,7 +2,7 @@
    Strategy: always try the network first (so you get updates right away),
    and fall back to the saved copy when offline or the network is too slow.
    When adding files in a later phase, add them to SHELL and bump CACHE_VERSION. */
-const CACHE_VERSION = 'v0.11.60';
+const CACHE_VERSION = 'v0.11.61';
 const CACHE = `life-dashboard-${CACHE_VERSION}`;
 const NETWORK_TIMEOUT_MS = 3500;
 
@@ -152,6 +152,14 @@ const SHELL = [
   'js/modules/clinical/neurophys-L4.js',
   'js/modules/clinical/neurophys-L5.js',
   'js/modules/clinical/neurophys-L6.js',
+  'js/modules/clinical/nsx-guide.html',
+  'js/modules/clinical/nsx-data.js',
+  'js/modules/clinical/nsx-figs.js',
+  'js/modules/clinical/nsx-l1.js',
+  'js/modules/clinical/nsx-l2.js',
+  'js/modules/clinical/nsx-l3.js',
+  'js/modules/clinical/nsx-l4.js',
+  'js/modules/clinical/nsx-l5.js',
   'js/modules/clinical/tract-atlas.html',
   'js/modules/clinical/localizer-slices.js',
   'js/modules/clinical/localizer-cerebrum.js',

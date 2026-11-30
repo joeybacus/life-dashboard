@@ -8,6 +8,9 @@
      #/neurology/eeg         EEG Study Guide — zero-to-hero levels (montages, normal, sleep, artifacts, benign variants,
                              slowing, discharges, seizures, ICU), simulated tracings that can be re-montaged, quizzes,
                              adult case trials and a cheat sheet (loads eeg-sim.js and eeg-data.js beside it)
+     #/neurology/neurosurgery  Neurosurgery Essentials — five levels for the neurology resident (foundations,
+                             emergencies, vascular, tumours/CSF/spine/functional, perioperative), cases with step-by-step
+                             reveal, quizzes and a cheat sheet (loads nsx-data.js, nsx-figs.js and nsx-l*.js beside it)
      #/neurology/eeg/L3      (also cases, lib, cheat) opens the EEG guide at that level: used by the Neurophysiology Path
      #/neurology/neurophys   Neurophysiology Path — ten levels from membranes to quiz-bee level (EEG, NCS, EMG, evoked
                              potentials, sleep): lessons, Numbers to Know, flashcards with spaced repetition, a practice
@@ -82,6 +85,7 @@ export const SEIZURE_SRC = 'js/modules/clinical/seizure-semiology.html';
 export const TRACTS_SRC = 'js/modules/clinical/tract-atlas.html';
 export const EEG_SRC = 'js/modules/clinical/eeg-guide.html';
 export const NEUROPHYS_SRC = 'js/modules/clinical/neurophys.html';
+export const NSX_SRC = 'js/modules/clinical/nsx-guide.html';
 
 export const atlasPage = framePage({
   src: ATLAS_SRC, title: 'Ocular Motor Atlas',
@@ -101,6 +105,11 @@ export const seizurePage = framePage({
 export const eegPage = framePage({
   src: EEG_SRC, title: 'EEG Study Guide',
   label: 'EEG Study Guide: zero-to-hero levels with tracings, quizzes and adult cases',
+});
+
+export const nsxPage = framePage({
+  src: NSX_SRC, title: 'Neurosurgery Essentials',
+  label: 'Neurosurgery Essentials for the neurology resident: five levels with cases, quizzes and a cheat sheet',
 });
 
 export const neurophysPage = framePage({

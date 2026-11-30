@@ -490,6 +490,33 @@ workout (the "Workout saved" message and the finished workout's page).
   montages (marks accept `ch` exact channel pairs, `mont` montage filters and `after` label placement). Its Look for /
   Why it matters / Try this text is rewritten in plain words.
 
+- **Neurosurgery Essentials** (0.11.61, `#/neurology/neurosurgery`): a five-level course for the neurology resident,
+  built like the EEG Study Guide (Path, Levels, Cases, Cheat sheet; 80% on a level-up check clears a level; all
+  levels stay open).
+  Level 1, Foundations: scalp-to-cortex layers and where each bleed sits, CSF flow and obstructive versus
+  communicating hydrocephalus, vascular territories, spine levels and roots, Monro–Kellie, CPP and autoregulation,
+  herniation syndromes, GCS and FOUR score, and a five-step CT head read with Marshall classes.
+  Level 2, Neurosurgical emergencies: the Canadian CT Head Rule, BTF surgical criteria for traumatic mass lesions,
+  diffuse axonal injury, chronic subdural hematoma, drugs in TBI, the SIBICC tiered ICP ladder with DECRA, RESCUEicp,
+  Eurotherm and BEST-TRIP, acute hydrocephalus, cord compression, cauda equina syndrome, NEXUS and the Canadian
+  C-spine Rule, ASIA grades and incomplete cord syndromes.
+  Level 3, Cerebrovascular neurosurgery: aneurysmal SAH (Ottawa rule, Hunt–Hess, WFNS, modified Fisher, a day-by-day
+  timeline, nimodipine, DCI, clipping versus coiling), ICH surgery (ICH score, cerebellar ICH, STICH to ENRICH and
+  SWITCH), hemicraniectomy for malignant MCA infarction, AVMs (Spetzler–Martin, ARUBA), cavernomas, moyamoya.
+  Level 4, Tumours, CSF, spine and functional: biopsy versus resection, steroids before biopsy, pituitary apoplexy, NPH,
+  shunts and shunt failure (drawing), ETV, IIH, degenerative cervical myelopathy (mJOA), radiculopathy, Chiari I,
+  epilepsy surgery (resection, LITT, VNS, RNS), DBS, trigeminal neuralgia procedures, Seddon and Sunderland.
+  Level 5, Perioperative and consult mastery: EVD and ICP monitor care with the ICP waveform (drawing), post-operative
+  complications, SIADH versus salt wasting versus DI, antithrombotic reversal and restart, VTE prophylaxis timing,
+  brain death (2023 consensus), and three integrated cases that combine the levels.
+  Each level has objectives, modules, pearls and pitfalls, red "Call neurosurgery now" and blue "What to do while
+  waiting" boxes, gold "Where resources are limited" notes, a landmark trials table, cases that open one step at a
+  time (a step's question must be answered before the next opens), a level-up check, a list of items still to verify
+  and references. A gold VERIFY tag marks any figure still to be checked. Diagrams are drawn for the page
+  (`nsx-figs.js`); dashed boxes mark where your own de-identified images go. `nsx-guide.html` loads `nsx-data.js`
+  (ranks, plan, level slots), `nsx-figs.js` and one file per level (`nsx-l1.js` to `nsx-l5.js`). Progress is saved on
+  the device only.
+
 Guidelines and cases sync through the **Guidelines** and **Cases** tabs (sync script version 20), are in
 backups, and show up in search everywhere.
 
