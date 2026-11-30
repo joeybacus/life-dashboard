@@ -150,6 +150,7 @@ const SHELL = [
   'js/modules/clinical/neurophys-L2.js',
   'js/modules/clinical/neurophys-L3.js',
   'js/modules/clinical/neurophys-L4.js',
+  'js/modules/clinical/neurophys-L5.js',
   'js/modules/clinical/tract-atlas.html',
   'js/modules/clinical/localizer-slices.js',
   'js/modules/clinical/localizer-cerebrum.js',
