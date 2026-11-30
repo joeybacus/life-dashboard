@@ -8,6 +8,10 @@
      #/neurology/eeg         EEG Study Guide — zero-to-hero levels (montages, normal, sleep, artifacts, benign variants,
                              slowing, discharges, seizures, ICU), simulated tracings that can be re-montaged, quizzes,
                              adult case trials and a cheat sheet (loads eeg-sim.js and eeg-data.js beside it)
+     #/neurology/eeg/L3      (also cases, lib, cheat) opens the EEG guide at that level: used by the Neurophysiology Path
+     #/neurology/neurophys   Neurophysiology Path — ten levels from membranes to quiz-bee level (EEG, NCS, EMG, evoked
+                             potentials, sleep): lessons, Numbers to Know, flashcards with spaced repetition, a practice
+                             quiz and a Mastery Quiz that unlocks the next level (loads neurophys-svg.js and neurophys-L*.js)
      #/neurology/tracts      Tract Atlas — 68 pathways in 14 groups (motor, cranial nerve nuclei, sensory, cerebellar, eye,
                              visual streams, frontal circuits, language, reading and writing, praxis and parietal, …)
      #/neurology/cerebellum  Cerebellar Pathways — traced circuits, lesions and which side is
@@ -53,13 +57,17 @@ function fitToContent(frame) {
 
 function framePage({ src, title, label }) {
   return {
-    show(el) {
-      // Keep the frame (and your place in it) when this page is shown again
-      if (el.querySelector(`.atlas-frame[data-src="${src}"]`)) return;
+    show(el, at) {
+      // Keep the frame (and your place in it) when this page is shown again; `at` (from the address) moves it to a spot
+      const open = el.querySelector(`.atlas-frame[data-src="${src}"]`);
+      if (open) {
+        if (at) { try { open.contentWindow.location.hash = at; } catch (e) { /* not loaded yet */ } }
+        return;
+      }
       setHTML(el, html`
         ${subHead({ title, back: 'Neurology', fallback: '', accent: 'neuro', eyebrow: 'Clinical tools' })}
         <div class="atlas-wrap">
-          <iframe class="atlas-frame" data-src="${src}" src="${src}" aria-label="${label}" loading="eager"></iframe>
+          <iframe class="atlas-frame" data-src="${src}" src="${at ? `${src}#${at}` : src}" aria-label="${label}" loading="eager"></iframe>
         </div>`);
       const frame = el.querySelector('.atlas-frame');
       if (frame) fitToContent(frame);
@@ -73,6 +81,7 @@ export const LOCALIZER_SRC = 'js/modules/clinical/neuro-localizer.html';
 export const SEIZURE_SRC = 'js/modules/clinical/seizure-semiology.html';
 export const TRACTS_SRC = 'js/modules/clinical/tract-atlas.html';
 export const EEG_SRC = 'js/modules/clinical/eeg-guide.html';
+export const NEUROPHYS_SRC = 'js/modules/clinical/neurophys.html';
 
 export const atlasPage = framePage({
   src: ATLAS_SRC, title: 'Ocular Motor Atlas',
@@ -92,6 +101,11 @@ export const seizurePage = framePage({
 export const eegPage = framePage({
   src: EEG_SRC, title: 'EEG Study Guide',
   label: 'EEG Study Guide: zero-to-hero levels with tracings, quizzes and adult cases',
+});
+
+export const neurophysPage = framePage({
+  src: NEUROPHYS_SRC, title: 'Neurophysiology Path',
+  label: 'Neurophysiology Path: ten levels from membranes to quiz-bee level, with flashcards and mastery quizzes',
 });
 
 export const tractsPage = framePage({
