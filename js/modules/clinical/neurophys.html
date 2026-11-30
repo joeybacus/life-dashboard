@@ -260,6 +260,29 @@ td:first-child{font-weight:600}
 .clist .ci .cf{font-weight:600}
 .clist .ci .cb{color:var(--muted)}
 
+/* quiz bee */
+.beerounds{display:grid;gap:6px;margin:8px 0 12px}
+.beeround{display:flex;flex-direction:column;gap:1px;text-align:left;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;cursor:pointer}
+.beeround span{font-size:13px;color:var(--muted)}
+.beeround[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-weak)}
+.beeround[aria-pressed="true"] b{color:var(--accent)}
+.beelv{display:grid;gap:4px;margin:8px 0}
+.beechk{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.beechk.off{color:var(--muted);cursor:default}
+.beetopic{margin:12px 0 0;font-size:14px}
+.beeplay{max-width:820px}
+.beehead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-family:var(--f-label);font-size:13px;color:var(--muted);margin-bottom:10px}
+.beehead b{color:var(--fg);font-size:15px}
+.beehead .tbtn{margin-left:auto}
+.beetimer{position:relative;height:26px;border-radius:999px;background:var(--panel-2);overflow:hidden;margin-bottom:14px}
+.beetimer i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--lesion),var(--gold),var(--ok));border-radius:999px;transition:width .1s linear}
+.beetimer span{position:absolute;right:12px;top:3px;font-family:var(--f-label);font-weight:700;font-size:14px;color:var(--fg)}
+.opt .key{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--panel-2);font-family:var(--f-label);font-weight:700;font-size:12px;margin-right:6px;color:var(--muted)}
+.beeform{display:flex;gap:8px;margin-top:10px}
+.beeform input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.beeform input:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.beetyped{margin:10px 0 0}
+
 /* progress */
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
 .pgrid section{padding:14px 16px}
@@ -303,11 +326,12 @@ footer.wrap{padding-block:0 40px;color:var(--muted);font-size:13px}
   <div class="wrap">
     <div class="kicker">Neurophysiology · basics to quiz bee</div>
     <h1>Neurophysiology <em>Path</em></h1>
-    <p class="lede">Ten levels from membranes to quiz-bee level: EEG, nerve conduction, EMG, evoked potentials and sleep. Each level has lessons, a Numbers to Know table, flashcards, a practice quiz and a 20-question Mastery Quiz that unlocks the next level. The EEG levels link to your EEG Study Guide rather than repeat it.</p>
+    <p class="lede">Ten levels from membranes to quiz-bee level: EEG, nerve conduction, EMG, evoked potentials and sleep. Each level has lessons, a Numbers to Know table, flashcards, a practice quiz and a 20-question Mastery Quiz that unlocks the next level; Quiz Bee mode runs timed rounds across them. The EEG levels link to your EEG Study Guide rather than repeat it.</p>
     <nav class="tabs" aria-label="Sections">
       <a href="#path" data-tab="path">Path</a>
       <a href="#N1" data-tab="learn" id="tabLearn">Levels</a>
       <a href="#review" data-tab="review">Flashcards</a>
+      <a href="#bee" data-tab="bee">Quiz Bee</a>
       <a href="#progress" data-tab="progress">Progress</a>
     </nav>
   </div>
@@ -317,6 +341,7 @@ footer.wrap{padding-block:0 40px;color:var(--muted);font-size:13px}
   <section class="view" data-view="path" id="vPath"></section>
   <section class="view" data-view="learn" hidden><div class="learn"><nav class="rail" id="rail" aria-label="Levels"></nav><article class="lesson" id="lesson"></article></div></section>
   <section class="view" data-view="review" id="vReview" hidden></section>
+  <section class="view" data-view="bee" id="vBee" hidden></section>
   <section class="view" data-view="progress" id="vProg" hidden></section>
 </main>
 <footer class="wrap"><p>Teaching summaries in our own words from standard references (Preston &amp; Shapiro, Kimura, Kandel, Ebersole/Fisch/Schomer, ACNS, AASM). Items marked <span class="vfy">VERIFY</span> still need checking against the source. Check clinical decisions against current guidelines.</p></footer>
@@ -694,6 +719,195 @@ function importText(txt) {
   return null;
 }
 
+/* ---------- Quiz Bee mode ---------- */
+/* Rounds as in a quiz bee: timed multiple choice (Easy 15 s, Average 30 s, Difficult 45 s), Clincher (type the answer),
+   and a Misses round. Questions come from the levels you pick; ones you missed are drawn more often, and every answer
+   updates the same spaced-repetition schedule as the flashcards. */
+const ROUNDS = {
+  easy:{name:"Easy", secs:15, diff:"easy", blurb:"Recall: names, numbers, definitions"},
+  average:{name:"Average", secs:30, diff:"average", blurb:"One step of reasoning"},
+  difficult:{name:"Difficult", secs:45, diff:"difficult", blurb:"Tracings and cases"},
+  clincher:{name:"Clincher", secs:30, clincher:true, blurb:"No choices: type the answer"},
+  misses:{name:"My misses", secs:30, misses:true, blurb:"Questions you got wrong and haven't mastered yet"}
+};
+let BS = null; // live session
+let beeCfg = null; // setup choices this visit
+const beeData = () => (P.bee || (P.bee = {sessions:[], best:0, topics:{}}));
+const strip = s => String(s).replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, " ");
+const norm = s => strip(s).toLowerCase().replace(/[’'`]/g, "").replace(/[^a-z0-9µ.%+]+/g, " ").replace(/\b(the|a|an)\b/g, " ").replace(/\s+/g, " ").trim();
+function lev(a, b) { const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let prev = Array.from({length:n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; } return prev[n]; }
+const clinchable = q => { const a = strip(q.choices[q.ai]); return a.length <= 48 && !/\b(NOT|statement|all of|none of)\b/i.test(q.stem) && !/^(yes|no)\b/i.test(a); };
+function accepts(q) { return [q.choices[q.ai]].concat(q.accept || []).map(norm).filter(Boolean); }
+function judge(q, typed) {
+  const t = norm(typed); if (!t) return false;
+  const words = x => x.split(" ").filter(w => w.length > 2 && !/^(and|or|of|with|for|the)$/.test(w));
+  const overlap = (t, a) => { const tw = words(t), aw = words(a); return tw.length >= 2 && tw.every(w => aw.some(v => v === w || lev(v, w) <= 1)) && tw.length >= aw.length * 0.5; };
+  return accepts(q).some(a => t === a || (a.includes(t) && t.length >= Math.max(4, a.length * 0.6)) || lev(t, a) <= Math.max(1, Math.floor(a.length * 0.15)) || overlap(t, a));
+}
+function beePool(cfg) {
+  const lv = META.filter(m => m.d && cfg.levels.includes(m.id));
+  let qs = [].concat(...lv.map(m => m.d.questions.map(q => Object.assign({lv:m}, {q}))));
+  const r = ROUNDS[cfg.round];
+  if (r.diff) qs = qs.filter(x => x.q.difficulty === r.diff);
+  if (r.clincher) qs = qs.filter(x => clinchable(x.q));
+  if (r.misses) qs = qs.filter(x => { const s = P.srs["q:" + x.q.id]; return s && s.x > 0 && s.b <= 2; });
+  if (cfg.topic) qs = qs.filter(x => x.lv.id + "|" + (x.q.topic || "") === cfg.topic);
+  return qs;
+}
+function weight(q) { const s = P.srs["q:" + q.id]; if (!s) return 1.5; if (s.b <= 1) return 6; if (s.b === 2) return 3; return isDue("q:" + q.id) ? 2 : 1; }
+function pick(pool, n) { const a = pool.slice(), out = []; while (out.length < n && a.length) { const tot = a.reduce((t, x) => t + weight(x.q), 0); let r = Math.random() * tot, i = 0; for (; i < a.length - 1; i++) { r -= weight(a[i].q); if (r <= 0) break; } out.push(a.splice(i, 1)[0]); } return out; }
+
+/* sound: generated in the page, no files */
+let AC = null;
+function audio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { AC = null; } return AC; }
+function tone(freq, dur, type, vol, when) { const a = audio(); if (!a || !beeCfg || !beeCfg.sound) return; try {
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (when || 0); o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.05); } catch (e) {} }
+const sndRight = () => { tone(880, 0.18, "sine", 0.25); tone(1320, 0.28, "sine", 0.25, 0.12); };
+const sndWrong = () => tone(150, 0.55, "square", 0.12);
+const sndTick = () => tone(1000, 0.05, "sine", 0.06);
+
+function beeStop() { if (BS && BS.timer) { clearInterval(BS.timer); BS.timer = null; } }
+function startBee(cfg) {
+  beeStop();
+  const pool = beePool(cfg);
+  if (!pool.length) { BS = null; beeMsg = "No questions match: pick more levels or another round."; renderBee(); return; }
+  audio();
+  BS = {cfg, items:pick(pool, cfg.n), i:0, score:0, streak:0, best:0, log:[], phase:"ask", left:ROUNDS[cfg.round].secs, timer:null};
+  renderBee(); tick();
+}
+function tick() {
+  beeStop(); if (!BS || BS.phase !== "ask") return;
+  const total = ROUNDS[BS.cfg.round].secs, t0 = Date.now(), start = BS.left;
+  BS.timer = setInterval(() => {
+    const left = Math.max(0, start - (Date.now() - t0) / 1000), whole = Math.ceil(left);
+    if (whole !== Math.ceil(BS.left) && whole <= 5 && whole > 0) sndTick();
+    BS.left = left;
+    const bar = $("#beebar"), num = $("#beesec");
+    if (bar) bar.style.width = (left / total * 100) + "%"; if (num) num.textContent = whole;
+    if (left <= 0) beeAnswer(null, true);
+  }, 100);
+}
+function beeAnswer(choice, timeout) {
+  if (!BS || BS.phase !== "ask") return;
+  beeStop();
+  const it = BS.items[BS.i], q = it.q, cl = ROUNDS[BS.cfg.round].clincher;
+  let typed = "", ok;
+  if (cl) { typed = timeout ? (($("#beetype") || {}).value || "") : choice; ok = judge(q, typed); }
+  else ok = !timeout && choice === q.ai;
+  BS.phase = "shown"; BS.prevStreak = BS.streak;
+  BS.cur = {choice, typed, ok, timeout:!!timeout && !(cl && typed)};
+  recordBee(it, ok);
+  ok ? sndRight() : sndWrong();
+  renderBee();
+}
+function recordBee(it, ok) {
+  const q = it.q, B = beeData(), k = it.lv.id + "|" + (q.topic || "General");
+  rate("q:" + q.id, ok);
+  const t = B.topics[k] || (B.topics[k] = {a:0, r:0}); t.a++; if (ok) t.r++;
+  if (ok) { BS.score++; BS.streak++; BS.best = Math.max(BS.best, BS.streak); B.best = Math.max(B.best || 0, BS.streak); } else BS.streak = 0;
+  BS.log.push({id:q.id, ok});
+  save();
+}
+function overrideBee() { // the judge (you) accepts a typed answer the checker missed
+  if (!BS || !BS.cur || BS.cur.ok) return;
+  const it = BS.items[BS.i], B = beeData(), k = it.lv.id + "|" + (it.q.topic || "General");
+  BS.cur.ok = true; BS.log[BS.log.length - 1].ok = true; BS.score++; BS.streak = (BS.prevStreak || 0) + 1; BS.best = Math.max(BS.best, BS.streak);
+  B.topics[k].r++; rate("q:" + it.q.id, true); save(); renderBee();
+}
+function nextBee() {
+  if (!BS) return;
+  if (BS.i + 1 >= BS.items.length) {
+    BS.phase = "done"; beeStop();
+    const B = beeData(); B.sessions.push({t:Date.now(), round:BS.cfg.round, n:BS.items.length, right:BS.score, best:BS.best}); if (B.sessions.length > 200) B.sessions.shift(); save();
+  } else { BS.i++; BS.phase = "ask"; BS.cur = null; BS.left = ROUNDS[BS.cfg.round].secs; }
+  renderBee(); if (BS.phase === "ask") { tick(); const t = $("#beetype"); if (t) t.focus(); }
+}
+let beeMsg = "";
+function weakest() {
+  return Object.entries(beeData().topics).filter(([, v]) => v.a >= 3).map(([k, v]) => ({k, a:v.a, acc:v.r / v.a})).sort((x, y) => x.acc - y.acc).slice(0, 6);
+}
+function setupHTML() {
+  const open = openLevels(), cfg = beeCfg || (beeCfg = {round:"average", levels:open.map(m => m.id), n:15, sound:true});
+  cfg.levels = cfg.levels.filter(id => open.some(m => m.id === id)); if (!cfg.levels.length) cfg.levels = open.map(m => m.id);
+  const B = beeData(), w = weakest(), misses = [].concat(...open.map(m => m.d.questions.filter(q => { const s = P.srs["q:" + q.id]; return s && s.x > 0 && s.b <= 2; }))).length;
+  const avail = beePool(cfg).length;
+  return `<div class="vhead"><h2>Quiz Bee</h2><p>Rounds like the real thing, with a countdown and a buzzer. Questions come from the levels you pick; ones you've missed come back more often.</p></div>
+  <div class="pgrid">
+  <section class="panel"><h3>Round</h3><div class="beerounds">${Object.entries(ROUNDS).map(([k, r]) => `<button type="button" class="beeround" data-bround="${k}" aria-pressed="${cfg.round === k}"><b>${r.name}</b><span>${r.misses ? `${misses} waiting` : `${r.secs} s`} · ${r.blurb}</span></button>`).join("")}</div>
+    <div class="row"><span class="lab">Questions</span><div class="seg" role="group" aria-label="Number of questions">${[10, 15, 20, 30].map(n => `<button type="button" data-bn="${n}" aria-pressed="${cfg.n === n}">${n}</button>`).join("")}</div>
+    <label class="switch"><input type="checkbox" data-bsound${cfg.sound ? " checked" : ""}> Sound</label></div></section>
+  <section class="panel"><h3>Levels</h3><p class="muted" style="font-size:13.5px">Only unlocked levels can be picked.</p>
+    <div class="beelv">${META.filter(m => m.d).map(m => { const ok = unlocked(m); return `<label class="beechk${ok ? "" : " off"}"><input type="checkbox" data-blv="${m.id}"${cfg.levels.includes(m.id) ? " checked" : ""}${ok ? "" : " disabled"}> ${m.n} · ${esc(m.title)}</label>`; }).join("")}</div>
+    <div class="row"><button type="button" class="tbtn" data-ball>All unlocked</button><button type="button" class="tbtn" data-bnone>None</button></div></section>
+  </div>
+  ${cfg.topic ? `<p class="beetopic">Drilling one topic: <b>${esc(cfg.topic.replace("|", " · "))}</b> <button type="button" class="tbtn" data-btopic="">Clear</button></p>` : ""}
+  <div class="banner pass"><span><b>${avail} question${avail === 1 ? "" : "s"} available</b>${beeMsg ? ` · <span style="color:var(--lesion)">${esc(beeMsg)}</span>` : ""}</span><button type="button" class="tbtn primary big" data-bstart${avail ? "" : " disabled"}>Start the ${ROUNDS[cfg.round].name} round</button></div>
+  <div class="pgrid">
+  <section class="panel"><h3>Your record</h3><p>${B.sessions.length} round${B.sessions.length === 1 ? "" : "s"} played · best streak <b>${B.best || 0}</b></p>
+    ${B.sessions.length ? tbl({head:["When", "Round", "Score"], rows:B.sessions.slice(-6).reverse().map(s => [new Date(s.t).toLocaleDateString(), esc(ROUNDS[s.round] ? ROUNDS[s.round].name : s.round), `${s.right}/${s.n} (${pct(s.right / s.n)})`])}) : ""}
+    <div class="row"><a class="tbtn" href="#review/misses">Review my misses as flashcards</a></div></section>
+  <section class="panel"><h3>Weakest topics</h3>${w.length ? `<ul class="vlist">${w.map(x => `<li><span class="src">${pct(x.acc)} of ${x.a}</span>${esc(x.k.replace("|", " · "))} <button type="button" class="tbtn" data-btopic="${esc(x.k)}">Drill</button></li>`).join("")}</ul>` : `<p class="muted">Play a few rounds: topics show here after three attempts each.</p>`}</section>
+  </div>`;
+}
+function playHTML() {
+  const it = BS.items[BS.i], q = it.q, r = ROUNDS[BS.cfg.round], shown = BS.phase === "shown", c = BS.cur || {};
+  const head = `<div class="beehead"><span class="chip go">${r.name}</span><span>Question ${BS.i + 1} of ${BS.items.length}</span><span>Score <b>${BS.score}</b></span><span>Streak <b>${BS.streak}</b>${BS.best ? ` (best ${BS.best})` : ""}</span><button type="button" class="tbtn" data-bquit>End round</button></div>
+  <div class="beetimer"><i id="beebar" style="width:${shown ? 0 : BS.left / r.secs * 100}%"></i><span id="beesec">${shown ? "" : Math.ceil(BS.left)}</span></div>`;
+  let body;
+  if (r.clincher) {
+    body = shown ? `<p class="beetyped">${c.typed ? `You answered: <b>${esc(c.typed)}</b>` : "No answer"}</p>` : `<form class="beeform" data-bform><input id="beetype" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" aria-label="Your answer"><button type="submit" class="tbtn primary">Answer</button></form>`;
+  } else {
+    body = `<div class="opts">${order(q).map((o, i) => { const cls = !shown ? "" : o === q.ai ? " right" : o === c.choice ? " wrong" : "";
+      return `<button type="button" class="opt${cls}" data-bo="${o}"${shown ? " disabled" : ""}><span class="key">${"ABCDEFG"[i]}</span> ${vfy(q.choices[o])}</button>`; }).join("")}</div>`;
+  }
+  const verdict = shown ? `<div class="banner ${c.ok ? "pass" : "fail"}"><span><b>${c.ok ? "Correct" : c.timeout ? "Time's up" : "Wrong"}</b>${!c.ok || r.clincher ? ` · Answer: ${vfy(q.choices[q.ai])}` : ""}</span><span class="hbtns">${r.clincher && !c.ok && c.typed ? `<button type="button" class="tbtn" data-bover>I was right</button>` : ""}<button type="button" class="tbtn primary" data-bnext>${BS.i + 1 >= BS.items.length ? "Finish" : "Next"} →</button></span></div>
+    <div class="qwhy"><p>${vfy(q.explanation)}</p>${q.reference ? `<p class="qref">Source: ${esc(q.reference)} · Level ${it.lv.n}${q.topic ? ` · ${esc(q.topic)}` : ""}</p>` : ""}</div>` : "";
+  return `<section class="panel player beeplay">${head}${figOf(q)}<p class="qt">${vfy(q.stem)}</p>${body}${verdict}</section>`;
+}
+function doneHTML() {
+  const n = BS.items.length, misses = BS.log.filter(x => !x.ok).map(x => BS.items.find(it => it.q.id === x.id));
+  return `<div class="banner ${BS.score / n >= PASS ? "pass" : "fail"}"><span><b>${BS.score} of ${n}</b> · ${pct(BS.score / n)} · best streak ${BS.best}</span><span class="hbtns"><button type="button" class="tbtn" data-bagain>Same round again</button><button type="button" class="tbtn primary" data-bsetup>Change round</button></span></div>
+  ${misses.length ? `<section class="quiz"><div class="lab">Your misses (they'll come back sooner)</div><ol class="qs">${misses.map(it => qLi(it.q, -1, "rv")).join("")}</ol></section>` : `<p>Clean sweep. Try a harder round.</p>`}`;
+}
+function renderBee() {
+  const v = $("#vBee");
+  if (!BS || BS.phase === undefined) v.innerHTML = setupHTML();
+  else if (BS.phase === "done") v.innerHTML = `<div class="vhead"><h2>Round over</h2></div>` + doneHTML();
+  else v.innerHTML = playHTML();
+  beeMsg = "";
+  if (BS && BS.phase === "ask") { const t = $("#beetype"); if (t) setTimeout(() => t.focus(), 30); }
+}
+document.addEventListener("click", e => {
+  const t = e.target; if (!t.closest || !t.closest("#vBee")) return;
+  const r = t.closest("[data-bround]"); if (r) { beeCfg.round = r.dataset.bround; renderBee(); return; }
+  const n = t.closest("[data-bn]"); if (n) { beeCfg.n = +n.dataset.bn; renderBee(); return; }
+  if (t.closest("[data-ball]")) { beeCfg.levels = openLevels().map(m => m.id); renderBee(); return; }
+  if (t.closest("[data-bnone]")) { beeCfg.levels = []; renderBee(); return; }
+  const tp = t.closest("[data-btopic]"); if (tp) { beeCfg.topic = tp.dataset.btopic || null; if (beeCfg.topic) { const id = beeCfg.topic.split("|")[0]; if (!beeCfg.levels.includes(id)) beeCfg.levels.push(id); beeCfg.round = "average"; ["easy", "average", "difficult"].some(k => { beeCfg.round = k; return beePool(beeCfg).length; }) || (beeCfg.round = "average"); } renderBee(); return; }
+  if (t.closest("[data-bstart]") || t.closest("[data-bagain]")) { startBee(Object.assign({}, beeCfg)); return; }
+  if (t.closest("[data-bsetup]") || t.closest("[data-bquit]")) { beeStop(); BS = null; renderBee(); return; }
+  const o = t.closest("[data-bo]"); if (o && !o.disabled) { beeAnswer(+o.dataset.bo); return; }
+  if (t.closest("[data-bnext]")) { nextBee(); return; }
+  if (t.closest("[data-bover]")) { overrideBee(); return; }
+});
+document.addEventListener("change", e => {
+  if (!e.target.closest || !e.target.closest("#vBee")) return;
+  const l = e.target.closest("[data-blv]"); if (l) { const id = l.dataset.blv; beeCfg.levels = l.checked ? beeCfg.levels.concat(id) : beeCfg.levels.filter(x => x !== id); renderBee(); return; }
+  if (e.target.closest("[data-bsound]")) { beeCfg.sound = e.target.checked; if (beeCfg.sound) { audio(); sndRight(); } }
+});
+document.addEventListener("submit", e => {
+  const f = e.target.closest && e.target.closest("[data-bform]"); if (!f) return;
+  e.preventDefault(); beeAnswer(($("#beetype") || {}).value || "");
+});
+document.addEventListener("keydown", e => {
+  if (!BS || $("[data-view=bee]").hidden || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (BS.phase === "ask" && !ROUNDS[BS.cfg.round].clincher) { const i = "abcdefg".indexOf(e.key.toLowerCase()), j = "1234567".indexOf(e.key), k = i >= 0 ? i : j; const btns = $$("[data-bo]"); if (k >= 0 && btns[k]) { e.preventDefault(); beeAnswer(+btns[k].dataset.bo); } }
+  else if (BS.phase === "shown" && e.key === "Enter") { e.preventDefault(); nextBee(); }
+});
+
 /* ---------- events ---------- */
 let resetArm = 0;
 document.addEventListener("click", e => {
@@ -767,9 +981,10 @@ function showTab(tab) {
 let lastKey = "";
 function route(keepScroll) {
   const h = decodeURIComponent(location.hash.slice(1)), [id, tab = ""] = h.split("/");
-  if (h !== lastKey) { DK = null; MS = null; } // a new page starts a fresh deck; leaving the Mastery Quiz abandons it
+  if (h !== lastKey) { DK = null; MS = null; if (h !== "bee") beeStop(); } // a new page starts a fresh deck; leaving the Mastery Quiz abandons it
   if (MBY[id]) { showTab("learn"); renderLevel(id, TABS.some(([k]) => k === tab) ? tab : ""); }
-  else if (h === "review") { showTab("review"); renderReview(); }
+  else if (h === "review" || h === "review/misses") { showTab("review"); if (h === "review/misses" && (!DK || DK.mode !== "misses")) startDeck("all", "misses"); renderReview(); }
+  else if (h === "bee") { showTab("bee"); if (lastKey !== "bee") { beeStop(); BS = null; } renderBee(); }
   else if (h === "progress") { showTab("progress"); renderProgress(); }
   else { showTab("path"); renderPath(); }
   $("#tabLearn").setAttribute("href", "#" + (P.last || "N1"));
