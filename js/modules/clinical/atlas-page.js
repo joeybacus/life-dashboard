@@ -11,6 +11,9 @@
      #/neurology/neurosurgery  Neurosurgery Essentials — five levels for the neurology resident (foundations,
                              emergencies, vascular, tumours/CSF/spine/functional, perioperative), cases with step-by-step
                              reveal, quizzes and a cheat sheet (loads nsx-data.js, nsx-figs.js and nsx-l*.js beside it)
+     #/neurology/neuro-onc  Neuro-Oncology Study Guide — five levels (foundations, imaging and molecular diagnosis,
+                             tumours by type, management, complications), tumour profiles, comparison pages, cases,
+                             printable pearls (loads nonc-data.js, nonc-figs.js, nonc-l*.js, nonc-q*.js, nonc-tumors.js)
      #/neurology/eeg/L3      (also cases, lib, cheat) opens the EEG guide at that level: used by the Neurophysiology Path
      #/neurology/neurophys   Neurophysiology Path — ten levels from membranes to quiz-bee level (EEG, NCS, EMG, evoked
                              potentials, sleep): lessons, Numbers to Know, flashcards with spaced repetition, a practice
@@ -86,6 +89,7 @@ export const TRACTS_SRC = 'js/modules/clinical/tract-atlas.html';
 export const EEG_SRC = 'js/modules/clinical/eeg-guide.html';
 export const NEUROPHYS_SRC = 'js/modules/clinical/neurophys.html';
 export const NSX_SRC = 'js/modules/clinical/nsx-guide.html';
+export const NONC_SRC = 'js/modules/clinical/nonc-guide.html';
 
 export const atlasPage = framePage({
   src: ATLAS_SRC, title: 'Ocular Motor Atlas',
@@ -110,6 +114,11 @@ export const eegPage = framePage({
 export const nsxPage = framePage({
   src: NSX_SRC, title: 'Neurosurgery Essentials',
   label: 'Neurosurgery Essentials for the neurology resident: five levels with cases, quizzes and a cheat sheet',
+});
+
+export const noncPage = framePage({
+  src: NONC_SRC, title: 'Neuro-Oncology Study Guide',
+  label: 'Neuro-Oncology Study Guide: five levels with tumour profiles, imaging comparisons, cases and quizzes',
 });
 
 export const neurophysPage = framePage({

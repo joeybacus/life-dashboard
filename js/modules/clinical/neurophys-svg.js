@@ -300,5 +300,19 @@ svg:`<svg viewBox="0 0 560 230" role="img" aria-label="ACNS 2021: where periodic
 <text class="ts" x="20" y="214">Electrographic status: seizure ≥ 10 continuous minutes, or ≥ 20% of any 60-minute period.</text>
 </svg>`};
 
+/* ---------- Level 7 ---------- */
+D.rns = {title:"Repetitive nerve stimulation: three patterns",
+cap:"At 2–3 Hz the ready store of acetylcholine runs down over the first few stimuli. In healthy muscle the safety factor hides it. In <b>myasthenia gravis</b> the CMAP falls by more than 10%, most by the 4th or 5th response, then levels off or recovers slightly (a U shape). In <b>LEMS</b> the first CMAP is already small and also decrements, but after 10 seconds of maximal exercise (or 20–50 Hz stimulation) it grows dramatically: the presynaptic signature.",
+svg:`<svg viewBox="0 0 560 220" role="img" aria-label="Repetitive nerve stimulation at 3 Hz: normal flat, myasthenia gravis decrement, Lambert–Eaton low and incrementing after exercise">
+<g transform="translate(20,0)"><text class="tb" x="0" y="22">Normal · 3 Hz</text><rect class="fa" x="0" y="50.0" width="11" height="100.0" rx="2"/><rect class="fa" x="16" y="50.0" width="11" height="100.0" rx="2"/><rect class="fa" x="32" y="50.0" width="11" height="100.0" rx="2"/><rect class="fa" x="48" y="50.0" width="11" height="100.0" rx="2"/><rect class="fa" x="64" y="50.0" width="11" height="100.0" rx="2"/><rect class="fa" x="80" y="50.0" width="11" height="100.0" rx="2"/><rect class="fa" x="96" y="50.0" width="11" height="100.0" rx="2"/><rect class="fa" x="112" y="50.0" width="11" height="100.0" rx="2"/><rect class="fa" x="128" y="50.0" width="11" height="100.0" rx="2"/><rect class="fa" x="144" y="50.0" width="11" height="100.0" rx="2"/><line class="ax" x1="-4" y1="150" x2="160" y2="150"/><text class="ts" x="0" y="172">no decrement</text><text class="ts" x="0" y="186">(&lt; 10%)</text></g>
+<g transform="translate(205,0)"><text class="tb" x="0" y="22">Myasthenia gravis · 3 Hz</text><rect class="fl" x="0" y="50.0" width="11" height="100.0" rx="2"/><rect class="fl" x="16" y="64.0" width="11" height="86.0" rx="2"/><rect class="fl" x="32" y="72.0" width="11" height="78.0" rx="2"/><rect class="fl" x="48" y="77.0" width="11" height="73.0" rx="2"/><rect class="fl" x="64" y="79.0" width="11" height="71.0" rx="2"/><rect class="fl" x="80" y="78.0" width="11" height="72.0" rx="2"/><rect class="fl" x="96" y="76.0" width="11" height="74.0" rx="2"/><rect class="fl" x="112" y="74.0" width="11" height="76.0" rx="2"/><rect class="fl" x="128" y="73.0" width="11" height="77.0" rx="2"/><rect class="fl" x="144" y="72.0" width="11" height="78.0" rx="2"/><line class="ax" x1="-4" y1="150" x2="160" y2="150"/><text class="ts" x="0" y="172">decrement &gt; 10%, largest at</text><text class="ts" x="0" y="186">4th–5th, then partial recovery</text></g>
+<g transform="translate(390,0)"><text class="tb" x="0" y="22">LEMS</text>
+<rect class="fg" x="0" y="120.0" width="11" height="30.0" rx="2"/><rect class="fg" x="16" y="124.0" width="11" height="26.0" rx="2"/><rect class="fg" x="32" y="126.0" width="11" height="24.0" rx="2"/><rect class="fg" x="48" y="127.0" width="11" height="23.0" rx="2"/><rect class="fg" x="64" y="127.0" width="11" height="23.0" rx="2"/>
+<rect class="fa" x="100" y="75" width="11" height="75" rx="2"/>
+<line class="ax" x1="-4" y1="150" x2="120" y2="150"/>
+<text class="ts" x="0" y="172">low CMAP, decrement at 3 Hz;</text><text class="ts" x="0" y="186">after 10 s exercise (blue)</text><text class="ts" x="0" y="200">it more than doubles</text>
+<text class="ts" x="86" y="66">post-exercise</text></g>
+</svg>`};
+
 window.NPSVG = D;
 })();

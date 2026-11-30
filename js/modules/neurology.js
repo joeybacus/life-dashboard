@@ -24,6 +24,7 @@
      eeg/<level>            the EEG Study Guide opened at a level (L0–L9, cases, lib, cheat)
      neurophys              Neurophysiology Path: ten levels to quiz-bee level, flashcards, mastery quizzes
      neurosurgery           Neurosurgery Essentials: five levels for the neurology resident, cases and quizzes
+     neuro-onc              Neuro-Oncology Study Guide: five levels, tumour profiles, imaging comparisons, cases, quizzes
      tracts                 Tract Atlas: all major pathways traced, cerebellar circuits included
      ward, ward/history     older addresses of Ward Patients (they still work) */
 import { registerModule } from './registry.js';
@@ -51,7 +52,7 @@ import { guidesPage, wireGuides } from './clinical/guides-page.js';
 import { allCases } from './clinical/cases.js';
 import { casesPage, wireCases } from './clinical/cases-page.js';
 import { padPage, padSummary, wirePad } from './pad/page.js';
-import { atlasPage, cerebellumPage, eegPage, localizerPage, neurophysPage, nsxPage, seizurePage, tractsPage } from './clinical/atlas-page.js';
+import { atlasPage, cerebellumPage, eegPage, localizerPage, neurophysPage, noncPage, nsxPage, seizurePage, tractsPage } from './clinical/atlas-page.js';
 
 const MESSAGE = 'A dedicated neurology learning and residency toolkit will be added in a future update.';
 
@@ -83,6 +84,7 @@ const CLINICAL_TOOLS = [
   { sub: 'eeg', name: 'EEG Study Guide', icon: 'pulse', line: () => '10 levels, zero to hero · 19 trials + 100 tiered cases' },
   { sub: 'neurophys', name: 'Neurophysiology Path', icon: 'bolt', line: () => '10 levels to quiz-bee level · EEG, NCS, EMG, EPs, sleep' },
   { sub: 'neurosurgery', name: 'Neurosurgery Essentials', icon: 'stethoscope', line: () => '5 levels for the neurology resident · when to call, what to do' },
+  { sub: 'neuro-onc', name: 'Neuro-Oncology Study Guide', icon: 'brain', line: () => '5 levels · MRI sequence by sequence · tumours and their mimics' },
   { sub: 'tracts', name: 'Tract Atlas', icon: 'layers', line: () => '78 pathways · cranial nerve exits · aphasias, apraxias' },
   { sub: 'eyes', name: 'Ocular Motor Atlas', icon: 'eye', line: () => '45 lesions · eye movements, pupils, visual fields' },
 ];
@@ -318,6 +320,7 @@ const ROUTES = [
   [/^eeg(?:\/(L\d+|cases|lib|cheat))?$/, eegPage],
   [/^neurophys$/, neurophysPage],
   [/^neurosurgery$/, nsxPage],
+  [/^neuro-onc$/, noncPage],
   [/^tracts$/, tractsPage],
 ];
 const OLD_ROUTES = { ward: 'list/ward', 'ward/history': 'list/ward/history' };

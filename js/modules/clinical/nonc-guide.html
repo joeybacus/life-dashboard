@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* Shown inside the Life Dashboard: hide the page's own title and follow the app's light/dark choice. */
+(function () {
+  var d = document.documentElement;
+  try {
+    if (window.parent === window) return;
+    d.classList.add("embed");
+    var p = window.parent.document.documentElement;
+    var sync = function () { if (p.dataset.theme) d.dataset.theme = p.dataset.theme; else delete d.dataset.theme; };
+    sync();
+    new MutationObserver(sync).observe(p, { attributes: true, attributeFilter: ["data-theme"] });
+  } catch (e) { /* not the same site: keep the system theme */ }
+})();
+/* Draft mode (VERIFY tags shown) is on until you turn it off; set before first paint so tags don't flash. */
+try { if (JSON.parse(localStorage.getItem("nonc-guide-v1") || "{}").draft === false) document.documentElement.classList.add("nodraft"); } catch (e) {}
+</script>
+<title>Neuro-Oncology Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+/* Neuro-Oncology Study Guide: five levels on the same layout as the EEG Study Guide and Neurosurgery Essentials
+   (path, level rail, lessons with self-checks, level-up quiz at 80%, cases revealed step by step), plus tumour
+   profiles, comparison pages and a printable pearls page built from the same data. Diagrams are inline SVG drawn
+   for this page (nonc-figs.js). Tokens match the other neurology atlases. */
+:root{
+  --bg:#f2f3f7; --panel:#ffffff; --panel-2:#e9ebf2; --fg:#1a1d2b; --muted:#5a5f75; --line:#d5d8e3;
+  --accent:#3b3896; --accent-weak:#e7e6f6; --lesion:#cc2858; --lesion-weak:#fbe3ea; --ok:#2f8a57; --ok-weak:#e1f2e8; --focus:#1fb2ff; --focus-ink:#0a6fa8; --focus-weak:#e2f4fd;
+  --gold:#a8670f; --gold-weak:#fbf0db; --trace:#1d2233; --paper:#fbfbfd; --brain:#e3e1ea; --bone:#cfd2dc;
+  --f-display:"Newsreader", Georgia, "Times New Roman", serif;
+  --f-body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-label:"IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11121a; --panel:#191b25; --panel-2:#232635; --fg:#e7e8f0; --muted:#9ca0b6; --line:#2f3345;
+    --accent:#aaa7ff; --accent-weak:#29284f; --lesion:#ff5a88; --lesion-weak:#3d1a28; --ok:#5fcf8f; --ok-weak:#16301f; --focus:#38c0ff; --focus-ink:#7fd6ff; --focus-weak:#10293a;
+    --gold:#f2c14e; --gold-weak:#3a2f12; --trace:#d5d8e6; --paper:#15161f; --brain:#2a2c3b; --bone:#3b3f52;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11121a; --panel:#191b25; --panel-2:#232635; --fg:#e7e8f0; --muted:#9ca0b6; --line:#2f3345;
+  --accent:#aaa7ff; --accent-weak:#29284f; --lesion:#ff5a88; --lesion-weak:#3d1a28; --ok:#5fcf8f; --ok-weak:#16301f; --focus:#38c0ff; --focus-ink:#7fd6ff; --focus-weak:#10293a;
+  --gold:#f2c14e; --gold-weak:#3a2f12; --trace:#d5d8e6; --paper:#15161f; --brain:#2a2c3b; --bone:#3b3f52;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header.top{background:var(--panel);border-bottom:1px solid var(--line)}
+header.top .wrap{padding-block:24px 0}
+.kicker{font-family:var(--f-label);font-weight:600;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--lesion)}
+h1{font-family:var(--f-display);font-weight:500;font-size:clamp(32px,4.4vw,48px);line-height:1.02;letter-spacing:-.015em;margin:6px 0 0}
+h1 em{font-style:italic;color:var(--accent)}
+.lede{color:var(--muted);max-width:72ch;margin:10px 0 16px;font-size:15.5px}
+.tabrow{display:flex;align-items:flex-end;gap:10px;justify-content:space-between}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-bottom:-1px;min-width:0}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{font-family:var(--f-label);font-weight:600;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:12px 14px 11px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;white-space:nowrap}
+nav.tabs a:hover{color:var(--fg)}
+nav.tabs a[aria-current="page"]{background:var(--bg);border-color:var(--line);color:var(--fg)}
+.dtog{flex:none;margin-bottom:8px;font-family:var(--f-label);font-weight:600;font-size:11.5px;letter-spacing:.06em;padding:4px 10px;border-radius:999px;border:1px dashed var(--gold);background:var(--gold-weak);color:var(--gold);cursor:pointer;white-space:nowrap}
+.nodraft .dtog{border-style:solid;border-color:var(--line);background:var(--panel);color:var(--muted)}
+main.wrap{padding-block:20px 56px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}
+.lab{font-family:var(--f-label);font-weight:600;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.tbtn{font-family:var(--f-label);font-weight:600;font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.tbtn:hover{border-color:var(--fg)}
+.tbtn:disabled{opacity:.5;cursor:default}
+.tbtn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.tblw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:12px 0 16px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}
+table.fit{min-width:0}
+caption{caption-side:top;text-align:left;padding:9px 12px 0;font-family:var(--f-label);font-weight:600;font-size:12.5px;color:var(--muted)}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-family:var(--f-label);font-weight:600;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--panel-2)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+.chip{font-family:var(--f-label);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--panel-2);color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--ok-weak);color:var(--ok)}
+.chip.go{background:var(--accent-weak);color:var(--accent)}
+.chip.gold{background:var(--gold-weak);color:var(--gold)}
+.chip.bad{background:var(--lesion-weak);color:var(--lesion)}
+.vfy{font-family:var(--f-label);font-weight:700;font-size:10.5px;letter-spacing:.08em;padding:1px 6px;border-radius:4px;background:var(--gold-weak);color:var(--gold);border:1px dashed var(--gold);white-space:nowrap;vertical-align:1px;cursor:help}
+.nodraft .vfy,.nodraft .draftonly{display:none!important}
+
+/* path */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 28px;padding:20px 22px;align-items:center}
+.rname{font-family:var(--f-display);font-weight:500;font-size:clamp(30px,4vw,42px);line-height:1.05;margin:4px 0 6px;color:var(--gold)}
+.rline{margin:0;color:var(--muted)}
+.xpbar{height:10px;border-radius:999px;background:var(--panel-2);overflow:hidden;margin:6px 0 8px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:999px;transition:width .4s}
+.xpstat{margin:0 0 12px;font-size:14px;color:var(--muted)}
+.ladder{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px;position:relative}
+.ladder::before{content:"";position:absolute;left:23px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.node{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center}
+.node .num{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-label);font-weight:600;font-size:17px;background:var(--panel);border:2px solid var(--line);color:var(--muted);position:relative;z-index:1}
+.node.done .num{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.node.next .num{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 4px var(--accent-weak)}
+.node a.card{display:block;text-decoration:none;color:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.node a.card:hover{border-color:var(--accent)}
+.node.soon a.card{border-style:dashed}
+.node .nt{font-family:var(--f-display);font-size:19px;line-height:1.2}
+.node .ns{font-size:13.5px;color:var(--muted)}
+.plan{margin-top:28px}
+.h3s{font-family:var(--f-display);font-weight:500;font-size:24px;margin:28px 0 10px}
+.reset{margin-top:24px;font-size:13px;color:var(--muted)}
+
+/* levels and lessons */
+.learn{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:start}
+.rail{display:flex;flex-direction:column;gap:3px;position:sticky;top:12px}
+.rail a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--fg);padding:7px 9px;border-radius:8px;font-size:14px;line-height:1.25}
+.rail a:hover{background:var(--panel-2)}
+.rail a[aria-current="true"]{background:var(--accent-weak);color:var(--accent);font-weight:600}
+.rail .rn{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-label);font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
+.rail a.done .rn{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.rail a.soon{color:var(--muted)}
+.lesson{min-width:0;max-width:900px}
+.lhead .kick{font-family:var(--f-label);font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--lesion)}
+.lhead h2{font-family:var(--f-display);font-weight:500;font-size:clamp(28px,3.4vw,38px);line-height:1.08;margin:4px 0 4px}
+.lsub{margin:0;color:var(--muted);font-size:16px}
+.lmeta{margin:6px 0 0;font-family:var(--f-label);font-size:12.5px;color:var(--muted)}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.jump button{font-family:var(--f-label);font-weight:600;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.jump button:hover{border-color:var(--accent);color:var(--accent)}
+.jump button.done{border-color:var(--ok);color:var(--ok)}
+.goals{padding:12px 16px;margin:16px 0 8px}
+.goals ul{margin:6px 0 0;padding-left:20px}
+.lsn{margin-top:38px;padding-top:16px;border-top:2px solid var(--line);scroll-margin-top:12px}
+.lsn > .lk{font-family:var(--f-label);font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.lsn > h3.lt{font-family:var(--f-display);font-weight:500;font-size:clamp(25px,3vw,31px);line-height:1.1;margin:2px 0 0}
+.lsn .goals{margin-top:12px}
+.lesson h3{font-family:var(--f-display);font-weight:500;font-size:23px;line-height:1.15;margin:28px 0 8px;scroll-margin-top:12px}
+.lesson h4.sub{font-family:var(--f-label);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 4px}
+.lesson p{margin:8px 0}
+.lesson ul,.lesson ol{padding-left:22px;margin:8px 0}
+.lesson li{margin:4px 0}
+.call{border-radius:10px;padding:10px 14px;margin:14px 0;border-left:4px solid;font-size:14.5px}
+.call b.cl{display:block;font-family:var(--f-label);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+.call p{margin:4px 0}
+.call ul{margin:4px 0 2px;padding-left:20px}
+.call li{margin:3px 0}
+.call.pearl{border-color:var(--ok);background:var(--ok-weak)}
+.call.pearl b.cl{color:var(--ok)}
+.call.trap{border-color:var(--lesion);background:var(--lesion-weak)}
+.call.trap b.cl{color:var(--lesion)}
+.call.key{border-color:var(--accent);background:var(--accent-weak)}
+.call.key b.cl{color:var(--accent)}
+.call.now{border:2px solid var(--lesion);border-left-width:6px;background:var(--panel)}
+.call.now b.cl{color:var(--lesion);font-size:12.5px}
+.call.now b.cl::before{content:"!";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--lesion);color:var(--panel);margin-right:7px;font-size:12px;vertical-align:1px}
+.lnav{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
+.endsec{margin-top:38px;padding-top:16px;border-top:2px solid var(--line)}
+.endsec > h3{margin-top:0!important}
+.pp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pp > div{padding:12px 16px}
+.pp ul{margin:6px 0 0;padding-left:20px;font-size:14.5px}
+.pp .lab.ok{color:var(--ok)}
+.pp .lab.bad{color:var(--lesion)}
+.refs{padding:12px 16px 12px 34px;font-size:13.5px;margin:10px 0 0}
+.refs li{margin:4px 0}
+.lsn .refs{margin-top:14px}
+.reflab{margin-top:18px}
+.soonbox{padding:16px 18px;margin-top:16px;border-style:dashed}
+
+/* figures and image placeholders */
+.nfig{margin:18px 0;padding:12px 14px 14px}
+.nfig h4{margin:0 0 8px;font-family:var(--f-display);font-weight:500;font-size:20px;line-height:1.2}
+.nfig svg{width:100%;height:auto;display:block;margin:0 auto}
+.nfig.narrow svg{max-width:520px}
+.nfig figcaption{margin:10px 2px 0;font-size:14px;color:var(--muted)}
+.nfig svg text{font-family:var(--f-label);font-size:13px;fill:var(--fg)}
+.nfig svg text.m{fill:var(--muted);font-size:12px}
+.nfig svg text.s{font-size:12px}
+.nfig svg text.b{font-weight:600}
+.nfig svg text.r{fill:var(--lesion);font-weight:600}
+.nfig svg text.a{fill:var(--accent);font-weight:600}
+.nfig svg text.g{fill:var(--gold);font-weight:600}
+.nfig svg text.k{fill:var(--ok);font-weight:600}
+.nfig svg text.mid{text-anchor:middle}
+.nfig svg text.end{text-anchor:end}
+.nfig .ln{fill:none;stroke:var(--muted);stroke-width:1.5}
+.nfig .ln.d{stroke-dasharray:5 4}
+.nfig .skull{fill:none;stroke:var(--bone);stroke-width:9}
+.nfig .brain{fill:var(--brain);stroke:var(--muted);stroke-width:1}
+.nfig .csf{fill:var(--focus-weak);stroke:var(--focus-ink);stroke-width:1}
+.nfig .tum{fill:var(--lesion-weak);stroke:var(--lesion);stroke-width:2}
+.nfig .dura{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round}
+.nfig .box{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.nfig .box.k{stroke:var(--accent);fill:var(--accent-weak)}
+.nfig .box.r{fill:var(--lesion-weak);stroke:var(--lesion)}
+.nfig .box.g{fill:var(--gold-weak);stroke:var(--gold)}
+.nfig .box.ok{fill:var(--ok-weak);stroke:var(--ok)}
+.nfig .arw{fill:none;stroke:var(--lesion);stroke-width:2.5;stroke-linecap:round}
+.nfig .arw.k{stroke:var(--accent)}
+.nfig .arw.g{stroke:var(--gold)}
+.nfig .arw.m{stroke:var(--muted);stroke-width:1.8}
+.nfig .ahd{fill:var(--lesion)}
+.nfig .ahd.k{fill:var(--accent)}
+.nfig .ahd.g{fill:var(--gold)}
+.nfig .ahd.m{fill:var(--muted)}
+.nfig .num{fill:var(--lesion)}
+.nfig .num.g{fill:var(--gold)}
+.nfig .numt{fill:var(--panel);font-weight:700;text-anchor:middle;dominant-baseline:central;font-size:12px}
+.ph{margin:16px 0;padding:22px 16px;border:2px dashed var(--line);border-radius:10px;text-align:center;color:var(--muted);font-size:14px;background:var(--panel)}
+.ph b{display:block;font-family:var(--f-label);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.ph.sm{padding:12px 14px;margin:6px 0 10px;font-size:13.5px}
+.img{margin:16px 0;padding:10px;text-align:center}
+.img img{max-width:100%;height:auto;border-radius:6px;display:block;margin:0 auto}
+.img figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
+
+/* quiz */
+.quiz{margin-top:32px;padding:16px 18px;border:1px solid var(--accent);border-radius:12px;background:var(--panel)}
+.quiz.sc{margin-top:22px;border-color:var(--line);background:var(--panel)}
+.quiz h3{margin:0!important}
+.quiz .qintro{margin:4px 0 0;color:var(--muted);font-size:14px}
+.qs{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:18px;counter-reset:q}
+.q{counter-increment:q}
+.qt{margin:0 0 6px;font-weight:600}
+.qs.num .qt::before{content:counter(q) ". ";color:var(--muted)}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:14.5px;line-height:1.4;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0;cursor:pointer;background:var(--panel);color:var(--fg)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-weak)}
+.opt.wrong{border-color:var(--lesion);background:var(--lesion-weak)}
+.opt.right::after{content:"  ✓";color:var(--ok);font-weight:600}
+.opt.wrong::after{content:"  ✗";color:var(--lesion);font-weight:600}
+.qwhy{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.qwhy p{margin:0}
+.qwhy p b{color:var(--fg)}
+.qx{margin:6px 0 0;padding-left:18px}
+.qx li{margin:3px 0}
+.qx li i{font-style:normal;color:var(--fg);font-weight:600}
+.qres{margin-top:16px}
+.qres .banner{border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.qres .banner.pass{background:var(--ok-weak);border:1px solid var(--ok)}
+.qres .banner.fail{background:var(--gold-weak);border:1px solid var(--gold)}
+.qres .banner b{font-family:var(--f-display);font-weight:500;font-size:20px}
+.qres .banner.small b{font-size:17px}
+
+/* cases */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px}
+.ccard{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.ccard:hover{border-color:var(--accent)}
+.ccard .ct{font-family:var(--f-display);font-size:19px;line-height:1.2}
+.ccard .cs{font-size:13.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ccard .chip{align-self:flex-start}
+.casehead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.stem{font-size:16px;padding:14px 16px;margin:12px 0}
+.steps{display:grid;gap:12px;margin:14px 0 0;max-width:900px}
+.step{padding:12px 16px}
+.step .lab{color:var(--accent)}
+.step h4{margin:2px 0 4px;font-family:var(--f-display);font-weight:500;font-size:20px;line-height:1.2}
+.step p{margin:6px 0}
+.step ul{margin:6px 0;padding-left:20px}
+.step .quiz{margin-top:12px;padding:12px 14px}
+.step .tblw{margin:8px 0}
+.stepnav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.stepnav .hint{font-size:13.5px;color:var(--muted)}
+.teach{padding:12px 16px;margin-top:16px;max-width:900px}
+.teach ul{margin:6px 0 0;padding-left:20px}
+.vhead{margin:0 0 16px;max-width:76ch}
+.vhead h2{font-family:var(--f-display);font-weight:500;font-size:clamp(25px,3vw,32px);margin:0 0 6px;line-height:1.1}
+.vhead p{margin:0;color:var(--muted)}
+.cgroup{margin:0 0 26px}
+.cgroup h3{font-family:var(--f-display);font-weight:500;font-size:22px;margin:0}
+
+/* tumour profiles */
+.tgroup{margin:0 0 24px}
+.tgroup h3{font-family:var(--f-display);font-weight:500;font-size:22px;margin:0 0 6px}
+.tcard .tg{font-size:13px;color:var(--muted)}
+.prof{max-width:980px}
+.prof .lmeta{margin-bottom:6px}
+.ptbl td:first-child{width:150px;font-family:var(--f-label);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ptbl tr.seq td:first-child{color:var(--accent)}
+.ptbl td ul{margin:0;padding-left:18px}
+.ptbl td li{margin:2px 0}
+.prof h3{font-family:var(--f-display);font-weight:500;font-size:23px;margin:26px 0 8px}
+.prof p{margin:8px 0}
+.phrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.phrow .ph{margin:0}
+.side td{font-size:13.5px}
+.side td:first-child a{font-weight:600}
+
+/* pearls page */
+.hyp{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+.hyp section{padding:14px 16px}
+.hyp h3{font-family:var(--f-display);font-weight:500;font-size:22px;margin:0 0 6px}
+.hyp ul{padding-left:20px;margin:6px 0 0}
+.hyp li{margin:5px 0}
+.hyp .from{font-family:var(--f-label);font-size:11.5px;color:var(--muted)}
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+.cheat section{padding:14px 16px}
+.cheat h3{font-family:var(--f-display);font-weight:500;font-size:22px;margin:0 0 6px}
+.cheat .tblw{margin:6px 0 0}
+.cheat ul{padding-left:20px;margin:6px 0 0}
+.cheat li{margin:4px 0}
+
+/* links, comparison pages, decision flow, filter */
+.links{margin:14px 0;padding:10px 14px}
+.links .lab{margin-bottom:6px}
+.lchips{display:flex;flex-wrap:wrap;gap:6px}
+.lchips a{font-family:var(--f-label);font-weight:600;font-size:12.5px;padding:4px 11px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);background:var(--accent-weak);text-decoration:none}
+.lchips a:hover{background:var(--accent);color:var(--panel)}
+.cmp{max-width:1080px}
+.cmp h3{font-family:var(--f-display);font-weight:500;font-size:23px;margin:26px 0 8px}
+.cmp p{margin:8px 0}
+.cmptbl td:first-child{font-family:var(--f-label);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.cmptbl th:first-child{width:1%}
+.clue{font-size:16px}
+.flow{display:grid;gap:0;max-width:760px;margin:10px 0 16px}
+.fstep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:8px 14px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;background:var(--panel)}
+.fstep .fq{font-weight:600}
+.fstep .fy{font-family:var(--f-label);font-weight:600;font-size:13px;padding:4px 10px;border-radius:8px;background:var(--ok-weak);color:var(--ok);justify-self:end;text-align:right}
+.fstep .fy::before{content:"yes → ";opacity:.8}
+.fstep.end{border-left-color:var(--gold);background:var(--gold-weak)}
+.fdown{padding:3px 0 3px 22px;color:var(--muted);font-family:var(--f-label);font-size:12px}
+.fdown::before{content:"↓ ";font-size:15px}
+.filt{padding:14px 16px;margin:0 0 22px}
+.filt .fsel{display:flex;flex-wrap:wrap;gap:10px 14px;margin:8px 0 12px}
+.filt label{font-family:var(--f-label);font-size:12px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.filt select{font-family:var(--f-label);font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.filt .fres{display:grid;gap:6px}
+.filt .fr{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:4px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:inherit}
+.filt .fr:hover{border-color:var(--accent)}
+.filt .fr b{color:var(--accent)}
+.filt .fr span{font-size:13.5px;color:var(--muted)}
+
+/* verify list */
+.vtab{padding:12px 16px}
+.vtab ol{margin:6px 0 0;padding-left:22px;font-size:14px}
+.vtab li{margin:6px 0}
+.vtab .vn{font-weight:600}
+.vtab .vc{color:var(--muted);font-size:13px}
+footer.wrap{padding-block:0 40px;color:var(--muted);font-size:13px}
+footer .disc{display:block;margin-top:6px;color:var(--fg)}
+
+@media (max-width:900px){
+  .learn{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  .rail a{border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;font-size:13px}
+  .rail a .rt{display:none}
+  .rail a[aria-current="true"] .rt{display:inline}
+  .hero{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .fstep{grid-template-columns:minmax(0,1fr)}
+  .fstep .fy{justify-self:start;text-align:left}
+  .filt .fr{grid-template-columns:minmax(0,1fr)}
+  .tabrow{flex-direction:column-reverse;align-items:stretch;gap:2px}
+  .dtog{align-self:flex-start;margin:0 0 4px}
+  .pp{grid-template-columns:minmax(0,1fr)}
+  .node{grid-template-columns:40px minmax(0,1fr)}
+  .node .num{width:40px;height:40px;font-size:15px}
+  .ladder::before{left:19px}
+  .node .chip{grid-column:2;justify-self:start}
+  .nfig{padding:10px 8px 12px;margin-inline:-6px}
+  .cheat,.hyp{grid-template-columns:minmax(0,1fr)}
+  table{font-size:13.5px}
+  th,td{padding:8px 10px}
+  .ptbl td:first-child{width:96px}
+}
+.embed .kicker,.embed h1,.embed .lede{display:none}
+.embed header.top .wrap{padding-block:10px 0}
+@media print{
+  header.top,.rail,.lnav,.noprint,.dtog{display:none!important}
+  body{background:#fff;color:#000;font-size:12px}
+  .panel,.tblw{border-color:#bbb}
+  .hyp{display:block}
+  .hyp section{break-inside:avoid;margin-bottom:10px}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">For the neurology resident · five levels</div>
+    <h1>Neuro-Oncology <em>Study Guide</em></h1>
+    <p class="lede">From the first seizure to the tumour board. Five levels: foundations, imaging and molecular diagnosis, tumours by type, management, and complications with integrated cases. Read every MRI sequence by sequence and tell each tumour from its mimics.</p>
+    <div class="tabrow">
+      <nav class="tabs" aria-label="Sections">
+        <a href="#path" data-tab="path">Path</a>
+        <a href="#L1" data-tab="learn" id="tabLearn">Levels</a>
+        <a href="#tumors" data-tab="tumors">Tumours</a>
+        <a href="#compare" data-tab="compare">Compare</a>
+        <a href="#cases" data-tab="cases">Cases</a>
+        <a href="#pearls" data-tab="pearls">Pearls</a>
+        <a href="#verify" data-tab="verify" class="draftonly">Verify</a>
+      </nav>
+      <button type="button" class="dtog" data-draft aria-pressed="true" title="Show or hide the VERIFY tags on statements still to be checked">Draft: VERIFY tags on</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section class="view" data-view="path" id="vPath"></section>
+  <section class="view" data-view="learn" hidden><div class="learn"><nav class="rail" id="rail" aria-label="Levels"></nav><article class="lesson" id="lesson"></article></div></section>
+  <section class="view" data-view="tumors" id="vTumors" hidden></section>
+  <section class="view" data-view="compare" id="vCompare" hidden></section>
+  <section class="view" data-view="cases" id="vCases" hidden></section>
+  <section class="view" data-view="pearls" id="vPearls" hidden></section>
+  <section class="view" data-view="verify" id="vVerify" hidden></section>
+</main>
+<footer class="wrap">Sources: WHO Classification of Tumours, Central Nervous System Tumours (5th ed., 2021) and its summary (Louis et al., Neuro-Oncology 2021); NCCN Guidelines, Central Nervous System Cancers (current version); EANO guidelines; RANO criteria; Adams and Victor's Principles of Neurology; Merritt's Neurology; the references at the end of each lesson. Teaching summaries are written in our own words; diagrams are drawn for this page; image boxes are placeholders for your own de-identified scans. <span class="vfy">VERIFY</span> marks a statement still to be checked against its source. Progress is saved on this device only.
+  <b class="disc">For education only. Not a substitute for clinical judgment, the treating team or your institution's protocols.</b></footer>
+
+<script src="nonc-data.js"></script>
+<script src="nonc-figs.js"></script>
+<script src="nonc-l1.js"></script>
+<script src="nonc-q1.js"></script>
+<script src="nonc-l2.js"></script>
+<script src="nonc-q2.js"></script>
+<script src="nonc-l3.js"></script>
+<script src="nonc-q3.js"></script>
+<script src="nonc-l4.js"></script>
+<script src="nonc-q4.js"></script>
+<script src="nonc-l5.js"></script>
+<script src="nonc-q5.js"></script>
+<script src="nonc-tumors.js"></script>
+<script src="nonc-profiles.js"></script>
+<script src="nonc-compare.js"></script>
+<script>
+(function () {
+"use strict";
+const D = window.NONCDATA, FIGS = window.NONCFIGS || {}, TUM = window.NONCTUMORS || {FIELDS:[], GROUPS:[], LIST:[]};
+const CMP = window.NONCCMP || [];
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const strip = s => String(s).replace(/<[^>]+>/g, "");
+/* [VERIFY] or [VERIFY: note] in any text becomes a gold tag (hidden when draft mode is off) */
+const VRE = /\[VERIFY(?::\s*([^\]]*))?\]/g;
+const VF = s => String(s).replace(VRE, (m, n) => `<span class="vfy"${n ? ` title="${esc(n)}"` : ""}>VERIFY</span>`);
+const T = s => VF(esc(s)); // plain text (quiz options) with VERIFY tags
+const LEVELS = D.LEVELS, NL = LEVELS.length, LBY = {}, CBY = {}, TBY = {};
+LEVELS.forEach((l, i) => { l.i = i; LBY[l.id] = l; (l.cases || []).forEach((c, j) => { c.lv = l; c.j = j; CBY[c.id] = c; }); });
+TUM.LIST.forEach((t, i) => { t.i = i; TBY[t.id] = t; });
+const PASS = 0.8;
+
+/* ---------- progress (this device only) ---------- */
+const KEY = "nonc-guide-v1";
+let P = {lv:{}, sc:{}, cs:{}, last:"L1", draft:true};
+try { P = Object.assign(P, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+const built = l => !l.soon;
+const cleared = id => (P.lv[id] || 0) >= PASS;
+const levelsCleared = () => LEVELS.filter(l => built(l) && cleared(l.id)).length;
+function rank() { let r = D.RANKS[0]; D.RANKS.forEach(x => { if (levelsCleared() >= x.min) r = x; }); return r; }
+const nextLevel = () => LEVELS.find(l => built(l) && !cleared(l.id)) || LEVELS.filter(built).slice(-1)[0] || LEVELS[0];
+function setDraft(on) {
+  P.draft = on; save();
+  document.documentElement.classList.toggle("nodraft", !on);
+  const b = $("[data-draft]"); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Draft: VERIFY tags on" : "Draft: VERIFY tags off";
+}
+
+/* seeded shuffle so options stay in the same order each visit; options are written correct-first */
+function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function order(q) {
+  let a = hash(q.q + "|" + q.o.join("|")); const idx = q.o.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { a = Math.imul(a ^ (a >>> 15), 2246822507) >>> 0; const j = a % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return idx;
+}
+
+/* ---------- blocks ---------- */
+function tbl(t) {
+  return `<div class="tblw"><table${t.head.length <= 3 && !t.wide ? ' class="fit"' : ""}>${t.cap ? `<caption>${VF(t.cap)}</caption>` : ""}<thead><tr>${t.head.map(h => `<th>${VF(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${VF(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+const LABEL = {pearl:"Clinical pearl", trap:"Pitfall · board trap", key:"Key point", now:"Emergency"};
+function callout(kind, v) {
+  const o = typeof v === "string" ? {p: v} : v;
+  return `<div class="call ${kind}"><b class="cl">${esc(o.t || LABEL[kind])}</b>${o.p ? `<p>${VF(o.p)}</p>` : ""}${o.ul ? `<ul>${o.ul.map(x => `<li>${VF(x)}</li>`).join("")}</ul>` : ""}${o.after ? `<p>${VF(o.after)}</p>` : ""}</div>`;
+}
+function figHTML(k) {
+  const f = FIGS[k]; if (!f) return "";
+  return `<figure class="panel nfig${f.narrow ? " narrow" : ""}"><h4>${esc(f.title)}</h4>${f.svg}${f.cap ? `<figcaption>${VF(f.cap)}</figcaption>` : ""}</figure>`;
+}
+/* An image slot: a dashed placeholder until you give it a src (your own de-identified image, path relative to this page). */
+function phHTML(v, small) {
+  const o = typeof v === "string" ? {t: v} : v;
+  if (o.src) return `<figure class="panel img"><img src="${esc(o.src)}" alt="${esc(strip(o.t))}" loading="lazy"><figcaption>${VF(o.t)}</figcaption></figure>`;
+  return `<div class="ph${small ? " sm" : ""}"><b>Image placeholder</b>${VF(o.t)}</div>`;
+}
+function block(b) {
+  if (b.h) return `<h3>${VF(b.h)}</h3>`;
+  if (b.sub) return `<h4 class="sub">${VF(b.sub)}</h4>`;
+  if (b.p) return `<p>${VF(b.p)}</p>`;
+  if (b.ul) return `<ul>${b.ul.map(x => `<li>${VF(x)}</li>`).join("")}</ul>`;
+  if (b.ol) return `<ol>${b.ol.map(x => `<li>${VF(x)}</li>`).join("")}</ol>`;
+  if (b.tbl) return tbl(b.tbl);
+  if (b.fig) return figHTML(b.fig);
+  if (b.ph) return phHTML(b.ph);
+  if (b.links) return linksHTML(b.links);
+  if (b.flow) return flowHTML(b.flow);
+  if (b.filter) return filterHTML();
+  for (const k of Object.keys(LABEL)) if (b[k]) return callout(k, b[k]);
+  return "";
+}
+
+/* {links:{t, to:["t:gbm", "cmp:ring", "case:id", "#L2"]}}: chips to profiles, comparison pages, cases or any hash */
+function target(x) {
+  if (x.startsWith("t:")) { const t = window.NONCTUMORS && window.NONCTUMORS.LIST.find(y => y.id === x.slice(2)); return t ? ["#t-" + t.id, t.short || t.name] : null; }
+  if (x.startsWith("cmp:")) { const c = (window.NONCCMP || []).find(y => y.id === x.slice(4)); return c ? ["#cmp-" + c.id, c.short || c.title] : null; }
+  if (x.startsWith("case:")) { const c = LEVELS.flatMap(l => l.cases || []).find(y => y.id === x.slice(5)); return c ? ["#case-" + c.id, c.title] : null; }
+  const [h, l] = x.split("|"); return [h, l || h];
+}
+function linksHTML(v) {
+  const items = (v.to || []).map(target).filter(Boolean);
+  return items.length ? `<div class="panel links"><div class="lab">${esc(v.t || "Open")}</div><div class="lchips">${items.map(([h, l]) => `<a href="${h}">${esc(strip(l))}</a>`).join("")}</div></div>` : "";
+}
+/* {flow:[{q, yes}, …, {end}]}: a decision flowchart read top to bottom; "no" goes to the next step */
+function flowHTML(steps) {
+  return `<div class="flow">${steps.map((s, i) => s.end ? `<div class="fstep end"><span class="fq">${VF(s.end)}</span></div>` :
+    `<div class="fstep"><span class="fq">${VF(s.q)}</span><span class="fy">${VF(s.yes)}</span></div>${i < steps.length - 1 ? `<div class="fdown">${esc(s.no || "no")}</div>` : ""}`).join("")}</div>`;
+}
+/* symptom + location + age filter over the tumour profiles' tags */
+const FLT = {age:"", loc:"", sx:""};
+function filterHTML() {
+  const TG = (window.NONCTUMORS || {}).TAGS || {age:{}, loc:{}, sx:{}};
+  const sel = (k, lab) => `<label>${lab} <select data-flt="${k}"><option value="">Any</option>${Object.entries(TG[k]).map(([v, t]) => `<option value="${v}"${FLT[k] === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+  return `<div class="panel filt" data-filter><div class="lab">Find a tumour by age, location and symptom</div>
+  <div class="fsel">${sel("age", "Age")}${sel("loc", "Location")}${sel("sx", "Symptom")}</div><div class="fres">${filterRes()}</div></div>`;
+}
+function filterRes() {
+  const L = ((window.NONCTUMORS || {}).LIST || []).filter(t => ["age", "loc", "sx"].every(k => !FLT[k] || (t.tags && (t.tags[k] || []).includes(FLT[k]))));
+  if (!FLT.age && !FLT.loc && !FLT.sx) return `<p class="lmeta">Choose one or more to narrow the ${((window.NONCTUMORS || {}).LIST || []).length} profiles.</p>`;
+  return L.length ? L.map(t => `<a class="fr" href="#t-${t.id}"><b>${esc(t.short || t.name)}</b><span>${VF(t.oneLine)}</span></a>`).join("") : `<p class="lmeta">No profile matches all three. Loosen one choice.</p>`;
+}
+
+/* ---------- questions: level quizzes, lesson self-checks and case steps ---------- */
+const answers = {}; // key → array of chosen original indexes (this visit)
+const QREG = {};    // key → {qs, title, intro, kind}
+function whyHTML(q, ch) {
+  const x = (q.x || []).map((t, i) => [i + 1, t]).filter(([i, t]) => t && q.o[i] !== undefined);
+  return `<p><b>${ch === 0 ? "Correct." : "Answer: " + T(q.o[0]) + "."}</b> ${T(q.why)}</p>${x.length ? `<ul class="qx">${x.map(([i, t]) => `<li><i>${T(q.o[i])}</i>: ${T(t)}</li>`).join("")}</ul>` : ""}`;
+}
+function qHTML(key, qs, title, intro, kind = "level") {
+  QREG[key] = {qs, title, intro, kind};
+  const a = answers[key] || (answers[key] = qs.map(() => null));
+  return `<section class="quiz${kind === "sc" ? " sc" : ""}" data-quiz="${key}"><h3>${esc(title)}</h3>${intro ? `<p class="qintro">${intro}</p>` : ""}
+  <ol class="qs${kind === "step" ? "" : " num"}">${qs.map((q, i) => {
+    const ch = a[i];
+    return `<li class="q" data-q="${i}"><p class="qt">${T(q.q)}</p>${q.img ? phHTML(q.img, true) : ""}<div class="opts">${order(q).map(o => {
+      const cls = ch === null ? "" : o === 0 ? " right" : o === ch ? " wrong" : "";
+      return `<button type="button" class="opt${cls}" data-o="${o}"${ch === null ? "" : " disabled"}>${T(q.o[o])}</button>`; }).join("")}</div>
+      <div class="qwhy"${ch === null ? " hidden" : ""}>${ch === null ? "" : whyHTML(q, ch)}</div></li>`; }).join("")}</ol>
+  <div class="qres" aria-live="polite">${resultHTML(key)}</div></section>`;
+}
+function resultHTML(key) {
+  const r = QREG[key]; if (!r || r.kind === "step") return "";
+  const a = answers[key], qs = r.qs; if (!a || a.some(x => x === null)) return "";
+  const right = a.filter(x => x === 0).length, score = right / qs.length;
+  if (r.kind === "sc") return `<div class="banner small ${score >= PASS ? "pass" : "fail"}"><span><b>${right} of ${qs.length}</b> on this self-check</span><button type="button" class="tbtn" data-retry="${key}">Retry</button></div>`;
+  const l = LBY[key], pass = score >= PASS, next = LEVELS[l.i + 1];
+  return `<div class="banner ${pass ? "pass" : "fail"}"><span><b>${pass ? "Level cleared" : "Not yet"}</b> · ${right} of ${qs.length} (${Math.round(score * 100)}%)${pass ? ` · rank: ${esc(rank().name)}` : ` · ${Math.ceil(PASS * qs.length)} needed`}</span>
+    <span><button type="button" class="tbtn" data-retry="${key}">Retry</button>${pass && next ? ` <a class="tbtn primary" href="#${next.id}">Level ${next.n} →</a>` : ""}</span></div>`;
+}
+function answer(btn) {
+  const sec = btn.closest("[data-quiz]"), key = sec.dataset.quiz, li = btn.closest(".q"), i = +li.dataset.q, o = +btn.dataset.o;
+  const a = answers[key], r = QREG[key]; if (!a || a[i] !== null) return;
+  a[i] = o;
+  $$(".opt", li).forEach(b => { b.disabled = true; const v = +b.dataset.o; if (v === 0) b.classList.add("right"); else if (v === o) b.classList.add("wrong"); });
+  const w = $(".qwhy", li); w.innerHTML = whyHTML(r.qs[i], o); w.hidden = false;
+  if (a.every(x => x !== null)) {
+    const sc = a.filter(x => x === 0).length / a.length;
+    if (r.kind === "level") { P.lv[key] = Math.max(P.lv[key] || 0, sc); save(); refreshRail(); }
+    if (r.kind === "sc") { P.sc[key] = Math.max(P.sc[key] || 0, sc); save(); const j = $(`[data-jump="${key.slice(3)}"]`); if (j && sc >= PASS) j.classList.add("done"); }
+  }
+  if (r.kind === "step") { refreshStepNav(key.split(":")[1]); return; }
+  $(".qres", sec).innerHTML = resultHTML(key);
+}
+
+/* ---------- views ---------- */
+function renderPath() {
+  const r = rank(), lc = levelsCleared(), nb = LEVELS.filter(built).length, nx = nextLevel();
+  const pct = Math.round(lc / NL * 100);
+  $("#vPath").innerHTML = `
+  <div class="panel hero">
+    <div><div class="lab">Your rank</div><div class="rname">${esc(r.name)}</div><p class="rline">${esc(r.line)}</p></div>
+    <div><div class="lab">Progress</div><div class="xpbar" role="progressbar" aria-label="Levels cleared" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+      <p class="xpstat">${lc} of ${NL} levels cleared${nb < NL ? ` · ${nb} of ${NL} written so far` : ""} · 80% on the level-up quiz clears a level</p>
+      <a class="tbtn primary" href="#${nx.id}">${cleared(nx.id) ? "Review" : "Continue"}: Level ${nx.n} · ${esc(nx.title)} →</a></div>
+  </div>
+  <ol class="ladder">${LEVELS.map(l => {
+    const done = built(l) && cleared(l.id), isNext = l === nx && !done;
+    const chip = !built(l) ? `<span class="chip">Coming soon</span>` : done ? `<span class="chip ok">Cleared · ${Math.round(P.lv[l.id] * 100)}%</span>` : P.lv[l.id] !== undefined ? `<span class="chip">Best ${Math.round(P.lv[l.id] * 100)}%</span>` : `<span class="chip">${(l.lessons || []).length} lessons · ${l.mins} min</span>`;
+    return `<li class="node${done ? " done" : ""}${isNext ? " next" : ""}${built(l) ? "" : " soon"}"><span class="num">${done ? "✓" : l.n}</span>
+      <a class="card" href="#${l.id}"><div class="nt">Level ${l.n} · ${esc(l.title)}</div><div class="ns">${esc(l.sub)}</div></a>${chip}</li>`; }).join("")}</ol>
+  <section class="plan"><h3 class="h3s">How to use this guide</h3>
+    ${tbl({head:["When","Levels","How"], rows:D.PLAN.map(p => [esc(p.when), esc(p.what), esc(p.how)])})}
+    <div class="call key"><b class="cl">On every brain-mass consult</b>Say four things before anything else: where it is (compartment and lobe), how many, how it enhances, and whether it restricts diffusion. Then the age and the tempo. Those six facts shorten every differential in this guide.</div>
+  </section>
+  <p class="reset">All levels are open; clearing one only marks it done. Progress is saved on this device only. <button type="button" class="tbtn" data-reset>Reset progress</button></p>`;
+}
+function railHTML(cur) {
+  return LEVELS.map(l => { const done = built(l) && cleared(l.id);
+    return `<a href="#${l.id}" class="${done ? "done" : ""}${built(l) ? "" : " soon"}" aria-current="${l.id === cur}"><span class="rn">${done ? "✓" : l.n}</span><span class="rt">${esc(l.title)}</span></a>`; }).join("");
+}
+function refreshRail() { const r = $("#rail"); if (r && !$("[data-view=learn]").hidden) r.innerHTML = railHTML(P.last); }
+function caseCards(cs, label) {
+  return `<div class="cgrid">${cs.map(c => { const s = P.cs[c.id];
+    return `<a class="ccard" href="#case-${c.id}"><span class="chip ${s && s.done ? "ok" : ""}">${s && s.done ? "Done ✓" : label(c)}</span><span class="ct">${esc(c.title)}</span><span class="cs">${esc(strip(c.stem).replace(VRE, ""))}</span></a>`; }).join("")}</div>`;
+}
+function refList(refs) { return `<ol class="panel refs">${refs.map(r => `<li>${VF(r)}</li>`).join("")}</ol>`; }
+function lessonHTML(l, s, k) {
+  const key = "sc:" + s.id;
+  return `<section class="lsn" id="${s.id}"><div class="lk">Lesson ${s.id.replace("-", ".")} · about ${s.mins} min</div><h3 class="lt">${VF(s.title)}</h3>
+  <div class="panel goals"><div class="lab">Learning objectives</div><ul>${s.goals.map(g => `<li>${VF(g)}</li>`).join("")}</ul></div>
+  ${s.blocks.map(block).join("")}
+  ${s.check && s.check.length ? qHTML(key, s.check, "Self-check", `${s.check.length} quick questions. They don't count toward the level.`, "sc") : ""}
+  ${s.refs && s.refs.length ? `<div class="lab reflab">References</div>${refList(s.refs)}` : ""}</section>`;
+}
+function renderLevel(id) {
+  const l = LBY[id]; P.last = id; save();
+  $("#tabLearn").setAttribute("href", "#" + id);
+  $("#rail").innerHTML = railHTML(id);
+  const prev = LEVELS[l.i - 1], next = LEVELS[l.i + 1];
+  const nav = `<nav class="lnav">${prev ? `<a class="tbtn" href="#${prev.id}">← Level ${prev.n} · ${esc(prev.title)}</a>` : `<a class="tbtn" href="#path">← Path</a>`}${next ? `<a class="tbtn" href="#${next.id}">Level ${next.n} · ${esc(next.title)} →</a>` : ""}</nav>`;
+  const head = `<div class="lhead"><div class="kick">Level ${l.n} of ${NL}</div><h2>${esc(l.title)}</h2><p class="lsub">${esc(l.sub)}</p>`;
+  if (!built(l)) {
+    $("#lesson").innerHTML = `${head}<p class="lmeta">Being written</p></div>
+    <div class="panel soonbox"><div class="lab">This level is coming next</div><p>It will follow the same layout as Level 1: lessons with objectives, tables and diagrams, pearls and pitfalls, self-checks and references, then cases and a level-up quiz. Planned topics:</p><ul>${(l.plan || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>${nav}`;
+    return;
+  }
+  const ls = l.lessons || [], cs = l.cases || [];
+  const jumps = ls.map(s => [s.id, `${s.id.replace("-", ".")} ${strip(s.title).replace(VRE, "")}`, (P.sc["sc:" + s.id] || 0) >= PASS])
+    .concat([["s-pp", "Pearls & pitfalls"]], cs.length ? [["s-cases", "Cases"]] : [], [["s-quiz", "Level quiz"]]);
+  $("#lesson").innerHTML = `${head}
+    <p class="lmeta">${ls.length} lessons · about ${l.mins} minutes · ${cs.length} case${cs.length === 1 ? "" : "s"} · ${l.quiz.length}-question level quiz · ${cleared(id) ? `cleared (best ${Math.round(P.lv[id] * 100)}%)` : "80% clears it"}</p>
+    <div class="jump" aria-label="On this page">${jumps.map(([k, t, d]) => `<button type="button" data-jump="${k}"${d ? ' class="done"' : ""}>${esc(t)}</button>`).join("")}</div></div>
+  <div class="panel goals"><div class="lab">By the end of this level you can</div><ul>${l.goals.map(g => `<li>${VF(g)}</li>`).join("")}</ul></div>
+  ${ls.map((s, k) => lessonHTML(l, s, k)).join("")}
+  <section class="endsec" id="s-pp"><h3>High-yield pearls and common pitfalls</h3>
+    <div class="pp"><div class="panel"><div class="lab ok">Pearls</div><ul>${l.pearls.map(x => `<li>${VF(x)}</li>`).join("")}</ul></div>
+    <div class="panel"><div class="lab bad">Pitfalls and board traps</div><ul>${l.pitfalls.map(x => `<li>${VF(x)}</li>`).join("")}</ul></div></div></section>
+  ${cs.length ? `<section class="endsec" id="s-cases"><h3>Cases</h3><p>Each case opens one step at a time: commit to an answer before you reveal the next step.</p>${caseCards(cs, c => `Case ${l.n}.${c.j + 1}`)}</section>` : ""}
+  <div id="s-quiz">${l.quiz.length ? qHTML(id, l.quiz, "Level-up quiz", `Board-style, single best answer. Answer all ${l.quiz.length}; ${Math.ceil(PASS * l.quiz.length)} right (80%) clears Level ${l.n}. Each answer explains why the other options are wrong.`) : ""}</div>
+  ${nav}`;
+}
+
+/* cases: revealed one step at a time; a step's question must be answered before the next step opens */
+const shown = {}; // case id → number of steps showing (this visit)
+function stepBody(s) { return (s.blocks || []).map(block).join("") + (s.p ? `<p>${VF(s.p)}</p>` : "") + (s.ul ? `<ul>${s.ul.map(x => `<li>${VF(x)}</li>`).join("")}</ul>` : "") + (s.tbl ? tbl(s.tbl) : ""); }
+function stepAnswered(c, i) { const s = c.steps[i]; if (!s || !s.q) return true; const a = answers[`cq:${c.id}:${i}`]; return !!(a && a[0] !== null); }
+function stepNavHTML(c) {
+  const n = shown[c.id], last = n >= c.steps.length, ok = stepAnswered(c, n - 1);
+  if (!last) return `<button type="button" class="tbtn primary" data-step="${c.id}"${ok ? "" : " disabled"}>Reveal step ${n + 1} of ${c.steps.length} →</button>${ok ? "" : `<span class="hint">Answer the question first.</span>`}`;
+  if (!ok) return `<span class="hint">Answer the question to see the teaching points.</span>`;
+  return "";
+}
+function refreshStepNav(cid) {
+  const c = CBY[cid], nav = $("#stepnav"); if (!c || !nav) return;
+  nav.innerHTML = stepNavHTML(c);
+  const done = shown[cid] >= c.steps.length && stepAnswered(c, c.steps.length - 1);
+  const t = $("#teach"); if (t) t.hidden = !done;
+  if (done && !(P.cs[cid] && P.cs[cid].done)) { P.cs[cid] = {done:true}; save(); }
+}
+function stepHTML(c, i) {
+  const s = c.steps[i];
+  return `<section class="panel step"><div class="lab">Step ${i + 1}</div><h4>${VF(s.h)}</h4>${stepBody(s)}${s.q ? qHTML(`cq:${c.id}:${i}`, [s.q], "Your call", "", "step") : ""}</section>`;
+}
+function renderCase(id) {
+  const c = CBY[id], l = c.lv, list = l.cases, prev = list[c.j - 1], next = list[c.j + 1];
+  if (!shown[id]) shown[id] = P.cs[id] && P.cs[id].done ? c.steps.length : 1;
+  $("#vCases").innerHTML = `<div data-case="${id}">
+  <div class="casehead"><a class="tbtn" href="#${l.id}">← Level ${l.n} · ${esc(l.title)}</a><span class="chip ${P.cs[id] && P.cs[id].done ? "ok" : ""}">Case ${l.n}.${c.j + 1}${P.cs[id] && P.cs[id].done ? " · done" : ""}</span></div>
+  <div class="vhead" style="margin-top:14px"><h2>${esc(c.title)}</h2></div>
+  <div class="panel stem">${VF(c.stem)}</div>
+  <div class="steps" id="steps">${c.steps.slice(0, shown[id]).map((_, i) => stepHTML(c, i)).join("")}</div>
+  <div class="stepnav" id="stepnav"></div>
+  <div class="panel teach" id="teach" hidden><div class="lab">Teaching points</div><ul>${c.teach.map(t => `<li>${VF(t)}</li>`).join("")}</ul></div>
+  <nav class="lnav">${prev ? `<a class="tbtn" href="#case-${prev.id}">← ${esc(prev.title)}</a>` : `<a class="tbtn" href="#cases">All cases</a>`}${next ? `<a class="tbtn" href="#case-${next.id}">${esc(next.title)} →</a>` : `<a class="tbtn" href="#${l.id}">Back to Level ${l.n}</a>`}</nav></div>`;
+  refreshStepNav(id);
+}
+function revealStep(id) {
+  const c = CBY[id]; if (!c || shown[id] >= c.steps.length || !stepAnswered(c, shown[id] - 1)) return;
+  const i = shown[id]++;
+  const tmp = document.createElement("div"); tmp.innerHTML = stepHTML(c, i);
+  const el = tmp.firstElementChild; $("#steps").appendChild(el);
+  refreshStepNav(id);
+  try { el.scrollIntoView({block:"start", behavior:"smooth"}); } catch (e) {}
+}
+function renderCases() {
+  const all = LEVELS.flatMap(l => l.cases || []), done = all.filter(c => P.cs[c.id] && P.cs[c.id].done).length;
+  $("#vCases").innerHTML = `<div class="vhead"><h2>Cases</h2><p>Cases are revealed one step at a time, like a case conference: presentation, imaging, pathology and molecular results, management, then the complication. Level 5 holds the integrated cases. Done so far: ${done} of ${all.length}.</p></div>
+  ${LEVELS.map(l => `<section class="cgroup"><h3>Level ${l.n} · ${esc(l.title)}</h3>${built(l) && (l.cases || []).length ? caseCards(l.cases, c => `Case ${l.n}.${c.j + 1}`) : `<p class="lmeta">${built(l) ? "No cases in this level." : `Coming with Level ${l.n}.`}</p>`}</section>`).join("")}`;
+}
+
+/* tumour profiles: every tumour uses the same fields (nonc-tumors.js), so profiles, the side-by-side table and the pearls page agree */
+function fieldVal(v) {
+  if (Array.isArray(v)) return `<ul>${v.map(x => `<li>${typeof x === "string" ? VF(x) : `<b>${VF(x.m)}</b>: ${VF(x.clue)}`}</li>`).join("")}</ul>`;
+  return VF(v);
+}
+function renderTumors() {
+  const L = TUM.LIST;
+  if (!L.length) { $("#vTumors").innerHTML = `<div class="vhead"><h2>Tumour profiles</h2><p>Profiles arrive with Level 3.</p></div>`; return; }
+  const groups = TUM.GROUPS.filter(g => L.some(t => t.group === g.id));
+  const sideCols = TUM.SIDE || [];
+  $("#vTumors").innerHTML = `<div class="vhead"><h2>Tumour profiles</h2><p>Every tumour has the same structured profile, so you can compare them sequence by sequence: ${L.length} profiles.</p></div>
+  ${filterHTML()}
+  ${groups.map(g => `<section class="tgroup"><h3>${esc(g.name)}</h3><div class="cgrid">${L.filter(t => t.group === g.id).map(t => `<a class="ccard tcard" href="#t-${t.id}"><span class="chip go">${esc(t.grade)}</span><span class="ct">${esc(t.name)}</span><span class="tg">${VF(t.oneLine)}</span></a>`).join("")}</div></section>`).join("")}
+  <section class="endsec"><h3>Side by side</h3><p>The same fields for every tumour written so far. Tap a name for the full profile.</p>
+  <div class="tblw side"><table><thead><tr><th>Tumour</th>${sideCols.map(k => `<th>${esc(TUM.FIELDS.find(f => f.k === k).short || TUM.FIELDS.find(f => f.k === k).label)}</th>`).join("")}</tr></thead>
+  <tbody>${L.map(t => `<tr><td><a href="#t-${t.id}">${esc(t.short || t.name)}</a></td>${sideCols.map(k => `<td>${VF(t.brief && t.brief[k] || (Array.isArray(t[k]) ? t[k][0] : t[k]) || "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`;
+}
+function renderTumor(id) {
+  const t = TBY[id], prev = TUM.LIST[t.i - 1], next = TUM.LIST[t.i + 1];
+  const rows = TUM.FIELDS.filter(f => t[f.k] !== undefined && f.k !== "pearls");
+  $("#vTumors").innerHTML = `<div class="prof">
+  <div class="casehead"><a class="tbtn" href="#tumors">← All tumours</a><span class="chip go">${esc(t.grade)}</span></div>
+  <div class="vhead" style="margin-top:14px"><div class="lab">${esc((TUM.GROUPS.find(g => g.id === t.group) || {}).name || "")}</div><h2>${esc(t.name)}</h2><p>${VF(t.oneLine)}</p></div>
+  ${t.images && t.images.length ? `<div class="phrow">${t.images.map(x => phHTML(x, true)).join("")}</div>` : ""}
+  <h3>Profile</h3>
+  <div class="tblw"><table class="ptbl fit"><tbody>${rows.map(f => `<tr${f.seq ? ' class="seq"' : ""}><td>${esc(f.label)}</td><td>${fieldVal(t[f.k])}</td></tr>`).join("")}</tbody></table></div>
+  ${t.path ? `<h3>Pathology and molecular</h3><p>${VF(t.path)}</p>` : ""}
+  ${t.prog ? `<h3>Prognosis</h3><p>${VF(t.prog)}</p>` : ""}
+  ${t.tx ? `<h3>Treatment in brief</h3><p>${VF(t.tx)}</p><p class="lmeta">Management is taught in Level 4.</p>` : ""}
+  ${t.pearls ? callout("pearl", {t:"Classic exam pearls", ul:t.pearls}) : ""}
+  ${t.refs ? `<div class="lab reflab">References</div>${refList(t.refs)}` : ""}
+  <nav class="lnav">${prev ? `<a class="tbtn" href="#t-${prev.id}">← ${esc(prev.short || prev.name)}</a>` : "<span></span>"}${next ? `<a class="tbtn" href="#t-${next.id}">${esc(next.short || next.name)} →</a>` : ""}</nav></div>`;
+}
+function renderCompare() {
+  if (!CMP.length) { $("#vCompare").innerHTML = `<div class="vhead"><h2>How to tell them apart</h2><p>Comparison pages arrive with Level 2. Planned:</p></div><ol class="panel refs" style="font-size:14.5px">${D.COMPARE_PLAN.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`; return; }
+  $("#vCompare").innerHTML = `<div class="vhead"><h2>How to tell them apart</h2><p>Each page has a side-by-side table across the MRI sequences, a decision flowchart, the single most useful clue and the pearls. Taught in Level 2.</p></div>
+  <div class="cgrid">${CMP.map((c, i) => `<a class="ccard" href="#cmp-${c.id}"><span class="chip go">Comparison ${i + 1}</span><span class="ct">${esc(c.title)}</span><span class="cs">${esc(strip(c.sub || ""))}</span></a>`).join("")}</div>`;
+}
+const CBYID = {}; CMP.forEach((c, i) => { c.i = i; CBYID[c.id] = c; });
+function renderCmp(id) {
+  const c = CBYID[id], prev = CMP[c.i - 1], next = CMP[c.i + 1];
+  $("#vCompare").innerHTML = `<div class="cmp">
+  <div class="casehead"><a class="tbtn" href="#compare">← All comparisons</a><a class="tbtn" href="#L2">Level 2</a></div>
+  <div class="vhead" style="margin-top:14px"><div class="lab">How to tell them apart</div><h2>${esc(c.title)}</h2><p>${VF(c.sub || "")}</p></div>
+  ${callout("key", {t:"The single most useful clue", p:c.clue})}
+  ${(c.blocks || []).map(block).join("")}
+  ${c.cols ? `<h3>Side by side</h3><div class="tblw"><table class="cmptbl"><thead><tr><th></th>${c.cols.map(x => `<th>${VF(x)}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r => `<tr>${r.map(x => `<td>${VF(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}
+  ${c.flow ? `<h3>Decision flowchart</h3><p class="lmeta">Start at the top; each “yes” stops at its answer, each “no” goes down a step.</p>${flowHTML(c.flow)}` : ""}
+  ${(c.after || []).map(block).join("")}
+  ${c.images ? `<div class="phrow">${c.images.map(x => phHTML(x, true)).join("")}</div>` : ""}
+  ${c.pearls ? callout("pearl", {t:"Pearls", ul:c.pearls}) : ""}
+  ${c.refs ? `<div class="lab reflab">References</div>${refList(c.refs)}` : ""}
+  <nav class="lnav">${prev ? `<a class="tbtn" href="#cmp-${prev.id}">← ${esc(prev.short || prev.title)}</a>` : "<span></span>"}${next ? `<a class="tbtn" href="#cmp-${next.id}">${esc(next.short || next.title)} →</a>` : ""}</nav></div>`;
+}
+/* High-yield pearls: imaging pearls from tumour profiles and comparison pages, clinical pearls from each level. Printable. */
+function renderPearls() {
+  const img = TUM.LIST.filter(t => t.pearls).map(t => ({h:t.short || t.name, from:`Tumour profile`, href:`#t-${t.id}`, ul:t.pearls}))
+    .concat(CMP.filter(c => c.pearls).map(c => ({h:c.title, from:"Comparison", href:`#cmp-${c.id}`, ul:c.pearls})));
+  const lev = LEVELS.filter(built).map(l => ({h:`Level ${l.n} · ${l.title}`, from:"Level pearls", href:`#${l.id}`, ul:l.pearls}));
+  const sec = s => `<section class="panel"><div class="from">${esc(s.from)}</div><h3><a href="${s.href}" style="color:inherit">${esc(s.h)}</a></h3><ul>${s.ul.map(x => `<li>${VF(x)}</li>`).join("")}</ul></section>`;
+  $("#vPearls").innerHTML = `<div class="vhead"><h2>High-yield pearls</h2><p>The most testable signs and facts from the whole guide on one page. It grows as levels are written. <button type="button" class="tbtn noprint" data-print>Print</button></p></div>
+  <h3 class="h3s">Imaging pearls</h3>${img.length ? `<div class="hyp">${img.map(sec).join("")}</div>` : `<p class="lmeta">Arrive with Levels 2 and 3.</p>`}
+  <h3 class="h3s">Clinical pearls</h3><div class="hyp">${lev.map(sec).join("")}</div>`;
+}
+/* Verify list: every [VERIFY] tag in the written content, with the text around it and a link to where it sits */
+function collectVerify() {
+  const out = [];
+  const scan = (v, where, href) => {
+    if (typeof v === "string") { let m; const re = /\[VERIFY(?::\s*([^\]]*))?\]/g; // own regex: VRE is reused inside the loop
+      while ((m = re.exec(v))) { const before = strip(v.slice(0, m.index)).replace(VRE, "").trim(); out.push({where, href, note:m[1] || "", ctx:before.length > 150 ? "…" + before.slice(-150) : before}); } }
+    else if (Array.isArray(v)) v.forEach(x => scan(x, where, href));
+    else if (v && typeof v === "object") Object.keys(v).forEach(k => { if (k !== "lv") scan(v[k], where, href); });
+  };
+  LEVELS.filter(built).forEach(l => {
+    (l.lessons || []).forEach(s => scan(s, `Lesson ${s.id.replace("-", ".")} · ${strip(s.title)}`, `#${l.id}`));
+    scan({goals:l.goals, pearls:l.pearls, pitfalls:l.pitfalls}, `Level ${l.n} · pearls and pitfalls`, `#${l.id}`);
+    (l.cases || []).forEach(c => scan({stem:c.stem, steps:c.steps, teach:c.teach}, `Case ${l.n}.${c.j + 1} · ${c.title}`, `#case-${c.id}`));
+    scan(l.quiz, `Level ${l.n} quiz`, `#${l.id}`);
+  });
+  TUM.LIST.forEach(t => scan(Object.assign({}, t, {i:0}), `Tumour · ${t.name}`, `#t-${t.id}`));
+  CMP.forEach(c => scan(Object.assign({}, c, {i:0}), `Comparison · ${c.title}`, `#cmp-${c.id}`));
+  Object.keys(FIGS).forEach(k => scan(FIGS[k].cap || "", `Figure · ${FIGS[k].title}`, "#path"));
+  return out;
+}
+function renderVerify() {
+  const V = collectVerify(), groups = [];
+  V.forEach(v => { let g = groups.find(x => x.where === v.where); if (!g) groups.push(g = {where:v.where, href:v.href, items:[]}); g.items.push(v); });
+  $("#vVerify").innerHTML = `<div class="vhead"><h2>Verify list</h2><p>${V.length} statements still to be checked against your books and the current guidelines. Fix the text in the data file, then delete its <code>[VERIFY]</code> tag. Turn draft mode off (top right) to hide the tags while you study.</p></div>
+  <div class="panel vtab">${groups.map(g => `<div class="lab" style="margin-top:12px"><a href="${g.href}">${esc(g.where)}</a></div><ol>${g.items.map(v => `<li>${v.note ? `<span class="vn">${esc(v.note)}</span><br>` : ""}<span class="vc">${esc(v.ctx)}</span></li>`).join("")}</ol>`).join("")}</div>`;
+}
+
+/* ---------- clicks ---------- */
+let resetArm = 0;
+document.addEventListener("click", e => {
+  const t = e.target;
+  const opt = t.closest(".opt"); if (opt && !opt.disabled) { answer(opt); return; }
+  const st = t.closest("[data-step]"); if (st && !st.disabled) { revealStep(st.dataset.step); return; }
+  const j = t.closest("[data-jump]"); if (j) { const el = document.getElementById(j.dataset.jump); if (el) el.scrollIntoView({block:"start", behavior:"smooth"}); return; }
+  if (t.closest("[data-draft]")) { setDraft(!P.draft); if (!P.draft && $("[data-view=verify]").hidden === false) setHash("path"); return; }
+  if (t.closest("[data-print]")) { window.print(); return; }
+  const rt = t.closest("[data-retry]");
+  if (rt) { const key = rt.dataset.retry, r = QREG[key]; answers[key] = null; const sec = rt.closest("[data-quiz]");
+    const tmp = document.createElement("div"); tmp.innerHTML = qHTML(key, r.qs, r.title, r.intro, r.kind); sec.replaceWith(tmp.firstElementChild); return; }
+  const rs = t.closest("[data-reset]");
+  if (rs) {
+    if (Date.now() - resetArm < 4000) { P = {lv:{}, sc:{}, cs:{}, last:"L1", draft:P.draft}; save(); Object.keys(answers).forEach(k => delete answers[k]); Object.keys(shown).forEach(k => delete shown[k]); renderPath(); return; }
+    resetArm = Date.now(); rs.textContent = "Tap again to erase all progress"; setTimeout(() => { if (rs.isConnected) rs.textContent = "Reset progress"; }, 4000); return;
+  }
+});
+
+document.addEventListener("change", e => {
+  const s = e.target.closest("[data-flt]"); if (!s) return;
+  FLT[s.dataset.flt] = s.value;
+  $$("[data-filter]").forEach(f => { $(".fres", f).innerHTML = filterRes(); $$("[data-flt]", f).forEach(x => { x.value = FLT[x.dataset.flt]; }); });
+});
+
+/* ---------- routing ---------- */
+const EMBED = document.documentElement.classList.contains("embed");
+let first = true;
+function setHash(h) { if (EMBED) { history.replaceState(null, "", "#" + h); route(); } else location.hash = h; }
+document.addEventListener("click", e => {
+  if (!EMBED) return;
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  e.preventDefault(); setHash(a.getAttribute("href").slice(1));
+});
+function showTab(tab) {
+  $$(".view").forEach(v => { v.hidden = v.dataset.view !== tab; });
+  $$("nav.tabs a").forEach(a => { if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+}
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const lesson = /^(\d)-\d+$/.exec(h); // a lesson id: open its level and scroll to it
+  if (LBY[h]) { showTab("learn"); renderLevel(h); }
+  else if (lesson && LBY["L" + lesson[1]] && built(LBY["L" + lesson[1]])) { showTab("learn"); renderLevel("L" + lesson[1]); const el = document.getElementById(h); if (el) setTimeout(() => el.scrollIntoView({block:"start"}), 0); first = false; return; }
+  else if (h === "cases") { showTab("cases"); renderCases(); }
+  else if (h.startsWith("case-") && CBY[h.slice(5)]) { showTab("cases"); renderCase(h.slice(5)); }
+  else if (h === "tumors") { showTab("tumors"); renderTumors(); }
+  else if (h.startsWith("t-") && TBY[h.slice(2)]) { showTab("tumors"); renderTumor(h.slice(2)); }
+  else if (h.startsWith("cmp-") && CBYID[h.slice(4)]) { showTab("compare"); renderCmp(h.slice(4)); }
+  else if (h === "compare" || h.startsWith("cmp-")) { showTab("compare"); renderCompare(); }
+  else if (h === "pearls") { showTab("pearls"); renderPearls(); }
+  else if (h === "verify") { showTab("verify"); renderVerify(); }
+  else { showTab("path"); renderPath(); }
+  $("#tabLearn").setAttribute("href", "#" + (LBY[P.last] ? P.last : "L1"));
+  if (!first) { try { $("header.top").scrollIntoView({block: "start"}); } catch (e) {} }
+  first = false;
+}
+setDraft(P.draft !== false);
+addEventListener("hashchange", route);
+route();
+})();
+</script>
+</body>
+</html>
