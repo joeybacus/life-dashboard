@@ -153,6 +153,7 @@ const SHELL = [
   'js/modules/clinical/neurophys-L5.js',
   'js/modules/clinical/neurophys-L6.js',
   'js/modules/clinical/neurophys-L7.js',
+  'js/modules/clinical/neurophys-L8.js',
   'js/modules/clinical/nsx-guide.html',
   'js/modules/clinical/nsx-data.js',
   'js/modules/clinical/nsx-figs.js',
