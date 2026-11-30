@@ -5,7 +5,7 @@
 (function () {
 "use strict";
 
-const OSBORN = "Osborn AG, Hedlund GL, Salzman KL. Osborn's Brain: Imaging, Pathology, and Anatomy, 3rd ed. Elsevier; 2024 [VERIFY: edition].";
+const OSBORN = "Osborn AG, Linscott LL, Salzman KL. Osborn's Brain: Imaging, Pathology, and Anatomy, 3rd ed. Elsevier; 2024.";
 const C = [];
 
 C.push({id:"ring", title:"Ring-enhancing lesions", short:"Ring lesions",
@@ -19,7 +19,7 @@ C.push({id:"ring", title:"Ring-enhancing lesions", short:"Ring lesions",
   ["T2 rim","Variable","Variable","Dark rim (dual-rim sign on SWI)","Variable","Leading edge may be T2-dark","Hemosiderin dark rim (hematoma)","Variable"],
   ["DWI centre","Not restricted","Not restricted (usually)","Restricted (dark ADC)","Variable; restricted solid parts","Rim may restrict (leading edge)","Infarct restricts early; blood variable","Not restricted"],
   ["rCBV","High in rim AND around it","High in rim, low around it","Low","Low to moderate","Low","Low","Low"],
-  ["MRS","Cho ↑, NAA ↓, lactate/lipid","Lipid, Cho ↑ in rim; normal around","Amino acids, acetate, succinate, lactate","Lipid, Cho ↑","Cho ↑ possible, glutamate/glutamine [VERIFY]","Lactate","Lipid/lactate; Cho not raised"],
+  ["MRS","Cho ↑, NAA ↓, lactate/lipid","Lipid, Cho ↑ in rim; normal around","Amino acids, acetate, succinate, lactate","Lipid, Cho ↑","Cho ↑ possible, glutamate/glutamine","Lactate","Lipid/lactate; Cho not raised"],
   ["Edema / mass effect","Marked; infiltrative","Marked, out of proportion","Moderate","Moderate","Little for size","Little (infarct) to moderate","Variable"]],
  flow:[
   {q:"Is the centre restricted on DWI with a dark ADC?", yes:"Abscess (drain it); consider restricting tumour only if the solid part restricts"},
@@ -75,8 +75,8 @@ C.push({id:"big3", title:"Lymphoma vs glioblastoma vs metastasis: the big three"
   {q:"Several lesions at the grey–white junction, or known cancer?", yes:"Metastases: stage the body"},
   {q:"Single necrotic mass with high rCBV in the surrounding FLAIR?", yes:"Glioblastoma"},
   {end:"Single necrotic mass with low surrounding rCBV: metastasis vs GBM, search for a primary"}],
- pearls:["Lymphoma rarely bleeds or calcifies before treatment.","“Ghost tumour”: lymphoma that vanishes after steroids, then returns.","A solitary metastasis is common: about half of patients with brain metastases have a single lesion on CT-era series [VERIFY]."],
- refs:[OSBORN, "Hoang-Xuan K, et al. EANO guidelines for treatment of primary CNS lymphoma. Neuro-Oncology 2023;25:37–53 [VERIFY: citation]."]
+ pearls:["Lymphoma rarely bleeds or calcifies before treatment.","“Ghost tumour”: lymphoma that vanishes after steroids, then returns.","A solitary metastasis is common: a third to a half of patients with brain metastases have a single lesion."],
+ refs:[OSBORN, "Hoang-Xuan K, et al. EANO guidelines for treatment of primary CNS lymphoma. Neuro-Oncology 2023;25:37–53."]
 });
 
 C.push({id:"grade", title:"Low-grade versus high-grade glioma", short:"Low vs high grade",
@@ -87,17 +87,17 @@ C.push({id:"grade", title:"Low-grade versus high-grade glioma", short:"Low vs hi
   ["Enhancement","Usually none or faint","Often patchy or ring; necrosis in GBM"],
   ["Edema","Little","More"],
   ["ADC","Higher (less cellular)","Lower (more cellular)"],
-  ["rCBV","Low (below about 1.75) [VERIFY]","High"],
+  ["rCBV","Low (below about 1.75)","High"],
   ["MRS","Myo-inositol ↑, Cho mildly ↑","Cho/NAA high, lactate, lipid"],
-  ["Growth","Slow (a few mm diameter per year) [VERIFY]","Fast; new enhancement"],
-  ["Caveat","Oligodendroglioma: can enhance and have high rCBV at grade 2","Up to a third of non-enhancing gliomas are high grade [VERIFY]"]],
+  ["Growth","Slow (a few mm diameter per year) (mean about 4 mm per year; Mandonnet 2003)","Fast; new enhancement"],
+  ["Caveat","Oligodendroglioma: can enhance and have high rCBV at grade 2","Up to a third of non-enhancing gliomas are high grade"]],
  flow:[
   {q:"Necrosis with ring enhancement?", yes:"High grade (likely GBM)"},
   {q:"High rCBV and the tumour is not calcified and cortical?", yes:"Likely high grade"},
   {q:"Cortical, calcified, high rCBV?", yes:"Oligodendroglioma (rCBV misleads here)"},
   {end:"Low rCBV, no enhancement: lower grade likely, but get molecular markers, especially over age 55"}],
  pearls:["Enhancement is not grade.","Oligodendrogliomas have high rCBV even at grade 2.","Molecular GBM can look low grade.","New enhancement in a known low-grade glioma suggests transformation."],
- refs:[OSBORN, "Law M, et al. Glioma grading: perfusion and spectroscopy. AJNR 2003;24:1989–1998."]
+ refs:[OSBORN, "Law M, et al. Glioma grading: perfusion and spectroscopy. AJNR 2003;24:1989–1998.", "Mandonnet E, Delattre JY, Tanguy ML, et al. Continuous growth of mean tumor diameter in a subset of grade II gliomas. Ann Neurol 2003;53:524–528.", "Scott JN, Brasher PM, Sevick RJ, et al. How often are nonenhancing supratentorial gliomas malignant? A population study. Neurology 2002;59:947–949."]
 });
 
 C.push({id:"treat", title:"Pseudoprogression vs true progression vs radiation necrosis", short:"Treatment-related change",
@@ -105,8 +105,8 @@ C.push({id:"treat", title:"Pseudoprogression vs true progression vs radiation ne
  clue:"Timing first (within about 12 weeks of chemoradiation favours pseudoprogression), then perfusion (high rCBV = tumour), then a confirmation scan.",
  cols:["Pseudoprogression","True progression","Radiation necrosis"],
  rows:[
-  ["Timing","Within about 3 months after chemoradiation (up to 6)","Any time","Months to years later (typically 6 months–3 years) [VERIFY]"],
-  ["Who","More common with MGMT methylation [VERIFY]","Any","Higher dose, SRS, re-irradiation"],
+  ["Timing","Within about 3 months after chemoradiation (up to 6)","Any time","Months to years later (typically 6 months–3 years)"],
+  ["Who","More common with MGMT methylation","Any","Higher dose, SRS, re-irradiation"],
   ["Location","Within the radiation field","Often at the margin; new lesions outside the field favour progression","Within the high-dose field; periventricular white matter"],
   ["Enhancement","Increased, often around the cavity","Nodular, growing","“Soap-bubble”, “Swiss cheese”"],
   ["rCBV","Low","High","Low"],
@@ -118,8 +118,8 @@ C.push({id:"treat", title:"Pseudoprogression vs true progression vs radiation ne
   {q:"Within 12 weeks of chemoradiation, in the field?", yes:"Probable pseudoprogression: continue treatment, confirm with a follow-up scan (RANO)"},
   {q:"High rCBV or high amino-acid PET uptake?", yes:"Progression likely"},
   {end:"Low rCBV, late, in the high-dose field: radiation necrosis; tissue if management depends on it"}],
- pearls:["RANO: within 12 weeks of chemoradiation, call progression only if new enhancement is outside the field or tissue proves it [VERIFY: RANO 2.0 wording].","Don't stop effective temozolomide for pseudoprogression.","Bevacizumab treats radiation necrosis edema, and also causes pseudoresponse."],
- refs:[OSBORN, "Wen PY, et al. RANO 2.0: update to the Response Assessment in Neuro-Oncology criteria for high- and low-grade gliomas in adults. J Clin Oncol 2023;41:5187–5199 [VERIFY: citation]."]
+ pearls:["RANO 2.0: within 12 weeks after radiotherapy, apparent progression in the field needs a confirmation scan or tissue; new enhancement outside the field counts as progression.","Don't stop effective temozolomide for pseudoprogression.","Bevacizumab treats radiation necrosis edema, and also causes pseudoresponse."],
+ refs:[OSBORN, "Brandes AA, Franceschi E, Tosoni A, et al. MGMT promoter methylation status can predict the incidence and outcome of pseudoprogression after concomitant radiochemotherapy in newly diagnosed glioblastoma patients. J Clin Oncol 2008;26:2192–2197.", "Wen PY, et al. RANO 2.0: update to the Response Assessment in Neuro-Oncology criteria for high- and low-grade gliomas in adults. J Clin Oncol 2023;41:5187–5199."]
 });
 
 C.push({id:"mimics", title:"Tumour mimics", short:"Mimics",
@@ -215,17 +215,17 @@ C.push({id:"sellar", title:"Sellar and suprasellar masses", short:"Sellar",
 
 C.push({id:"pineal", title:"Pineal region", short:"Pineal",
  sub:"Germinoma, pineal parenchymal tumours, teratoma, pineal cyst.",
- clue:"Germinoma engulfs the pineal calcification; pineal parenchymal tumours scatter (“explode”) it [VERIFY]. Tumour markers in serum and CSF often decide germ cell tumours before biopsy.",
+ clue:"Germinoma engulfs the pineal calcification; pineal parenchymal tumours scatter (“explode”) it. Tumour markers in serum and CSF often decide germ cell tumours before biopsy.",
  cols:["Germinoma","Pineocytoma / pineoblastoma","Teratoma","Pineal cyst"],
  rows:[
   ["Patient","Young male","Adults (pineocytoma); children (pineoblastoma)","Young male","Any; incidental"],
   ["CT","Hyperdense; engulfs calcium","Peripheral (“exploded”) calcium","Fat, calcium","Cyst; thin rim calcium"],
   ["T1+C","Homogeneous","Variable; pineoblastoma large, heterogeneous","Heterogeneous","Thin smooth rim"],
   ["DWI","Restricted","Pineoblastoma restricts","Variable","No"],
-  ["Markers","Mild β-hCG possible; AFP normal [VERIFY]","None","AFP if immature or mixed","None"],
+  ["Markers","Mild β-hCG possible; AFP normal","None","AFP if immature or mixed","None"],
   ["Spread","CSF; synchronous suprasellar lesion","Pineoblastoma: CSF","—","—"]],
  flow:[
-  {q:"Thin-walled cyst, smooth rim, no nodule, stable?", yes:"Pineal cyst: no follow-up needed if typical [VERIFY]"},
+  {q:"Thin-walled cyst, smooth rim, no nodule, stable?", yes:"Pineal cyst: no follow-up needed if typical"},
   {q:"Fat inside?", yes:"Teratoma"},
   {q:"Raised AFP or very raised β-hCG?", yes:"Non-germinomatous germ cell tumour"},
   {q:"Young male, hyperdense, restricted, suprasellar lesion too?", yes:"Germinoma"},
@@ -279,11 +279,11 @@ C.push({id:"cortical", title:"Cortical, epilepsy-associated tumours", short:"Cor
  clue:"Bubbly, non-enhancing, wedge-shaped cortical lesion = DNET; cyst with nodule and calcium in the temporal lobe = ganglioglioma; superficial cyst + nodule touching the meninges = PXA; calcified frontal infiltrating = oligodendroglioma.",
  cols:["DNET","Ganglioglioma","PXA","Oligodendroglioma"],
  rows:[
-  ["Age","Child, young adult","Child, young adult","Child, young adult","Adult (40s) [VERIFY]"],
+  ["Age","Child, young adult","Child, young adult","Child, young adult","Adult (40s)"],
   ["Site","Temporal cortex, wedge-shaped","Temporal lobe","Superficial temporal; touches meninges","Frontal, cortical-subcortical"],
   ["Morphology","“Bubbly”, multicystic, no mass effect; FLAIR rim","Cyst + nodule; calcified","Cyst + enhancing nodule; dural tail possible","Infiltrating, calcified"],
   ["Enhancement","Usually none","Nodule enhances","Nodule enhances","Variable; may enhance"],
-  ["Molecular","FGFR1 alterations [VERIFY]","BRAF V600E often","BRAF V600E + CDKN2A/B deletion","IDH + 1p/19q + TERT"],
+  ["Molecular","FGFR1 alterations","BRAF V600E often","BRAF V600E + CDKN2A/B deletion","IDH + 1p/19q + TERT"],
   ["Grade","1","1","2 or 3","2 or 3"]],
  flow:[
   {q:"Wedge-shaped, bubbly, no mass effect or enhancement?", yes:"DNET"},

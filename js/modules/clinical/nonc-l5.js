@@ -1,6 +1,6 @@
 /* Neuro-Oncology Study Guide, Level 5: Complications, neurologic toxicities and advanced cases.
    Six lessons and eight integrated case conferences; the quiz is in nonc-q5.js.
-   Doses carry [VERIFY] and are not for prescribing. Teaching summaries are in our own words. */
+   Doses are not for prescribing. Teaching summaries are in our own words. */
 (function () {
 "use strict";
 const GRAUS = "Graus F, Vogrig A, Muñiz-Castrillo S, et al. Updated diagnostic criteria for paraneoplastic neurologic syndromes. Neurol Neuroimmunol Neuroinflamm 2021;8:e1014.";
@@ -16,7 +16,7 @@ goals:["Recognise and start treating herniation, malignant spinal cord compressi
 blocks:[
  {tbl:{wide:true, head:["Emergency", "Clues", "First actions"], rows:[
   ["Herniation / raised ICP", "Falling GCS, new dilated pupil, posturing, Cushing triad", "Head up, airway, hyperosmolar therapy, dexamethasone for tumour edema, CT, neurosurgery (Level 1)"],
-  ["Malignant spinal cord compression", "Known cancer + new back pain (often worse lying down), then weakness, sensory level, sphincter loss", "Dexamethasone at once [VERIFY: dose], MRI of the WHOLE spine within 24 h, spine surgery + RT or RT alone"],
+  ["Malignant spinal cord compression", "Known cancer + new back pain (often worse lying down), then weakness, sensory level, sphincter loss", "Dexamethasone at once (commonly 16 mg/day; very high bolus doses add toxicity without clear benefit), MRI of the WHOLE spine within 24 h, spine surgery + RT or RT alone"],
   ["Status epilepticus", "Continuous or repeated seizures; non-convulsive in drowsy patients", "Benzodiazepine, then levetiracetam (or valproate/lacosamide); EEG; look for progression or hemorrhage"],
   ["Tumour hemorrhage", "Sudden headache or deficit; melanoma, renal, thyroid, choriocarcinoma, GBM", "CT, reverse anticoagulation, BP control, neurosurgery"],
   ["Acute hydrocephalus", "Headache, vomiting, drowsiness, upgaze palsy; posterior fossa, pineal, intraventricular tumours", "CT; external ventricular drain or ETV; dexamethasone if edema"],
@@ -43,10 +43,10 @@ blocks:[
  {tbl:{head:["Test", "Finding"], rows:[
   ["MRI brain and whole spine with contrast (before LP)", "Linear or nodular enhancement of sulci, cerebellar folia, cranial nerves, cauda equina (“sugar-coating”); hydrocephalus"],
   ["CSF", "Raised opening pressure, high protein, low glucose, pleocytosis; malignant cells on cytology (repeat if negative); flow cytometry for hematologic cancers"],
-  ["Newer CSF tests", "Tumour cell capture and cell-free tumour DNA [VERIFY]"]]}},
- {key:{t:"EANO–ESMO classification", p:"Type I: malignant cells in CSF; type II: clinical and imaging findings only. Then by MRI: A linear, B nodular, C both, D hydrocephalus only or normal [VERIFY: exact definitions]."}},
+  ["Newer CSF tests", "Tumour cell capture and cell-free tumour DNA"]]}},
+ {key:{t:"EANO–ESMO classification", p:"Type I: malignant cells in CSF; type II: clinical and imaging findings only. Then by MRI: A linear, B nodular, C both, D no leptomeningeal MRI findings (hydrocephalus may be present)."}},
  {h:"Treatment"},
- {ul:["Systemic therapy that reaches the CSF (osimertinib, high-dose methotrexate, targeted and immune therapy)","Radiotherapy to symptomatic or bulky sites; proton craniospinal irradiation in selected patients [VERIFY]","Intrathecal chemotherapy (methotrexate, cytarabine, thiotepa; trastuzumab for HER2) via Ommaya reservoir","Shunt or drain for hydrocephalus","Early palliative care: median survival is often weeks to a few months [VERIFY]"]},
+ {ul:["Systemic therapy that reaches the CSF (osimertinib, high-dose methotrexate, targeted and immune therapy)","Radiotherapy to symptomatic or bulky sites; proton craniospinal irradiation in selected patients (Yang 2022)","Intrathecal chemotherapy (methotrexate, cytarabine, thiotepa; trastuzumab for HER2) via Ommaya reservoir","Shunt or drain for hydrocephalus","Early palliative care: median survival is often weeks to a few months"]},
  {trap:"A single negative CSF cytology does not exclude leptomeningeal disease; typical MRI in a known cancer may be enough."}
 ],
 check:[
@@ -54,7 +54,7 @@ check:[
  {q:"What should come before the lumbar puncture?", o:["MRI of the brain and whole spine with contrast","Intrathecal chemotherapy","EEG","PET scan"], why:"LP can create meningeal enhancement and needs safety imaging.", x:["Needs a diagnosis.","Not first.","Not first."]},
  {q:"CSF profile typical of leptomeningeal metastasis?", o:["High protein, low glucose, raised opening pressure","Normal everything","High glucose","Oligoclonal bands only"], why:"Classic.", x:["Would argue against.","No.","MS pattern."]}
 ],
-refs:[LMD]});
+refs:[LMD, "Yang JT, Wijetunga NA, Pentsova E, et al. Randomized phase II trial of proton craniospinal irradiation versus photon involved-field radiotherapy for patients with solid tumor leptomeningeal metastasis. J Clin Oncol 2022;40:3858–3867."]});
 
 L.push({id:"5-3", title:"Paraneoplastic neurologic syndromes", mins:35,
 goals:["Use the 2021 updated diagnostic criteria (PNS-Care)","Sort antibodies by cancer risk and by target (intracellular vs cell surface)","Choose the cancer screen and treatment"],
@@ -62,7 +62,7 @@ blocks:[
  {p:"Paraneoplastic syndromes are immune attacks on the nervous system triggered by a cancer that expresses neural antigens. The neurological syndrome often appears <b>before</b> the cancer is found."},
  {h:"Phenotypes"},
  {tbl:{head:["High-risk phenotypes (formerly “classical”)", "Intermediate-risk phenotypes"], rows:[
-  ["Encephalomyelitis; limbic encephalitis; rapidly progressive cerebellar syndrome; opsoclonus–myoclonus; sensory neuronopathy; gastrointestinal pseudo-obstruction; Lambert–Eaton syndrome", "Any other syndrome with a suggestive course, such as brainstem encephalitis, stiff-person spectrum, isolated myelopathy, polyradiculoneuropathy, Morvan syndrome [VERIFY]"]]}},
+  ["Encephalomyelitis; limbic encephalitis; rapidly progressive cerebellar syndrome; opsoclonus–myoclonus; sensory neuronopathy; gastrointestinal pseudo-obstruction; Lambert–Eaton syndrome", "Any other syndrome with a suggestive course, such as brainstem encephalitis, stiff-person spectrum, isolated myelopathy, polyradiculoneuropathy, Morvan syndrome"]]}},
  {h:"Antibodies by cancer risk"},
  {tbl:{wide:true, head:["Risk", "Antibody", "Usual cancer", "Typical syndrome"], rows:[
   ["High (> 70%)", "Hu (ANNA-1)", "Small cell lung cancer", "Encephalomyelitis, sensory neuronopathy"],
@@ -78,13 +78,13 @@ blocks:[
   ["Intermediate", "mGluR5", "Hodgkin lymphoma", "Encephalitis (Ophelia)"],
   ["Intermediate", "P/Q VGCC", "SCLC", "Lambert–Eaton, cerebellar"],
   ["Intermediate", "NMDAR", "Ovarian teratoma (young women)", "Psychiatric, seizures, dyskinesia, autonomic"],
-  ["Lower (< 30%)", "LGI1, CASPR2, GABA-A R, mGluR1, GlyR, DPPX", "Thymoma for CASPR2 [VERIFY]", "Various"]],
-  cap:"From the 2021 updated criteria (Graus et al.) [VERIFY: category assignments]"}},
+  ["Lower (< 30%)", "LGI1, CASPR2, GABA-A R, mGluR1, GlyR, DPPX", "Thymoma for CASPR2", "Various"]],
+  cap:"From the 2021 updated criteria (Graus et al.)"}},
  {key:{t:"Intracellular versus cell-surface", p:"Antibodies to intracellular antigens (Hu, Yo, Ri, CV2, Ma2) mark a cytotoxic T-cell attack: neuronal loss, poor response to immunotherapy, strong cancer link. Antibodies to cell-surface antigens (NMDAR, AMPAR, GABA-B, LGI1) are themselves pathogenic: better response to immunotherapy."}},
  {h:"PNS-Care score"},
- {p:"Points for the clinical phenotype, the antibody (high, intermediate or none) and cancer (found and consistent, or not). The total gives <b>definite</b>, <b>probable</b> or <b>possible</b> paraneoplastic syndrome [VERIFY: thresholds 8+, 6–7, 4–5]."},
+ {p:"Points for the clinical phenotype, the antibody (high, intermediate or none) and cancer (found and consistent, or not). The total gives <b>definite</b>, <b>probable</b> or <b>possible</b> paraneoplastic syndrome: 8 or more definite, 6–7 probable, 4–5 possible, 3 or less non-paraneoplastic."},
  {h:"Workup and treatment"},
- {ul:["Serum and CSF antibody panels (cell-based assays for surface antigens)","CSF: pleocytosis, protein, oligoclonal bands; MRI; EEG","Cancer screen guided by the antibody: CT chest-abdomen-pelvis, FDG-PET/CT, mammography or breast MRI, testicular ultrasound, pelvic ultrasound or MRI","If negative, repeat screening periodically (often every 4–6 months for 2 years) [VERIFY]","Treat the cancer first; immunotherapy (steroids, IVIG, plasma exchange, rituximab, cyclophosphamide)","Checkpoint inhibitors can trigger or worsen paraneoplastic syndromes"]},
+ {ul:["Serum and CSF antibody panels (cell-based assays for surface antigens)","CSF: pleocytosis, protein, oligoclonal bands; MRI; EEG","Cancer screen guided by the antibody: CT chest-abdomen-pelvis, FDG-PET/CT, mammography or breast MRI, testicular ultrasound, pelvic ultrasound or MRI","If negative, repeat screening periodically (often every 4–6 months for 2 years)","Treat the cancer first; immunotherapy (steroids, IVIG, plasma exchange, rituximab, cyclophosphamide)","Checkpoint inhibitors can trigger or worsen paraneoplastic syndromes"]},
  {pearl:"A subacute pancerebellar syndrome in a woman over 50 is anti-Yo until proven otherwise: look for ovarian and breast cancer."},
  {trap:"A positive low-risk antibody in serum only, with a non-fitting phenotype, is often a false positive; test CSF and look at the whole picture."}
 ],
@@ -103,7 +103,7 @@ blocks:[
   ["Acute", "Days to weeks", "Fatigue, headache, worsening edema, nausea", "Steroids help"],
   ["Early-delayed", "Weeks to about 6 months", "Somnolence syndrome (children), pseudoprogression, transient demyelination", "Usually reversible"],
   ["Late", "Months to years", "Radiation necrosis, leukoencephalopathy and cognitive decline, vasculopathy (stroke, moyamoya), cavernomas, endocrine failure, secondary tumours (meningioma), plexopathy", "Often irreversible"],
-  ["SMART syndrome", "Years after brain RT", "Stroke-like migraine attacks: migraine-like headache, focal deficits, seizures; gyral enhancement of irradiated cortex", "Usually reversible over weeks; exclude recurrence and stroke; treat seizures [VERIFY: treatment]"]]}},
+  ["SMART syndrome", "Years after brain RT", "Stroke-like migraine attacks: migraine-like headache, focal deficits, seizures; gyral enhancement of irradiated cortex", "Most improve over weeks, but deficits and imaging changes can persist (Black 2013); exclude recurrence and stroke; treat seizures"]]}},
  {h:"Chemotherapy"},
  {tbl:{wide:true, head:["Drug", "Neurotoxicity"], rows:[
   ["Platinums", "Oxaliplatin: acute cold-induced dysesthesias, then chronic sensory neuropathy; cisplatin: sensory neuronopathy with “coasting” (worsens after stopping), ototoxicity"],
@@ -111,15 +111,15 @@ blocks:[
   ["Vinca alkaloids (vincristine)", "Sensorimotor neuropathy, constipation and ileus, cranial neuropathies; worse with azoles (CYP3A4)"],
   ["Bortezomib, thalidomide", "Painful small-fibre neuropathy"],
   ["High-dose or intrathecal methotrexate", "Acute stroke-like leukoencephalopathy (days after; restricted diffusion; reversible); chronic leukoencephalopathy, worse with radiotherapy"],
-  ["Ifosfamide", "Encephalopathy (methylene blue may help) [VERIFY]"],
+  ["Ifosfamide", "Encephalopathy (methylene blue is used; evidence limited)"],
   ["Cytarabine (high dose)", "Cerebellar syndrome"],
-  ["5-FU, capecitabine", "Hyperammonemic encephalopathy (DPD deficiency)"],
+  ["5-FU, capecitabine", "Hyperammonemic encephalopathy; severe, sometimes fatal toxicity with DPD deficiency"],
   ["Bevacizumab, cisplatin, others", "PRES"]]}},
- {p:"For painful chemotherapy-induced neuropathy, duloxetine has the best evidence [VERIFY: ASCO guideline]; dose reduction or stopping the drug is often needed."},
+ {p:"For painful chemotherapy-induced neuropathy, duloxetine has the best evidence (ASCO 2020); dose reduction or stopping the drug is often needed."},
  {h:"Immune checkpoint inhibitors"},
- {ul:["Myasthenia gravis, often with myositis and myocarditis (“triple M”): check CK and troponin; can be rapidly fatal","Myositis, Guillain–Barré-like and other neuropathies, aseptic meningitis, encephalitis, myelitis","Grade the toxicity; hold the drug; high-dose corticosteroids; IVIG or plasma exchange for severe cases; usually do not rechallenge after severe neurologic events [VERIFY]"]},
+ {ul:["Myasthenia gravis, often with myositis and myocarditis (“triple M”): check CK and troponin; can be rapidly fatal","Myositis, Guillain–Barré-like and other neuropathies, aseptic meningitis, encephalitis, myelitis","Grade the toxicity; hold the drug; high-dose corticosteroids; IVIG or plasma exchange for severe cases; usually do not rechallenge after severe neurologic events"]},
  {h:"CAR-T cells: CRS and ICANS"},
- {ul:["Cytokine release syndrome (fever, hypotension, hypoxia) usually comes first; ICANS often follows within days","ICANS: encephalopathy, expressive aphasia, handwriting change, tremor, seizures, rarely fatal cerebral edema","Graded with the ICE score (orientation, naming, commands, writing, attention) plus consciousness, seizures, motor signs and edema (ASTCT)","Treat with corticosteroids (dexamethasone); tocilizumab treats CRS but not ICANS alone; levetiracetam often used as prophylaxis [VERIFY]","Delayed movement disorders (parkinsonism) reported with BCMA-directed CAR-T [VERIFY]"]},
+ {ul:["Cytokine release syndrome (fever, hypotension, hypoxia) usually comes first; ICANS often follows within days","ICANS: encephalopathy, expressive aphasia, handwriting change, tremor, seizures, rarely fatal cerebral edema","Graded with the ICE score (orientation, naming, commands, writing, attention) plus consciousness, seizures, motor signs and edema (ASTCT)","Treat with corticosteroids (dexamethasone); tocilizumab treats CRS but not ICANS alone; levetiracetam often used as prophylaxis","Delayed movement disorders (parkinsonism) reported with BCMA-directed CAR-T (ciltacabtagene autoleucel)"]},
  {pearl:"A handwriting sample each day after CAR-T is a cheap, sensitive early marker of ICANS."},
  {trap:"Ptosis and dyspnea on a checkpoint inhibitor: check troponin; myocarditis kills."}
 ],
@@ -128,7 +128,7 @@ check:[
  {q:"Which drug's neuropathy may keep worsening after it is stopped (coasting)?", o:["Cisplatin","Bortezomib","Vincristine","Paclitaxel"], why:"Classic coasting.", x:["Not typical.","Less typical.","Less typical."]},
  {q:"Day 5 after CAR-T: confusion and word-finding difficulty, no fever. First treatment?", o:["Dexamethasone","Tocilizumab alone","Acyclovir alone","Observation"], why:"ICANS responds to steroids; tocilizumab does not treat it alone.", x:["For CRS.","Only if infection suspected.","May progress."]}
 ],
-refs:[ICANS, IRAE, "Loprinzi CL, et al. Prevention and management of chemotherapy-induced peripheral neuropathy: ASCO guideline update. J Clin Oncol 2020;38:3325–3348.", "Black DF, et al. Stroke-like migraine attacks after radiation therapy (SMART) syndrome. AJNR 2013;34:2298–2303 [VERIFY]."]});
+refs:[ICANS, IRAE, "Loprinzi CL, et al. Prevention and management of chemotherapy-induced peripheral neuropathy: ASCO guideline update. J Clin Oncol 2020;38:3325–3348.", "Black DF, Morris JM, Lindell EP, et al. Stroke-like migraine attacks after radiation therapy (SMART) syndrome is not always completely reversible: a case series. AJNR Am J Neuroradiol 2013;34:2298–2303."]});
 
 L.push({id:"5-5", title:"Neurocognition, rehabilitation, palliative and end-of-life care", mins:25,
 goals:["Recognise the causes of cognitive decline in brain tumour patients","Plan rehabilitation and symptom control","Lead advance care planning and end-of-life care"],
@@ -140,9 +140,9 @@ blocks:[
   ["Mood: depression, anxiety", "Screen and treat"],
   ["Fatigue, sleep, endocrine (hypothyroid, hypopituitary)", "Check TSH, cortisol, sex hormones"],
   ["Hydrocephalus (including late communicating)", "Image; shunt"]]}},
- {p:"Donepezil gave modest cognitive benefit in irradiated brain tumour survivors (Rapp 2015) [VERIFY]. Rehabilitation (physiotherapy, occupational and speech therapy, cognitive rehabilitation) improves function after surgery and radiotherapy."},
+ {p:"In irradiated brain tumour survivors, donepezil did not improve the overall cognitive composite score but modestly improved some memory and motor-speed measures (Rapp 2015). Rehabilitation (physiotherapy, occupational and speech therapy, cognitive rehabilitation) improves function after surgery and radiotherapy."},
  {h:"Palliative and end-of-life care"},
- {ul:["Start advance care planning early, while the patient can still decide: cognitive decline often comes before the end","Common last-weeks symptoms in glioma: drowsiness, dysphagia, seizures, headache, delirium, agitation (EANO 2017)","When swallowing fails: non-oral routes for seizure control (buccal or intranasal midazolam, subcutaneous options) [VERIFY]","Steroids: continue for headache at the lowest dose, stop when no longer helpful","Support the caregivers; discuss driving, work, finances, hospice"]},
+ {ul:["Start advance care planning early, while the patient can still decide: cognitive decline often comes before the end","Common last-weeks symptoms in glioma: drowsiness, dysphagia, seizures, headache, delirium, agitation (EANO 2017)","When swallowing fails: non-oral routes for seizure control (buccal or intranasal midazolam, subcutaneous options)","Steroids: continue for headache at the lowest dose, stop when no longer helpful","Support the caregivers; discuss driving, work, finances, hospice"]},
  {pearl:"Palliative care alongside treatment improves symptom control and does not mean giving up."}
 ],
 check:[
@@ -158,7 +158,7 @@ blocks:[
  {links:{t:"Open a case", to:["case:c1","case:c2","case:c3","case:c4","case:c5","case:c6","case:c7","case:c8"]}}
 ],
 check:[],
-refs:[]});
+refs:[ROTH, LMD, GRAUS, ICANS, IRAE, PACE]});
 
 /* ================= the eight integrated cases ================= */
 const CASES = [
@@ -254,7 +254,7 @@ NONCDATA.level(5, {
   "Leptomeningeal disease is multifocal; repeat CSF if negative.",
   "Intracellular antibodies (Hu, Yo, Ri): strong cancer link, poor immunotherapy response; cell-surface: treatable.",
   "Anti-Yo: ovary and breast; anti-Hu: SCLC and sensory neuronopathy.",
-  "SMART syndrome: late, reversible, gyral enhancement after RT.",
+  "SMART syndrome: late, usually reversible, gyral enhancement after RT.",
   "Cisplatin neuropathy coasts; oxaliplatin causes cold dysesthesias.",
   "ICI myasthenia: troponin; triple M.",
   "ICANS: steroids; tocilizumab for CRS.",

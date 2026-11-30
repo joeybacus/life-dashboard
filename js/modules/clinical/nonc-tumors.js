@@ -55,9 +55,9 @@ LIST.push({
     {t:"Axial FLAIR: hyperintensity extending beyond the enhancing margin"},
     {t:"rCBV map: high perfusion in the rim and in the surrounding FLAIR signal"}
   ],
-  patient:"Older adults; incidence rises with age, median age at diagnosis in the 60s [VERIFY: CBTRUS median age]. Slight male predominance. Almost always sporadic; rarely Li-Fraumeni, Lynch syndrome or constitutional mismatch-repair deficiency, NF1, or prior cranial irradiation.",
+  patient:"Older adults; incidence rises with age, median age at diagnosis about 65 (CBTRUS). Slight male predominance. Almost always sporadic; rarely Li-Fraumeni, Lynch syndrome or constitutional mismatch-repair deficiency, NF1, or prior cranial irradiation.",
   location:"Intra-axial, supratentorial cerebral white matter, frontal and temporal lobes most often. Spreads along white-matter tracts and across the corpus callosum; can be multifocal or spread along the ependyma.",
-  symptoms:"Short history of weeks to a few months: progressive focal deficit, headache and other signs of raised ICP, cognitive or personality change. Seizures are less common than in low-grade glioma [VERIFY: proportion with seizures at presentation].",
+  symptoms:"Short history of weeks to a few months: progressive focal deficit, headache and other signs of raised ICP, cognitive or personality change. Seizures are less common than in low-grade glioma (roughly 30–50% at some point; van Breemen 2007).",
   ct:"Iso- to hypodense mass with a hypodense necrotic centre, surrounding vasogenic edema and mass effect. Calcification is unusual (think oligodendroglioma). Hemorrhage is possible.",
   t1:"Hypo- to isointense; bright foci where there is subacute blood.",
   t2:"Heterogeneous and hyperintense. The surrounding FLAIR signal is a mix of vasogenic edema and non-enhancing infiltrating tumour.",
@@ -82,7 +82,7 @@ LIST.push({
     "High peritumoral rCBV points to an infiltrating glioma rather than a metastasis."
   ],
   path:"Diffuse astrocytic glioma, IDH-wildtype and H3-wildtype, with microvascular proliferation or necrosis (often pseudopalisading), or with at least one of: TERT promoter mutation, EGFR amplification, or gain of chromosome 7 with loss of chromosome 10 (+7/−10). MGMT promoter methylation status is reported because it predicts response to alkylating chemotherapy.",
-  prog:"Poor. Median overall survival was 14.6 months with temozolomide chemoradiotherapy in the 2005 EORTC–NCIC trial [VERIFY] and longer with tumour treating fields added in EF-14 [VERIFY: EF-14 median OS]. Younger age, good performance status, more extensive resection and MGMT methylation are favourable.",
+  prog:"Poor. Median overall survival was 14.6 months with temozolomide chemoradiotherapy in the 2005 EORTC–NCIC trial and longer with tumour treating fields added in EF-14 (20.9 vs 16.0 months from randomisation). Younger age, good performance status, more extensive resection and MGMT methylation are favourable.",
   tx:"Maximal safe resection, then fractionated radiotherapy with concurrent and adjuvant temozolomide (Stupp protocol), with or without tumour treating fields. Shorter (hypofractionated) radiotherapy, with or without temozolomide, for older or frail patients, guided by MGMT status. Limited options at recurrence: re-resection, re-irradiation, lomustine, bevacizumab, trials.",
   refs:[
     "Louis DN, et al. The 2021 WHO Classification of Tumors of the Central Nervous System: a summary. Neuro-Oncology 2021;23(8):1231–1251.",

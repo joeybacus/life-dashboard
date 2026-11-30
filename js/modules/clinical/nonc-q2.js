@@ -58,7 +58,7 @@ NONCDATA.quiz(2, [
  x:["Low rCBV.","Low-moderate.","Low."]},
 {q:"CSF cytology is negative once in a patient with breast cancer, new cranial neuropathies and leptomeningeal enhancement. Best next step?",
  o:["Repeat a large-volume LP, processed promptly","Conclude there is no leptomeningeal disease","Biopsy the meninges first","Start whole-brain radiotherapy without further tests"],
- why:"A single cytology misses many cases; repeat with good technique. Typical MRI with a known cancer may suffice to diagnose [VERIFY: EANO–ESMO criteria].",
+ why:"A single cytology misses many cases; repeat with good technique. Typical MRI with a known cancer may suffice to diagnose (EANO–ESMO 2017).",
  x:["False reassurance.","Rarely needed.","Premature without diagnosis or planning."]},
 {q:"A sellar mass in a 35-year-old woman cannot be separated from the pituitary gland, extends upward in a “snowman” shape and enhances less than the normal gland. Diagnosis?", img:"Coronal T1 + contrast",
  o:["Pituitary macroadenoma (PitNET)","Craniopharyngioma","Rathke cleft cyst","Germinoma"],

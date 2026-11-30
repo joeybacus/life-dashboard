@@ -26,7 +26,7 @@ NONCDATA.quiz(5, [
  x:["Premature.","No tumour.","High-risk antibody."]},
 {q:"Five years after whole-brain RT, a patient has recurrent attacks of migraine-like headache with hemiparesis and seizures; MRI shows transient gyral enhancement in the irradiated cortex. Diagnosis?",
  o:["SMART syndrome","Radiation necrosis","Leptomeningeal metastasis","Herpes encephalitis"],
- why:"Stroke-like migraine attacks after radiation therapy.",
+ why:"Stroke-like migraine attacks after radiation therapy; most episodes resolve over weeks.",
  x:["Mass-like and persistent.","Not transient.","Fever and CSF changes."]},
 {q:"Which chemotherapy causes acute cold-induced paresthesias of the hands and throat?",
  o:["Oxaliplatin","Vincristine","Paclitaxel","Temozolomide"],

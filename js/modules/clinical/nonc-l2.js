@@ -4,7 +4,7 @@
 (function () {
 "use strict";
 
-const OSBORN = "Osborn AG, Hedlund GL, Salzman KL. Osborn's Brain: Imaging, Pathology, and Anatomy, 3rd ed. Elsevier; 2024 [VERIFY: edition].";
+const OSBORN = "Osborn AG, Linscott LL, Salzman KL. Osborn's Brain: Imaging, Pathology, and Anatomy, 3rd ed. Elsevier; 2024.";
 const WHO = "Louis DN, Perry A, Wesseling P, et al. The 2021 WHO Classification of Tumors of the Central Nervous System: a summary. Neuro-Oncology 2021;23(8):1231–1251.";
 const EANO_GLIOMA = "Weller M, van den Bent M, Preusser M, et al. EANO guidelines on the diagnosis and treatment of diffuse gliomas of adulthood. Nat Rev Clin Oncol 2021;18:170–186.";
 const PERF = "Law M, Yang S, Wang H, et al. Glioma grading: sensitivity, specificity, and predictive values of perfusion MR imaging and proton MR spectroscopic imaging compared with conventional MR imaging. AJNR Am J Neuroradiol 2003;24:1989–1998.";
@@ -49,16 +49,16 @@ blocks:[
   ["Mass effect", "Proportional to the edema", "Expands the gyri; often more than expected"],
   ["After steroids", "Shrinks", "Little change"],
   ["Perfusion and MRS around it", "Low rCBV, normal choline", "Raised rCBV and choline"]]}},
- {pearl:"<b>T2–FLAIR mismatch sign</b>: a homogeneously T2-bright lesion whose centre is relatively dark on FLAIR, with a bright FLAIR rim. In a non-enhancing glioma it is highly specific for astrocytoma, IDH-mutant (1p/19q intact). It is not sensitive: many IDH-mutant astrocytomas lack it [VERIFY: specificity reported near 100% in the TCGA series]."},
+ {pearl:"<b>T2–FLAIR mismatch sign</b>: a homogeneously T2-bright lesion whose centre is relatively dark on FLAIR, with a bright FLAIR rim. In a non-enhancing glioma it is highly specific for astrocytoma, IDH-mutant (1p/19q intact). It is not sensitive: many IDH-mutant astrocytomas lack it (positive predictive value 100% in the TCGA/TCIA series; later series report rare false positives, for example DNET and some pediatric tumours)."},
  {h:"DWI and ADC"},
  {p:"DWI is bright where water cannot move freely. But DWI also shows T2 signal (“T2 shine-through”), so <b>always check the ADC map</b>: true restriction is bright on DWI <b>and dark on ADC</b>. Restricted diffusion means tightly packed cells or thick fluid:"},
  {ul:["<b>High cellularity</b>: lymphoma, medulloblastoma, ATRT and other embryonal tumours, germinoma, some metastases (small cell lung cancer), cellular meningioma","<b>Pus</b>: the centre of an abscess","<b>Acute infarction</b> (cytotoxic edema), including after surgery around the cavity","<b>Epidermoid</b>: very bright on DWI (keratin), ADC similar to brain; an arachnoid cyst follows CSF on every sequence"]},
  {trap:"A necrotic GBM centre does not restrict; an abscess centre does. Ring + restricted centre = abscess until proven otherwise."},
  {h:"SWI and GRE"},
- {p:"Blood products (deoxyhemoglobin, hemosiderin) and calcium both make the signal drop out (dark “blooming”). On the <b>phase</b> image they shift in opposite directions, which separates blood from calcium; which one is bright depends on the scanner's convention, so check a known calcification (the pineal or choroid plexus) on the same scan [VERIFY: vendor phase convention]."},
- {ul:["Intratumoral susceptibility (microbleeds, abnormal vessels): glioblastoma, metastases (melanoma, renal)","Calcium: oligodendroglioma, craniopharyngioma, meningioma, ependymoma, central neurocytoma","Lymphoma rarely bleeds before treatment: susceptibility argues against it [VERIFY]","Cavernoma: “popcorn” with a complete hemosiderin rim"]},
+ {p:"Blood products (deoxyhemoglobin, hemosiderin) and calcium both make the signal drop out (dark “blooming”). On the <b>phase</b> image they shift in opposite directions, which separates blood from calcium; which one is bright depends on the scanner's convention, so check a known calcification (the pineal or choroid plexus) on the same scan."},
+ {ul:["Intratumoral susceptibility (microbleeds, abnormal vessels): glioblastoma, metastases (melanoma, renal)","Calcium: oligodendroglioma, craniopharyngioma, meningioma, ependymoma, central neurocytoma","Lymphoma rarely bleeds before treatment: susceptibility argues against it","Cavernoma: “popcorn” with a complete hemosiderin rim"]},
  {h:"Perfusion"},
- {p:"<b>DSC perfusion</b> gives the <b>relative cerebral blood volume (rCBV)</b> compared with normal white matter: tumours that make new vessels have high rCBV. <b>DCE perfusion</b> gives <b>Ktrans</b>, a measure of leakiness. An rCBV ratio above about 1.75 favoured high-grade glioma in a classic series [VERIFY: threshold varies by technique and centre]."},
+ {p:"<b>DSC perfusion</b> gives the <b>relative cerebral blood volume (rCBV)</b> compared with normal white matter: tumours that make new vessels have high rCBV. <b>DCE perfusion</b> gives <b>Ktrans</b>, a measure of leakiness. An rCBV ratio above about 1.75 favoured high-grade glioma in a classic series (Law 2003); thresholds vary by technique and centre."},
  {tbl:{head:["High rCBV", "Low rCBV"], rows:[
   ["Glioblastoma (rim and the infiltrated tissue around it)", "Low-grade astrocytoma"],
   ["Metastasis (in the enhancing part only)", "Lymphoma: low to moderate, with the curve overshooting above baseline because of leak"],
@@ -73,7 +73,7 @@ blocks:[
   ["Lactate, 1.3 (doublet; inverts at intermediate TE)", "Anaerobic metabolism", "High-grade tumour, necrosis, abscess, infarct"],
   ["Lipid, 0.9–1.3", "Necrosis", "GBM, metastasis, lymphoma (large lipid peaks)"],
   ["Myo-inositol, 3.5–3.6", "Glial marker", "Raised in low-grade astrocytoma"],
-  ["Alanine, 1.5 (doublet)", "", "Classically meningioma [VERIFY]"],
+  ["Alanine, 1.5 (doublet)", "", "Classically meningioma"],
   ["2-hydroxyglutarate, about 2.25", "The oncometabolite of IDH-mutant tumours", "Needs special editing sequences; non-invasive IDH marker"],
   ["Amino acids, acetate, succinate", "Bacterial metabolism", "Pyogenic abscess"]]}},
  {h:"CT still matters"},
@@ -101,7 +101,7 @@ check:[
  {q:"Which tumour classically has HIGH rCBV even when it is grade 2?", o:["Oligodendroglioma","IDH-mutant astrocytoma","Primary CNS lymphoma","Tumefactive demyelination"],
   why:"Oligodendrogliomas have dense delicate capillaries (“chicken-wire”) and raised rCBV regardless of grade.", x:["Usually low rCBV.","Low to moderate.","Low."]}
 ],
-refs:[OSBORN, PERF, MISMATCH, "Smits M. MRI biomarkers in neuro-oncology. Nat Rev Neurol 2021;17:486–500 [VERIFY: citation]."]
+refs:[OSBORN, PERF, MISMATCH, "Smits M. MRI biomarkers in neuro-oncology. Nat Rev Neurol 2021;17:486–500."]
 });
 
 /* ================= 2.2 ================= */
@@ -134,7 +134,7 @@ check:[
  {q:"What is the next thing to check after seeing a ring-enhancing lesion?", o:["DWI and ADC of the centre","The pre-contrast T1 only","Spectroscopy before anything else","The patient's MGMT status"],
   why:"A restricted centre means abscess and changes management at once.", x:["Useful but secondary.","Optional, and slower.","A tissue marker, not an imaging step."]}
 ],
-refs:[OSBORN, "Smirniotopoulos JG. Imaging of extra-axial masses (teaching review; any standard neuroradiology text) [VERIFY: choose your reference]."]
+refs:[OSBORN, "Smirniotopoulos JG, Murphy FM, Rushing EJ, et al. Patterns of contrast enhancement in the brain and meninges. RadioGraphics 2007;27:525–551."]
 });
 
 /* ================= 2.3 ================= */
@@ -144,15 +144,15 @@ blocks:[
  {tbl:{head:["", "Stereotactic biopsy", "Open resection"], rows:[
   ["Best for", "Deep or eloquent lesions (thalamus, basal ganglia, brainstem, corpus callosum), several lesions, suspected lymphoma, patients unfit for craniotomy", "Accessible lesions where removing tumour helps: suspected glioma, meningioma, a single symptomatic metastasis, mass effect"],
   ["Gives", "A diagnosis from small cores", "Diagnosis plus cytoreduction, relief of mass effect, much more tissue for molecular testing"],
-  ["Main risk", "Sampling error (under-grading a heterogeneous glioma); hemorrhage [VERIFY: reported rates]", "Neurological deficit; this is why mapping and maximal <i>safe</i> resection matter (Level 4)"],
+  ["Main risk", "Sampling error (under-grading a heterogeneous glioma); hemorrhage (symptomatic in a few percent of large series)", "Neurological deficit; this is why mapping and maximal <i>safe</i> resection matter (Level 4)"],
   ["Target", "The enhancing part, the area of highest rCBV, or a hot spot on amino-acid PET", "As much as is safe"]]}},
  {pearl:"A biopsy can under-grade. If the imaging says glioblastoma (necrosis, high rCBV) but the biopsy says grade 2, ask the pathologist for molecular testing (TERT, EGFR, +7/−10) and ask whether the sample was representative."},
  {h:"Intraoperative pathology"},
  {p:"A frozen section or smear during surgery confirms the target is diagnostic tissue and can change the plan (for example, stopping at biopsy when lymphoma is seen). It is a preliminary answer; the integrated diagnosis needs fixed tissue and molecular tests."},
  {h:"CSF"},
- {ul:["Only after imaging shows LP is safe","<b>Cytology</b>: send a large volume (often quoted as at least 10 mL) and process it quickly; repeat if negative, because a single sample misses many cases [VERIFY: sensitivity of first versus repeated samples]","<b>Flow cytometry</b> and immunoglobulin heavy-chain rearrangement for lymphoma","<b>Protein, glucose, cells</b>: high protein and low glucose suggest leptomeningeal disease","<b>β-hCG and AFP</b> (with serum) for germ cell tumours","Cell-free tumour DNA in CSF is promising but not yet routine [VERIFY]"]},
+ {ul:["Only after imaging shows LP is safe","<b>Cytology</b>: send a large volume (often quoted as at least 10 mL) and process it quickly; repeat if negative, because a single sample misses many cases (about half of eventually positive patients are positive on the first sample and about 90% after three; Wasserstrom 1982)","<b>Flow cytometry</b> and immunoglobulin heavy-chain rearrangement for lymphoma","<b>Protein, glucose, cells</b>: high protein and low glucose suggest leptomeningeal disease","<b>β-hCG and AFP</b> (with serum) for germ cell tumours","Cell-free tumour DNA in CSF is promising but not yet routine"]},
  {h:"Tissue from elsewhere, or no tissue"},
- {ul:["Suspected metastases: biopsy the easiest site (lymph node, lung, liver)","Vitreoretinal lymphoma: vitrectomy can give the diagnosis of PCNSL","Germ cell tumours: markedly raised serum or CSF AFP or β-hCG can establish a non-germinomatous germ cell tumour without biopsy in pediatric protocols [VERIFY: protocol thresholds]","Diffuse intrinsic pontine glioma in a child with typical imaging is often treated without biopsy, though biopsy for molecular study is increasingly done [VERIFY]","Vestibular schwannoma and typical meningioma are often diagnosed on imaging alone"]},
+ {ul:["Suspected metastases: biopsy the easiest site (lymph node, lung, liver)","Vitreoretinal lymphoma: vitrectomy can give the diagnosis of PCNSL","Germ cell tumours: markedly raised serum or CSF AFP or β-hCG can establish a non-germinomatous germ cell tumour without biopsy in pediatric protocols (thresholds differ between COG and SIOP protocols)","Diffuse intrinsic pontine glioma in a child with typical imaging is often treated without biopsy, though biopsy for molecular study is increasingly done","Vestibular schwannoma and typical meningioma are often diagnosed on imaging alone"]},
  {h:"Molecular testing on the tissue"},
  {p:"Immunohistochemistry (IDH1 R132H, ATRX, p53, H3 K27M, BRAF V600E, INI1), sequencing panels, copy-number analysis (1p/19q, CDKN2A/B, +7/−10, EGFR), MGMT promoter methylation, and <b>DNA methylation profiling</b>, which sorts tumours into classes and helps with rare or ambiguous cases."},
  {trap:"Steroids before a biopsy for suspected lymphoma can make the tissue non-diagnostic (Level 1). Tell the surgeon and pathologist if any were given."}
@@ -165,7 +165,7 @@ check:[
  {q:"Which CSF practice improves cytology yield?", o:["A large volume processed quickly, repeated if negative","A small volume sent the next day","Only one sample, ever","Spinning the sample in the ward fridge overnight"],
   why:"Volume, speed and repetition increase sensitivity.", x:["Lowers yield.","Misses many cases.","Delay degrades cells."]}
 ],
-refs:[NCCN, EANO_GLIOMA, "Capper D, Jones DTW, Sill M, et al. DNA methylation-based classification of central nervous system tumours. Nature 2018;555:469–474.", "Glantz MJ, Cole BF, Glantz LK, et al. Cerebrospinal fluid cytology in patients with cancer: minimizing false-negative results. Cancer 1998;82:733–739."]
+refs:[NCCN, EANO_GLIOMA, "Wasserstrom WR, Glass JP, Posner JB. Diagnosis and treatment of leptomeningeal metastases from solid tumors: experience with 90 patients. Cancer 1982;49:759–772.", "Capper D, Jones DTW, Sill M, et al. DNA methylation-based classification of central nervous system tumours. Nature 2018;555:469–474.", "Glantz MJ, Cole BF, Glantz LK, et al. Cerebrospinal fluid cytology in patients with cancer: minimizing false-negative results. Cancer 1998;82:733–739."]
 });
 
 /* ================= 2.4 ================= */
@@ -183,7 +183,7 @@ blocks:[
   ["EGFR amplification (± EGFRvIII)", "GBM IDH-wildtype", "Defines", "= GBM in that setting"],
   ["+7/−10", "GBM IDH-wildtype", "Defines", "= GBM in that setting"],
   ["CDKN2A/B homozygous deletion", "Astrocytoma IDH-mutant; meningioma; PXA; GBM", "Grades", "Grade 4 in IDH-mutant astrocytoma; grade 3 in meningioma"],
-  ["H3 K27M (H3 K27-altered)", "Diffuse midline glioma; loss of H3K27me3 also in PFA ependymoma and some meningiomas", "Defines", "Diffuse midline glioma, grade 4. Target of ONC201 (dordaviprone) [VERIFY: approval status]"],
+  ["H3 K27M (H3 K27-altered)", "Diffuse midline glioma; loss of H3K27me3 also in PFA ependymoma and some meningiomas", "Defines", "Diffuse midline glioma, grade 4. Dordaviprone (ONC201) received FDA accelerated approval in August 2025 for progressive H3 K27M-mutant diffuse midline glioma"],
   ["H3 G34R/V", "Diffuse hemispheric glioma", "Defines", "Adolescents and young adults; grade 4"],
   ["BRAF V600E", "PXA, ganglioglioma, some pediatric low-grade glioma, epithelioid GBM, papillary craniopharyngioma, melanoma metastases", "Target", "BRAF plus MEK inhibitors (dabrafenib + trametinib)"],
   ["KIAA1549–BRAF fusion", "Pilocytic astrocytoma (cerebellar most)", "Supports", "MAPK activation; MEK inhibitors in pediatric low-grade glioma"],
@@ -195,7 +195,7 @@ blocks:[
  {key:{t:"Pairs that go together, pairs that exclude", ul:["IDH-mutant + ATRX lost + TP53 mutant = astrocytoma","IDH-mutant + 1p/19q codeleted + TERT mutant = oligodendroglioma","IDH-wildtype + TERT / EGFR / +7−10 = glioblastoma","ATRX loss and 1p/19q codeletion almost never occur together"]}},
  {h:"Medulloblastoma groups"},
  {tbl:{head:["Group", "Who", "Features", "Prognosis"], rows:[
-  ["WNT-activated", "Older children, teenagers", "CTNNB1 mutation, monosomy 6; may arise near the cerebellar peduncle and CPA [VERIFY: location]", "Best"],
+  ["WNT-activated", "Older children, teenagers", "CTNNB1 mutation, monosomy 6; may arise near the cerebellar peduncle and CPA (Gibson 2010)", "Best"],
   ["SHH-activated", "Infants and adults; Gorlin (PTCH1, SUFU), Li-Fraumeni", "Often cerebellar hemisphere; desmoplastic/nodular histology", "Intermediate; TP53-mutant does poorly"],
   ["Non-WNT/non-SHH (groups 3 and 4)", "Children", "Midline (vermis, fourth ventricle). Group 3: MYC amplification, often metastatic. Group 4: commonest overall", "Group 3 worst; group 4 intermediate"]]}},
  {pearl:"BRAF V600E and IDH are both drug targets now: always know the BRAF status of a PXA, ganglioglioma or pediatric low-grade glioma, and the IDH status of every diffuse glioma."},
@@ -209,7 +209,7 @@ check:[
  {q:"Which medulloblastoma group has the best prognosis?", o:["WNT-activated","SHH-activated, TP53-mutant","Group 3","Group 4"],
   why:"WNT tumours do best.", x:["Among the worst.","Worst; MYC amplified.","Intermediate."]}
 ],
-refs:[WHO, EANO_GLIOMA, "Hegi ME, Diserens AC, Gorlia T, et al. MGMT gene silencing and benefit from temozolomide in glioblastoma. N Engl J Med 2005;352:997–1003.", "Taylor MD, Northcott PA, Korshunov A, et al. Molecular subgroups of medulloblastoma: the current consensus. Acta Neuropathol 2012;123:465–472."]
+refs:[WHO, EANO_GLIOMA, "Hegi ME, Diserens AC, Gorlia T, et al. MGMT gene silencing and benefit from temozolomide in glioblastoma. N Engl J Med 2005;352:997–1003.", "Gibson P, Tong Y, Robinson G, et al. Subtypes of medulloblastoma have distinct developmental origins. Nature 2010;468:1095–1099.", "FDA grants accelerated approval to dordaviprone for diffuse midline glioma. US Food and Drug Administration; 6 August 2025.", "Taylor MD, Northcott PA, Korshunov A, et al. Molecular subgroups of medulloblastoma: the current consensus. Acta Neuropathol 2012;123:465–472."]
 });
 
 /* ================= 2.5 ================= */
@@ -220,7 +220,7 @@ blocks:[
  {p:"Read the flowchart from the top. Two questions settle most adult diffuse gliomas: <b>is IDH mutant?</b> and, if it is, <b>is 1p/19q codeleted?</b> Grade comes last, from histology plus the molecular grade-setters."},
  {tbl:{head:["Diagnosis", "Grades", "What sets the grade"], rows:[
   ["Astrocytoma, IDH-mutant", "2, 3, 4", "Mitoses (3); necrosis, microvascular proliferation or CDKN2A/B homozygous deletion (4)"],
-  ["Oligodendroglioma, IDH-mutant and 1p/19q-codeleted", "2, 3", "Mitoses, microvascular proliferation, necrosis (3); CDKN2A/B deletion supports grade 3 [VERIFY]"],
+  ["Oligodendroglioma, IDH-mutant and 1p/19q-codeleted", "2, 3", "Mitoses, microvascular proliferation, necrosis (3); CDKN2A/B homozygous deletion marks grade 3"],
   ["Glioblastoma, IDH-wildtype", "4 only", "Necrosis or microvascular proliferation, or TERT / EGFR / +7−10"]]}},
  {h:"Imaging clues to the molecular group"},
  {tbl:{head:["Clue", "Points to"], rows:[

@@ -4,7 +4,7 @@
 (function () {
 "use strict";
 const WHO = "Louis DN, et al. The 2021 WHO Classification of Tumors of the Central Nervous System: a summary. Neuro-Oncology 2021;23(8):1231–1251.";
-const OSBORN = "Osborn AG, Hedlund GL, Salzman KL. Osborn's Brain: Imaging, Pathology, and Anatomy, 3rd ed. Elsevier; 2024 [VERIFY: edition].";
+const OSBORN = "Osborn AG, Linscott LL, Salzman KL. Osborn's Brain: Imaging, Pathology, and Anatomy, 3rd ed. Elsevier; 2024.";
 const EANO_G = "Weller M, et al. EANO guidelines on the diagnosis and treatment of diffuse gliomas of adulthood. Nat Rev Clin Oncol 2021;18:170–186.";
 const L = [];
 
@@ -17,7 +17,7 @@ blocks:[
   ["Imaging", "Non-enhancing, expansile; T2–FLAIR mismatch", "Cortical, calcified, high rCBV", "Thick ring, necrosis, high rCBV around it"],
   ["Markers", "IDH, ATRX loss, TP53; 1p/19q intact", "IDH, 1p/19q codeletion, TERT", "IDH-wildtype; TERT, EGFR, +7/−10"],
   ["Grades", "2, 3, 4", "2, 3", "4"],
-  ["Outlook", "Years to decades", "Longest", "Median survival 14.6 months in the Stupp trial [VERIFY]"]]}},
+  ["Outlook", "Years to decades", "Longest", "Median survival 14.6 months in the Stupp trial"]]}},
  {links:{t:"Profiles", to:["t:astro","t:oligo","t:gbm"]}},
  {pearl:"Two-step classification: IDH, then 1p/19q. Then grade. The Level 2 flowchart shows the whole tree."},
  {trap:"Glioblastoma, IDH-mutant no longer exists; an older patient's non-enhancing glioma may be molecular glioblastoma."},
@@ -57,18 +57,18 @@ blocks:[
  {h:"Grading (CNS5)"},
  {tbl:{head:["Grade", "Criteria"], rows:[
   ["1", "No atypical or anaplastic features"],
-  ["2 (atypical)", "Raised mitoses [VERIFY: 4–19 per 10 HPF], brain invasion, or chordoid or clear-cell subtype, or 3 of 5 atypical features"],
-  ["3 (anaplastic)", "Very high mitoses [VERIFY: 20 or more per 10 HPF], frank anaplasia, TERT promoter mutation or CDKN2A/B homozygous deletion"]]}},
+  ["2 (atypical)", "4–19 mitoses per 10 high-power fields (2.5 to under 12.5 per mm²), brain invasion, or chordoid or clear-cell subtype, or 3 of 5 atypical features"],
+  ["3 (anaplastic)", "20 or more mitoses per 10 high-power fields (12.5 or more per mm²), frank anaplasia, TERT promoter mutation or CDKN2A/B homozygous deletion"]]}},
  {h:"Simpson grade of resection"},
  {tbl:{head:["Simpson grade", "What was removed", "Recurrence in the original series"], rows:[
-  ["I", "Tumour, its dural attachment and any abnormal bone", "Lowest [VERIFY: about 9%]"],
-  ["II", "Tumour; dural attachment coagulated", "[VERIFY: about 19%]"],
-  ["III", "Tumour; dura not removed or coagulated", "[VERIFY: about 29%]"],
-  ["IV", "Partial removal", "[VERIFY: about 44%]"],
+  ["I", "Tumour, its dural attachment and any abnormal bone", "9%"],
+  ["II", "Tumour; dural attachment coagulated", "19%"],
+  ["III", "Tumour; dura not removed or coagulated", "29%"],
+  ["IV", "Partial removal", "44%"],
   ["V", "Decompression ± biopsy", "Highest"]]}},
  {p:"Modern imaging and radiotherapy have weakened the differences between grades I–III, but the principle stands: the more completely the dura and bone are removed, the less it comes back."},
  {h:"Management"},
- {ul:["Small, asymptomatic, no edema: watch with serial MRI","Symptomatic or growing: resection","Skull base or residual: radiosurgery or fractionated radiotherapy","Grade 2 after gross total resection: radiotherapy debated (trials ongoing) [VERIFY]","Grade 3: resection plus radiotherapy"]},
+ {ul:["Small, asymptomatic, no edema: watch with serial MRI","Symptomatic or growing: resection","Skull base or residual: radiosurgery or fractionated radiotherapy","Grade 2 after gross total resection: radiotherapy debated; addressed by the randomized ROAM/EORTC-1308 and NRG BN003 trials","Grade 3: resection plus radiotherapy"]},
  {pearl:"Olfactory groove meningioma: anosmia, personality change and Foster Kennedy syndrome, often large at diagnosis."},
  {trap:"Hyperostosis is not the same as bone destruction; destruction suggests metastasis or an aggressive tumour."}
 ],
@@ -88,12 +88,12 @@ blocks:[
  {h:"Metastases"},
  {tbl:{head:["Primary", "Points"], rows:[
   ["Lung (NSCLC, SCLC)", "Most cases; EGFR/ALK-mutant NSCLC responds to CNS-penetrant drugs (osimertinib, alectinib, lorlatinib)"],
-  ["Breast", "HER2-positive and triple-negative most often; tucatinib, T-DXd for HER2 [VERIFY]"],
+  ["Breast", "HER2-positive and triple-negative most often; tucatinib, T-DXd for HER2 (HER2CLIMB, DESTINY-Breast12)"],
   ["Melanoma", "Highest propensity; hemorrhagic, T1-bright; ipilimumab + nivolumab has intracranial activity"],
   ["Renal cell", "Hemorrhagic, very vascular"],
   ["Colorectal", "Posterior fossa, often late"],
   ["Choriocarcinoma, thyroid", "Hemorrhagic"]]}},
- {pearl:"About a quarter of patients with metastases present with brain symptoms before the cancer is known [VERIFY]. Stage the body before biopsying the brain."},
+ {pearl:"In a sizeable minority of patients (often quoted as 10–30%), the brain metastasis is the first sign of the cancer. Stage the body before biopsying the brain."},
  {trap:"Steroids before biopsy can make lymphoma vanish; steroids do not change the diagnosis of a metastasis."}
 ],
 check:[
@@ -101,7 +101,7 @@ check:[
  {q:"Where should you look first for tissue when several brain lesions and a lung mass are found?", o:["The lung or mediastinal nodes","The largest brain lesion","The smallest brain lesion","CSF"], why:"Easiest safest site.", x:["Higher risk.","Higher risk.","Low yield without leptomeningeal disease."]},
  {q:"Which test is part of PCNSL staging?", o:["Slit-lamp and dilated fundus examination","Bone scan","Mammography in all patients","PSA"], why:"Vitreoretinal involvement changes treatment.", x:["Not part of it.","Not routine.","Not relevant."]}
 ],
-refs:["Le Rhun E, et al. EANO–ESMO guidelines for brain metastasis. Ann Oncol 2021;32:1332–1347.", "Hoang-Xuan K, et al. EANO guidelines for PCNSL. Neuro-Oncology 2023;25:37–53 [VERIFY]."]});
+refs:["Le Rhun E, et al. EANO–ESMO guidelines for brain metastasis. Ann Oncol 2021;32:1332–1347.", "Sperduto PW, Mesko S, Li J, et al. Survival in patients with brain metastases: summary report on the updated diagnosis-specific graded prognostic assessment. J Clin Oncol 2020;38:3773–3784.", "Hoang-Xuan K, et al. EANO guidelines for PCNSL. Neuro-Oncology 2023;25:37–53."]});
 
 L.push({id:"3-5", title:"Pediatric tumours", mins:35,
 goals:["Tell medulloblastoma, ependymoma, pilocytic astrocytoma, diffuse midline glioma and ATRT apart","Recognise craniopharyngioma and germinoma","Know which need spine imaging"],
@@ -116,7 +116,7 @@ blocks:[
   ["Craniopharyngioma", "Suprasellar", "Calcified, cystic, T1-bright cyst", "No"],
   ["Germinoma", "Pineal, suprasellar", "Bifocal, restricts, markers", "Yes"]]}},
  {pearl:"Children with posterior fossa tumours vomit in the morning and look ataxic; a sixth-nerve palsy is usually pressure."},
- {trap:"Postoperative blood in the spinal canal mimics drop metastases: image the spine before surgery or wait about 2 weeks after [VERIFY]."}
+ {trap:"Postoperative blood in the spinal canal mimics drop metastases: image the spine before surgery or wait at least 2 weeks after, as pediatric protocols require."}
 ],
 check:[
  {q:"A 6-year-old with 3 weeks of diplopia, facial weakness and ataxia has an expanded pons. Diagnosis?", o:["Diffuse midline glioma, H3 K27-altered","Medulloblastoma","Pilocytic astrocytoma","Ependymoma"], why:"The triad with a short history and pontine expansion.", x:["Vermian roof mass.","Cerebellar cyst + nodule.","Fourth-ventricle floor."]},
@@ -130,7 +130,7 @@ goals:["Recognise pituitary adenoma and its emergencies","Recognise vestibular s
 blocks:[
  {links:{t:"Profiles", to:["t:pitnet","t:vs","t:hemangio","t:cranio","cmp:sellar","cmp:cpa"]}},
  {h:"Pituitary adenoma"},
- {ul:["Microadenoma (< 1 cm) vs macroadenoma (≥ 1 cm)","Prolactinoma: cabergoline first, even with visual loss in many cases","Apoplexy: sudden headache, ophthalmoplegia, visual loss, hypotension: give hydrocortisone, then neurosurgery","Hyperprolactinemia from stalk compression is mild; prolactinoma levels rise with size [VERIFY: thresholds]"]},
+ {ul:["Microadenoma (< 1 cm) vs macroadenoma (≥ 1 cm)","Prolactinoma: cabergoline first, even with visual loss in many cases","Apoplexy: sudden headache, ophthalmoplegia, visual loss, hypotension: give hydrocortisone, then neurosurgery","Stalk-effect hyperprolactinemia is usually modest (often under about 100 ng/mL); a macroprolactinoma usually gives levels well above 200 ng/mL (check your laboratory's units)"]},
  {h:"Nerve sheath tumours"},
  {tbl:{head:["Tumour", "Points"], rows:[
   ["Schwannoma", "Encapsulated, eccentric to the nerve; vestibular most; spinal dumbbell"],
@@ -174,7 +174,7 @@ blocks:[
   ["Tuberous sclerosis complex", "TSC1, TSC2", "SEGA, cortical tubers, subependymal nodules", "Facial angiofibromas, ash-leaf macules, shagreen patch, cardiac rhabdomyoma, renal angiomyolipoma, epilepsy, infantile spasms"],
   ["von Hippel–Lindau", "VHL", "Hemangioblastomas (cerebellum, cord, retina)", "Renal cell carcinoma, pheochromocytoma, pancreatic cysts and NETs, endolymphatic sac tumour"],
   ["Li-Fraumeni", "TP53 (germline)", "Astrocytoma, SHH medulloblastoma, choroid plexus carcinoma", "Sarcoma, early breast cancer, adrenocortical carcinoma; avoid radiation where possible"],
-  ["Lynch / constitutional MMR deficiency (Turcot)", "MLH1, MSH2, MSH6, PMS2 (biallelic in CMMRD)", "Glioblastoma and other gliomas", "Colorectal and endometrial cancer; café-au-lait in CMMRD; hypermutated tumours may respond to checkpoint inhibitors [VERIFY]"],
+  ["Lynch / constitutional MMR deficiency (Turcot)", "MLH1, MSH2, MSH6, PMS2 (biallelic in CMMRD)", "Glioblastoma and other gliomas", "Colorectal and endometrial cancer; café-au-lait in CMMRD; hypermutated tumours may respond to checkpoint inhibitors (Bouffet 2016)"],
   ["Familial adenomatous polyposis (Turcot)", "APC", "Medulloblastoma (WNT)", "Colonic polyposis"],
   ["Gorlin (nevoid basal cell carcinoma)", "PTCH1, SUFU", "SHH medulloblastoma (infants), meningioma", "Basal cell carcinomas, jaw keratocysts, falx calcification, palmar pits; avoid radiation"],
   ["Rhabdoid tumour predisposition", "SMARCB1, SMARCA4", "ATRT", "Renal rhabdoid tumours"]]}},
@@ -186,7 +186,7 @@ check:[
  {q:"Which syndrome predisposes to SHH medulloblastoma and makes radiotherapy hazardous?", o:["Gorlin syndrome","NF2-related schwannomatosis","VHL","TSC"], why:"PTCH1/SUFU; basal cell carcinomas in the radiation field.", x:["Schwannomas.","Hemangioblastoma.","SEGA."]},
  {q:"Facial angiofibromas, epilepsy and a growing mass at the foramen of Monro:", o:["Tuberous sclerosis, SEGA","NF1, pilocytic astrocytoma","VHL, hemangioblastoma","Li-Fraumeni, astrocytoma"], why:"TSC.", x:["Optic pathway.","Cerebellum.","Hemispheric astrocytoma."]}
 ],
-refs:["Legius E, et al. Revised diagnostic criteria for NF1 and Legius syndrome. Genet Med 2021;23:1506–1513.", "Plotkin SR, et al. Updated diagnostic criteria for NF2 and schwannomatosis. Genet Med 2022;24:1967–1977.", "Northrup H, et al. Updated international tuberous sclerosis complex diagnostic criteria. Pediatr Neurol 2021;123:50–66."]});
+refs:["Bouffet E, Larouche V, Campbell BB, et al. Immune checkpoint inhibition for hypermutant glioblastoma multiforme resulting from germline biallelic mismatch repair deficiency. J Clin Oncol 2016;34:2206–2211.", "Legius E, et al. Revised diagnostic criteria for NF1 and Legius syndrome. Genet Med 2021;23:1506–1513.", "Plotkin SR, et al. Updated diagnostic criteria for NF2 and schwannomatosis. Genet Med 2022;24:1967–1977.", "Northrup H, et al. Updated international tuberous sclerosis complex diagnostic criteria. Pediatr Neurol 2021;123:50–66."]});
 
 L.push({id:"3-9", title:"All tumours side by side, and the filter", mins:15,
 goals:["Compare every tumour on the same fields","Narrow by age, location and symptom"],
@@ -196,7 +196,7 @@ blocks:[
  {links:{t:"Open", to:["#tumors|All profiles and the side-by-side table","#pearls|High-yield pearls page"]}}
 ],
 check:[],
-refs:[]});
+refs:[WHO, OSBORN]});
 
 const CASES = [
 {id:"l3-cpa", title:"Hearing loss in one ear",

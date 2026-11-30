@@ -5,7 +5,7 @@
 "use strict";
 const T = window.NONCTUMORS, add = o => T.LIST.push(o);
 const WHO = "Louis DN, et al. The 2021 WHO Classification of Tumors of the Central Nervous System: a summary. Neuro-Oncology 2021;23(8):1231–1251.";
-const OSBORN = "Osborn AG, Hedlund GL, Salzman KL. Osborn's Brain: Imaging, Pathology, and Anatomy, 3rd ed. Elsevier; 2024 [VERIFY: edition].";
+const OSBORN = "Osborn AG, Linscott LL, Salzman KL. Osborn's Brain: Imaging, Pathology, and Anatomy, 3rd ed. Elsevier; 2024.";
 const EANO_G = "Weller M, et al. EANO guidelines on the diagnosis and treatment of diffuse gliomas of adulthood. Nat Rev Clin Oncol 2021;18:170–186.";
 
 /* ---------- adult-type diffuse gliomas ---------- */
@@ -13,7 +13,7 @@ add({id:"astro", name:"Astrocytoma, IDH-mutant", short:"Astrocytoma, IDH-mut", g
  oneLine:"A young adult's slowly growing, often non-enhancing frontal or temporal glioma; the T2–FLAIR mismatch sign is its signature.",
  tags:{age:["adult"], loc:["supratentorial","intra-axial","cortical"], sx:["seizure","focal","cognitive"]},
  images:[{t:"Axial T2 and FLAIR: T2–FLAIR mismatch"},{t:"Axial T1 + contrast: no enhancement"}],
- patient:"Young and middle-aged adults (peak in the 30s–40s) [VERIFY]. Rarely Li-Fraumeni (germline TP53).",
+ patient:"Young and middle-aged adults (peak in the 30s–40s). Rarely Li-Fraumeni (germline TP53).",
  location:"Cerebral hemispheres, frontal lobe most, then temporal and insula; cortex and white matter.",
  symptoms:"Seizures are the commonest first symptom; slowly progressive deficits or cognitive change.",
  ct:"Ill-defined hypodensity; calcification uncommon (compared with oligodendroglioma).",
@@ -26,9 +26,9 @@ add({id:"astro", name:"Astrocytoma, IDH-mutant", short:"Astrocytoma, IDH-mut", g
  mrs:"Choline mildly raised, NAA low, myo-inositol raised; 2-HG detectable with edited MRS.",
  signs:["T2–FLAIR mismatch sign (specific, not sensitive)","Non-enhancing, expansile, frontal"],
  mimics:[{m:"Oligodendroglioma", clue:"Cortical, calcified, heterogeneous, higher rCBV; no mismatch."},{m:"Molecular GBM (IDH-wildtype)", clue:"Older patient, no mismatch: get the markers."},{m:"Cerebritis or encephalitis", clue:"Acute illness, cortical, may restrict; CSF findings."},{m:"Gliomatosis-pattern lymphoma", clue:"Rare; restriction and enhancement develop."}],
- pearls:["IDH-mutant + ATRX lost + TP53 mutant + 1p/19q intact = astrocytoma.","CDKN2A/B homozygous deletion makes it grade 4 at any histology.","Vorasidenib is approved for grade 2 IDH-mutant glioma after surgery (INDIGO) [VERIFY: label wording].","Most become higher grade over time.","Seizures are often the main disability: treat them well."],
+ pearls:["IDH-mutant + ATRX lost + TP53 mutant + 1p/19q intact = astrocytoma.","CDKN2A/B homozygous deletion makes it grade 4 at any histology.","Vorasidenib is FDA-approved (August 2024) for grade 2 IDH1/2-mutant astrocytoma or oligodendroglioma after surgery (biopsy, subtotal or gross total resection) in patients aged 12 or older (INDIGO).","Most become higher grade over time.","Seizures are often the main disability: treat them well."],
  path:"Diffuse astrocytic glioma with IDH1 or IDH2 mutation, usually ATRX loss and TP53 mutation, without 1p/19q codeletion. Grade 2: well differentiated; 3: anaplasia and mitotic activity; 4: necrosis or microvascular proliferation or CDKN2A/B homozygous deletion.",
- prog:"Much better than IDH-wildtype glioblastoma; survival is commonly measured in many years for grade 2 [VERIFY: median survival by grade]. Grade 4 does worse but better than GBM.",
+ prog:"Much better than IDH-wildtype glioblastoma; survival is commonly measured in many years for grade 2. Grade 4 does worse but better than GBM.",
  tx:"Maximal safe resection. Grade 2 with low risk: surveillance, or vorasidenib for residual or recurrent disease after surgery. Higher risk or grade 3: radiotherapy followed by temozolomide (CATNON). Grade 4: as for high-grade glioma.",
  refs:[WHO, EANO_G, "van den Bent MJ, et al. Adjuvant and concurrent temozolomide for 1p/19q non-co-deleted anaplastic glioma (CATNON). Lancet Oncol 2021;22:813–823.", "Mellinghoff IK, et al. Vorasidenib in IDH1- or IDH2-mutant low-grade glioma (INDIGO). N Engl J Med 2023;389:589–601."]});
 
@@ -36,10 +36,10 @@ add({id:"oligo", name:"Oligodendroglioma, IDH-mutant and 1p/19q-codeleted", shor
  oneLine:"A calcified cortical frontal glioma of adults, with raised blood volume even at grade 2, and the best prognosis of the diffuse gliomas.",
  tags:{age:["adult"], loc:["supratentorial","intra-axial","cortical"], sx:["seizure","headache","focal"]},
  images:[{t:"CT: coarse cortical calcification"},{t:"Axial FLAIR: cortical-subcortical frontal mass"}],
- patient:"Adults, peak in the 40s [VERIFY].",
+ patient:"Adults, peak in the 40s–50s.",
  location:"Frontal lobe most often; cortex and subcortical white matter; may thin or scallop the inner table of the skull.",
  symptoms:"Seizures, often for years; headache.",
- ct:"Calcification in most (coarse, clumped, cortical) [VERIFY: proportion]; may remodel the calvarium.",
+ ct:"Calcification in most (coarse, clumped, cortical); may remodel the calvarium.",
  t1:"Hypo- to isointense, heterogeneous.",
  t2:"Heterogeneous hyperintensity, cortical expansion, less well-defined than astrocytoma; no mismatch sign.",
  t1c:"None to patchy; enhancement is commoner than in astrocytoma and does not necessarily mean grade 3.",
@@ -51,7 +51,7 @@ add({id:"oligo", name:"Oligodendroglioma, IDH-mutant and 1p/19q-codeleted", shor
  mimics:[{m:"Astrocytoma, IDH-mutant", clue:"T2–FLAIR mismatch, less cortical, no calcium, low rCBV."},{m:"Ganglioglioma", clue:"Younger, temporal, cyst + nodule."},{m:"Glioblastoma", clue:"Necrosis, ring, older."}],
  pearls:["Needs both IDH mutation and whole-arm 1p/19q codeletion.","TERT promoter is mutant; ATRX is retained.","“Fried egg” cells and “chicken-wire” capillaries on histology.","PCV chemotherapy with radiotherapy prolonged survival (RTOG 9402, EORTC 26951).","High rCBV is the classic grading trap."],
  path:"Diffuse glioma with IDH mutation and whole-arm 1p/19q codeletion; perinuclear halos (“fried egg”), branching capillaries, microcalcifications.",
- prog:"The best of the adult diffuse gliomas; long median survival, often more than a decade with treatment [VERIFY].",
+ prog:"The best of the adult diffuse gliomas; long median survival, median survival 14.7 years for codeleted tumours treated with RT + PCV in the long-term RTOG 9402 follow-up.",
  tx:"Maximal safe resection; then surveillance (selected grade 2) or radiotherapy followed by PCV (or temozolomide); vorasidenib for grade 2 residual or recurrent disease after surgery.",
  refs:[WHO, EANO_G, "Cairncross G, et al. Phase III trial of chemoradiotherapy for anaplastic oligodendroglioma (RTOG 9402). J Clin Oncol 2013;31:337–343.", "van den Bent MJ, et al. Adjuvant PCV in anaplastic oligodendroglial tumors (EORTC 26951). J Clin Oncol 2013;31:344–350."]});
 
@@ -69,13 +69,13 @@ add({id:"pilo", name:"Pilocytic astrocytoma", short:"Pilocytic astrocytoma", gro
  t1c:"Avidly enhancing mural nodule; cyst wall usually does not enhance (if it does, wall may contain tumour).",
  dwi:"Not restricted (high ADC).",
  swi:"Usually unremarkable.",
- perf:"Variable; can be raised despite grade 1 [VERIFY].",
+ perf:"Variable; can be raised despite grade 1.",
  mrs:"Can look aggressive (high Cho, lactate) despite grade 1 — a known trap.",
  signs:["Cyst with enhancing mural nodule in a child's cerebellar hemisphere","Optic pathway glioma in NF1"],
  mimics:[{m:"Hemangioblastoma", clue:"Adult, VHL, flow voids, very high rCBV, nodule abuts pia."},{m:"Medulloblastoma", clue:"Solid, vermian, restricts."},{m:"Ganglioglioma / PXA", clue:"Supratentorial cortical location."}],
  pearls:["Enhancement and aggressive MRS do not mean high grade here.","KIAA1549–BRAF fusion (cerebellum); NF1 loss in NF1.","Gross total resection is often curative.","MEK inhibitors for unresectable or progressive disease."],
  path:"Biphasic piloid tissue with Rosenthal fibres and eosinophilic granular bodies; MAPK pathway alteration (KIAA1549–BRAF fusion commonest).",
- prog:"Excellent; long-term survival in most after complete resection [VERIFY].",
+ prog:"Excellent; 10-year survival above 90% in most series after complete resection.",
  tx:"Resection; observation if complete. Chemotherapy (carboplatin/vincristine) or MEK/BRAF inhibitors for unresectable progressive tumours; radiotherapy avoided in young children and NF1.",
  refs:[WHO, OSBORN]});
 
@@ -96,9 +96,9 @@ add({id:"pxa", name:"Pleomorphic xanthoastrocytoma", short:"PXA", group:"circ-gl
  mrs:"Non-specific.",
  signs:["Superficial cyst + nodule with meningeal contact"],
  mimics:[{m:"Ganglioglioma", clue:"Calcified, deeper in temporal lobe; molecular overlap."},{m:"Meningioma", clue:"Extra-axial, CSF cleft."},{m:"Pilocytic astrocytoma", clue:"Cerebellum, child."}],
- pearls:["BRAF V600E in most, often with CDKN2A/B homozygous deletion [VERIFY: proportion].","Xanthomatous (lipid-laden) cells, eosinophilic granular bodies.","Grade 3 when mitoses are high.","BRAF/MEK inhibitors at recurrence."],
+ pearls:["BRAF V600E in most, often with CDKN2A/B homozygous deletion (about 60–80%).","Xanthomatous (lipid-laden) cells, eosinophilic granular bodies.","Grade 3 when mitoses are high.","BRAF/MEK inhibitors at recurrence."],
  path:"Pleomorphic, xanthomatous astrocytes, reticulin network, eosinophilic granular bodies; BRAF V600E with CDKN2A/B deletion.",
- prog:"Grade 2 usually favourable; grade 3 recurs more [VERIFY].",
+ prog:"Grade 2 usually favourable; grade 3 recurs more.",
  tx:"Resection; radiotherapy for grade 3 or residual; BRAF/MEK inhibitors when BRAF-mutant and progressive.",
  refs:[WHO, OSBORN]});
 
@@ -117,7 +117,7 @@ add({id:"sega", name:"Subependymal giant cell astrocytoma", short:"SEGA", group:
  swi:"Calcification.",
  perf:"Variable.",
  mrs:"Non-specific.",
- signs:["Enlarging (often > 1 cm) enhancing nodule at the foramen of Monro in TSC [VERIFY: size criterion]"],
+ signs:["Enlarging enhancing lesion at the caudothalamic groove in TSC: over 1 cm, or growing on serial imaging (TSC criteria 2021)"],
  mimics:[{m:"Subependymal nodule (TSC)", clue:"Small, stable, not at Monro."},{m:"Central neurocytoma", clue:"Septum, young adult, no TSC."},{m:"Colloid cyst", clue:"Anterior third ventricle, non-enhancing."}],
  pearls:["TSC1/TSC2 → mTOR activation; everolimus shrinks SEGA (EXIST-1).","Look for cortical tubers, subependymal nodules, skin signs.","Surgery for acute hydrocephalus."],
  path:"Large ganglion-like astrocytic cells; TSC1 or TSC2 inactivation.",
@@ -142,7 +142,7 @@ add({id:"dnet", name:"Dysembryoplastic neuroepithelial tumour", short:"DNET", gr
  mrs:"Near normal.",
  signs:["Bubbly, wedge-shaped cortical lesion with no mass effect or edema","Bright FLAIR rim"],
  mimics:[{m:"Ganglioglioma", clue:"Cyst + enhancing nodule, calcified."},{m:"Low-grade glioma", clue:"Infiltrative, not bubbly; IDH-mutant."},{m:"Focal cortical dysplasia", clue:"Transmantle sign, blurred grey–white junction."}],
- pearls:["Grows little: an enlarging lesion suggests another diagnosis.","Seizure freedom after complete resection is common [VERIFY].","FGFR1 alterations."],
+ pearls:["Grows little: an enlarging lesion suggests another diagnosis.","Seizure freedom after complete resection is common.","FGFR1 alterations."],
  path:"Specific glioneuronal element: columns of oligodendrocyte-like cells with floating neurons in mucoid matrix.",
  prog:"Excellent; outcome is about seizures.",
  tx:"Epilepsy surgery (lesionectomy with any associated dysplasia).",
@@ -153,21 +153,21 @@ add({id:"mening", name:"Meningioma", short:"Meningioma", group:"meningeal", grad
  oneLine:"The commonest primary intracranial tumour: an extra-axial, dural-based, homogeneously enhancing mass with a dural tail, CSF cleft and hyperostosis.",
  tags:{age:["adult","older"], loc:["extra-axial","supratentorial","cpa","sellar","spinal","intraventricular"], sx:["seizure","headache","focal","cognitive","visual"]},
  images:[{t:"Coronal T1 + contrast: dural tail and CSF cleft"},{t:"CT bone window: hyperostosis"}],
- patient:"Middle-aged and older adults, women about twice as often as men [VERIFY]; prior cranial radiation; NF2-related schwannomatosis (multiple, young).",
+ patient:"Middle-aged and older adults, women about twice as often as men; prior cranial radiation; NF2-related schwannomatosis (multiple, young).",
  location:"Convexity, parasagittal/falx, sphenoid wing, olfactory groove, tuberculum sellae, CPA, tentorium, spinal (thoracic), intraventricular (trigone).",
  symptoms:"Often incidental. Seizures, headache, slowly progressive focal deficits, personality change (frontal, olfactory groove), visual loss (sphenoid, tuberculum, optic sheath), Foster Kennedy syndrome.",
- ct:"Hyperdense; calcification in a minority to many [VERIFY]; hyperostosis of adjacent bone.",
+ ct:"Hyperdense; calcification in about a quarter; hyperostosis of adjacent bone.",
  t1:"Iso to grey matter.",
  t2:"Iso to bright; peritumoral edema variable (more with secretory and higher grade).",
  t1c:"Intense homogeneous enhancement; dural tail.",
- dwi:"Usually not restricted; restriction suggests higher grade [VERIFY].",
+ dwi:"Usually not restricted; lower ADC has been linked to higher grade, but evidence is mixed.",
  swi:"Calcification.",
  perf:"Very high rCBV; curve does not return to baseline (no blood–brain barrier).",
  mrs:"Alanine peak (classic); high Cho, no NAA (not neural tissue).",
  signs:["Dural tail","CSF cleft and buckled grey matter","Hyperostosis","Sunburst flow voids from meningeal arteries"],
  mimics:[{m:"Dural metastasis", clue:"Bone destruction, known cancer."},{m:"Solitary fibrous tumour", clue:"Lobulated, flow voids, bone erosion, no calcium."},{m:"Schwannoma (CPA)", clue:"Enters the internal auditory canal."},{m:"Lymphoma or sarcoid (dural)", clue:"Multiple, systemic disease."}],
- pearls:["Grade 2: brain invasion, or atypical features (mitoses, histology); grade 3: TERT promoter mutation or CDKN2A/B homozygous deletion, or anaplasia.","Simpson grade: the more dura and bone removed, the lower the recurrence.","Incidental small meningiomas are usually watched.","Progesterone receptor; growth in pregnancy and with progestins (e.g. cyproterone).","NF2 loss in most; skull-base meningiomas often have other drivers (AKT1, SMO, TRAF7) [VERIFY]."],
- path:"Meningothelial cell tumour with 15 subtypes. Grade 1; grade 2 (atypical: mitoses 4 or more per 10 HPF [VERIFY], brain invasion, chordoid or clear cell); grade 3 (anaplastic: high mitoses, TERT promoter mutation or CDKN2A/B deletion, papillary or rhabdoid).",
+ pearls:["Grade 2: brain invasion, or atypical features (mitoses, histology); grade 3: TERT promoter mutation or CDKN2A/B homozygous deletion, or anaplasia.","Simpson grade: the more dura and bone removed, the lower the recurrence.","Incidental small meningiomas are usually watched.","Progesterone receptor; growth in pregnancy and with progestins (e.g. cyproterone).","NF2 loss in most; skull-base meningiomas often have other drivers (AKT1, SMO, TRAF7)."],
+ path:"Meningothelial cell tumour with 15 subtypes. Grade 1; grade 2 (atypical: mitoses 4 or more per 10 HPF, brain invasion, chordoid or clear cell); grade 3 (anaplastic: 20 or more mitoses per 10 HPF, frank anaplasia, TERT promoter mutation or CDKN2A/B homozygous deletion). In CNS5, papillary or rhabdoid morphology alone no longer makes a meningioma grade 3.",
  prog:"Grade 1 usually excellent after complete resection; recurrence rises with grade and with less complete resection.",
  tx:"Observation for small asymptomatic tumours; resection; radiosurgery or fractionated radiotherapy for residual, recurrent, skull-base or higher-grade tumours. No proven systemic therapy.",
  refs:[WHO, "Goldbrunner R, et al. EANO guideline on the diagnosis and management of meningiomas. Neuro-Oncology 2021;23:1821–1834.", "Simpson D. The recurrence of intracranial meningiomas after surgical treatment. J Neurol Neurosurg Psychiatry 1957;20:22–39."]});
@@ -178,7 +178,7 @@ add({id:"pcnsl", name:"Primary CNS lymphoma", short:"PCNSL", group:"lymphoma", g
  tags:{age:["older","adult"], loc:["supratentorial","intra-axial","corpus-callosum","midline"], sx:["cognitive","focal","visual","icp"]},
  images:[{t:"Axial T1 + contrast: homogeneous periventricular enhancement"},{t:"ADC: restricted diffusion"}],
  patient:"Immunocompetent older adults (60s–70s); immunocompromised (HIV, transplant) at any age, EBV-driven.",
- location:"Deep white matter, periventricular, corpus callosum, basal ganglia, thalamus; touches the ependyma; one or several; eyes (vitreoretinal) in a minority [VERIFY: proportion].",
+ location:"Deep white matter, periventricular, corpus callosum, basal ganglia, thalamus; touches the ependyma; one or several; eyes (vitreoretinal) in a minority (about 15–25% at diagnosis).",
  symptoms:"Subacute cognitive and behavioural change (most), focal deficits, raised ICP; seizures less common (deep). Floaters or blurred vision.",
  ct:"Hyperdense (cellular).",
  t1:"Iso to hypo.",
@@ -191,10 +191,10 @@ add({id:"pcnsl", name:"Primary CNS lymphoma", short:"PCNSL", group:"lymphoma", g
  signs:["Homogeneous periventricular enhancement + restricted diffusion + T2-dark","Butterfly callosal spread","“Ghost tumour” after steroids","Subependymal spread"],
  mimics:[{m:"Glioblastoma", clue:"Necrosis, high rCBV, microbleeds."},{m:"Toxoplasmosis (HIV)", clue:"Eccentric target, basal ganglia; thallium/PET cold; serology."},{m:"Tumefactive demyelination", clue:"Open ring, low rCBV, younger."},{m:"Metastasis", clue:"Grey–white junction, ring."}],
  pearls:["Hold steroids before biopsy if the patient is stable.","Biopsy, don't resect.","Stage: HIV, eye exam, CSF, body CT/PET, ± marrow, testicular US in older men.","High-dose methotrexate is the backbone.","Rarely calcifies or bleeds before treatment."],
- path:"Angiocentric diffuse large B-cell lymphoma, usually activated-B-cell type with MYD88 and CD79B mutations [VERIFY]; EBV-positive in the immunocompromised.",
- prog:"Variable; better with methotrexate-based induction and consolidation in fit patients [VERIFY: survival figures].",
+ path:"Angiocentric diffuse large B-cell lymphoma, usually activated-B-cell type with MYD88 and CD79B mutations; EBV-positive in the immunocompromised.",
+ prog:"Variable; better with methotrexate-based induction and consolidation in fit patients.",
  tx:"High-dose methotrexate–based induction (often with rituximab and other agents), then consolidation (thiotepa-based autologous transplant or radiotherapy) in fit patients; restore immunity where possible. Level 4.",
- refs:[WHO, "Hoang-Xuan K, et al. EANO guidelines for treatment of PCNSL. Neuro-Oncology 2023;25:37–53 [VERIFY: citation].", "Abrey LE, et al. Baseline evaluation and response criteria for PCNSL. J Clin Oncol 2005;23:5034–5043."]});
+ refs:[WHO, "Hoang-Xuan K, et al. EANO guidelines for treatment of PCNSL. Neuro-Oncology 2023;25:37–53.", "Abrey LE, et al. Baseline evaluation and response criteria for PCNSL. J Clin Oncol 2005;23:5034–5043."]});
 
 add({id:"mets", name:"Brain metastases", short:"Metastases", group:"lymphoma", grade:"Graded by the primary",
  oneLine:"The commonest adult brain tumour: often several, at the grey–white junction, with edema out of proportion to their size.",
@@ -215,7 +215,7 @@ add({id:"mets", name:"Brain metastases", short:"Metastases", group:"lymphoma", g
  mimics:[{m:"Glioblastoma", clue:"Peritumoral rCBV/Cho raised."},{m:"Abscesses", clue:"Restricted centres."},{m:"Septic emboli / vasculitis", clue:"Clinical context; DWI."},{m:"Lymphoma", clue:"Periventricular, restricts."}],
  pearls:["Melanoma has the highest propensity; lung gives the most cases.","Stage the body; biopsy the easiest site.","Molecular profile of the primary (EGFR, ALK, HER2, BRAF) changes CNS treatment.","SRS is preferred to whole-brain RT for limited disease.","Check for leptomeningeal spread."],
  path:"Histology of the primary.",
- prog:"Depends on the primary, its molecular type, extracranial control and performance status (graded prognostic assessment, GPA) [VERIFY: current GPA versions].",
+ prog:"Depends on the primary, its molecular type, extracranial control and performance status (graded prognostic assessment, GPA) (diagnosis-specific GPA; Sperduto 2020).",
  tx:"Surgery for a large, symptomatic or undiagnosed single lesion; SRS for limited number; WBRT with hippocampal avoidance and memantine for many; CNS-penetrant targeted or immune therapy. Level 4.",
  refs:["Le Rhun E, et al. EANO–ESMO Clinical Practice Guidelines for brain metastasis. Ann Oncol 2021;32:1332–1347.", OSBORN]});
 
@@ -224,7 +224,7 @@ add({id:"medullo", name:"Medulloblastoma", short:"Medulloblastoma", group:"peds"
  oneLine:"The child's hyperdense, strongly restricting midline vermian mass filling the fourth ventricle, with a tendency to drop metastases.",
  tags:{age:["child","adult"], loc:["infratentorial","intra-axial"], sx:["ataxia","icp","headache"]},
  images:[{t:"Sagittal T1 + contrast: vermian mass in the 4th ventricle"},{t:"DWI: strong restriction"}],
- patient:"Children (peak under 10); fewer in adults (SHH); Gorlin, Li-Fraumeni, FAP (WNT/Turcot) [VERIFY].",
+ patient:"Children (peak under 10); fewer in adults (SHH); Gorlin, Li-Fraumeni, FAP (WNT/Turcot).",
  location:"Vermis/roof of the 4th ventricle (groups 3/4); cerebellar hemisphere (SHH); near the peduncle/CPA (WNT).",
  symptoms:"Weeks of morning headache and vomiting (hydrocephalus), truncal ataxia; sixth-nerve palsy.",
  ct:"Hyperdense.",
@@ -234,12 +234,12 @@ add({id:"medullo", name:"Medulloblastoma", short:"Medulloblastoma", group:"peds"
  dwi:"Strongly restricted.",
  swi:"Little.",
  perf:"Raised.",
- mrs:"High Cho, taurine peak [VERIFY].",
+ mrs:"High Cho, taurine peak.",
  signs:["Hyperdense, restricting vermian mass in a child","Arises from the roof (vs ependymoma from the floor)"],
  mimics:[{m:"Ependymoma", clue:"Floor of the 4th ventricle, through the foramina, calcified, less restriction."},{m:"Pilocytic astrocytoma", clue:"Cyst + nodule, no restriction."},{m:"ATRT", clue:"Under 3, INI1 loss."}],
  pearls:["Image the whole neuraxis before surgery.","Groups: WNT (best), SHH, groups 3 and 4 (non-WNT/non-SHH).","Treatment: resection, craniospinal radiotherapy, chemotherapy; avoid radiotherapy in infants.","Posterior fossa syndrome (cerebellar mutism) after surgery."],
  path:"Embryonal tumour; histological types (classic, desmoplastic/nodular, extensive nodularity, large cell/anaplastic) plus molecular group.",
- prog:"Depends on group, metastasis, residual and age [VERIFY: survival by group].",
+ prog:"Depends on group, metastasis, residual and age (approximate 5-year survival in children: WNT over 90%, SHH and group 4 about 70–75%, group 3 about 50%).",
  tx:"Maximal safe resection, craniospinal irradiation with a boost (age-dependent), chemotherapy.",
  refs:[WHO, "Taylor MD, et al. Molecular subgroups of medulloblastoma: the current consensus. Acta Neuropathol 2012;123:465–472."]});
 
@@ -262,7 +262,7 @@ add({id:"epend", name:"Ependymoma", short:"Ependymoma", group:"peds", grade:"CNS
  mimics:[{m:"Medulloblastoma", clue:"Roof, restricts, hyperdense, no foraminal extension."},{m:"Choroid plexus papilloma", clue:"Lobulated, intense enhancement."},{m:"Pilocytic astrocytoma", clue:"Hemisphere, cyst + nodule."}],
  pearls:["Classified by site + molecular group (PFA, PFB, ZFTA, YAP1, spinal, MYCN).","PFA (infants, H3K27me3 loss) does worse than PFB.","Extent of resection is the strongest prognostic factor.","Image the spine."],
  path:"Perivascular pseudorosettes and ependymal rosettes; group-defining alterations.",
- prog:"Depends on group and extent of resection [VERIFY].",
+ prog:"Depends on group and extent of resection.",
  tx:"Maximal resection, then focal radiotherapy for most; chemotherapy has limited role.",
  refs:[WHO, "Pajtler KW, et al. Molecular classification of ependymal tumors across all CNS compartments. Cancer Cell 2015;27:728–743."]});
 
@@ -270,7 +270,7 @@ add({id:"dmg", name:"Diffuse midline glioma, H3 K27-altered", short:"Diffuse mid
  oneLine:"A child's expansile pons that engulfs the basilar artery, with a short history of cranial neuropathies, long-tract signs and ataxia.",
  tags:{age:["child","adult"], loc:["infratentorial","midline","intra-axial","spinal"], sx:["cranial-nerve","ataxia","focal"]},
  images:[{t:"Sagittal T2: expanded pons engulfing the basilar artery"}],
- patient:"Children (peak 5–10 years) for pons; young adults for thalamus and spinal cord [VERIFY].",
+ patient:"Children (peak 5–10 years) for pons; young adults for thalamus and spinal cord.",
  location:"Pons (formerly DIPG), thalamus, spinal cord, other midline structures.",
  symptoms:"Short history (weeks): sixth- and seventh-nerve palsies, long-tract signs, ataxia — the triad.",
  ct:"Hypodense expansile pons.",
@@ -283,9 +283,9 @@ add({id:"dmg", name:"Diffuse midline glioma, H3 K27-altered", short:"Diffuse mid
  mrs:"High Cho, low NAA.",
  signs:["Pons expanded, basilar artery engulfed","Short history of the triad in a child"],
  mimics:[{m:"Pilocytic astrocytoma (dorsally exophytic)", clue:"Focal, enhancing, exophytic, long history."},{m:"Brainstem encephalitis / demyelination", clue:"Clinical context, CSF, enhancement pattern."},{m:"NF1 brainstem glioma", clue:"NF1, indolent."}],
- pearls:["Grade 4 whatever the histology.","H3 K27M (or EZHIP) with loss of H3K27me3.","Radiotherapy palliates; no curative therapy yet.","ONC201 (dordaviprone) for H3 K27M-mutant glioma [VERIFY: approval and label].","Biopsy is safe in experienced hands and enables trials."],
+ pearls:["Grade 4 whatever the histology.","H3 K27M (or EZHIP) with loss of H3K27me3.","Radiotherapy palliates; no curative therapy yet.","Dordaviprone (ONC201): FDA accelerated approval in August 2025 for progressive H3 K27M-mutant diffuse midline glioma, age 1 and older.","Biopsy is safe in experienced hands and enables trials."],
  path:"Diffuse glioma of the midline with H3 K27M mutation or other K27 alteration.",
- prog:"Very poor; median survival around a year in pontine tumours [VERIFY].",
+ prog:"Very poor; median survival about 9–12 months in pontine tumours.",
  tx:"Focal radiotherapy; clinical trials.",
  refs:[WHO]});
 
@@ -293,13 +293,13 @@ add({id:"atrt", name:"Atypical teratoid/rhabdoid tumour", short:"ATRT", group:"p
  oneLine:"A large heterogeneous restricting mass in a child under 3, defined by loss of INI1 (SMARCB1).",
  tags:{age:["child"], loc:["infratentorial","supratentorial","intra-axial"], sx:["icp","ataxia","focal"]},
  images:[{t:"Axial DWI: large heterogeneous restricting mass in an infant"}],
- patient:"Infants and children under 3; rhabdoid tumour predisposition (germline SMARCB1) [VERIFY].",
+ patient:"Infants and children under 3; rhabdoid tumour predisposition (germline SMARCB1) (germline in about a third).",
  location:"Posterior fossa (often off-midline, CPA) or supratentorial.",
  symptoms:"Rapid: vomiting, lethargy, head growth, regression, cranial neuropathies.",
  ct:"Hyperdense; calcification and hemorrhage.",
  t1:"Heterogeneous.",
  t2:"Heterogeneous with cysts.",
- t1c:"Heterogeneous; band-like wavy rim enhancement [VERIFY].",
+ t1c:"Heterogeneous; band-like wavy rim enhancement.",
  dwi:"Restricted.",
  swi:"Hemorrhage, calcium.",
  perf:"Raised.",
@@ -308,7 +308,7 @@ add({id:"atrt", name:"Atypical teratoid/rhabdoid tumour", short:"ATRT", group:"p
  mimics:[{m:"Medulloblastoma", clue:"Older, midline; INI1 retained."},{m:"Ependymoma", clue:"Less restriction, foraminal extension."}],
  pearls:["Loss of nuclear INI1 (SMARCB1), rarely SMARCA4.","Test for germline predisposition.","Image the spine: spread is common."],
  path:"Rhabdoid cells with polyphenotypic immunoprofile; SMARCB1/SMARCA4 loss.",
- prog:"Poor; better with intensive multimodal therapy [VERIFY].",
+ prog:"Poor; better with intensive multimodal therapy.",
  tx:"Surgery, intensive chemotherapy (often high-dose with stem-cell rescue), radiotherapy by age.",
  refs:[WHO]});
 
@@ -316,7 +316,7 @@ add({id:"cranio", name:"Craniopharyngioma", short:"Craniopharyngioma", group:"pe
  oneLine:"A calcified, cystic-solid suprasellar mass in a child (adamantinomatous) with visual loss, growth failure and diabetes insipidus; a solid papillary type in adults.",
  tags:{age:["child","adult"], loc:["sellar","extra-axial"], sx:["visual","endocrine","headache","icp"]},
  images:[{t:"CT: calcified suprasellar mass"},{t:"Sagittal T1: T1-bright cyst"}],
- patient:"Adamantinomatous: children (and adults); papillary: adults (40s–50s) [VERIFY].",
+ patient:"Adamantinomatous: children (and adults); papillary: adults (40s–50s).",
  location:"Suprasellar (± sellar), third ventricle.",
  symptoms:"Visual loss (often inferior bitemporal first), growth failure, hypopituitarism, DI, obesity (hypothalamic), raised ICP.",
  ct:"Adamantinomatous: calcified in most; cystic. Papillary: rarely calcified, solid.",
@@ -327,7 +327,7 @@ add({id:"cranio", name:"Craniopharyngioma", short:"Craniopharyngioma", group:"pe
  swi:"Calcium.",
  perf:"Low to moderate.",
  mrs:"Lipid; no neural metabolites.",
- signs:["“90% rule” of the adamantinomatous type: mostly cystic, calcified, enhancing [VERIFY]","Separate from the pituitary gland"],
+ signs:["“90% rule” of the adamantinomatous type: mostly cystic, calcified, enhancing","Separate from the pituitary gland"],
  mimics:[{m:"Rathke cleft cyst", clue:"Small, non-calcified, no solid part, intracystic nodule."},{m:"Pituitary adenoma", clue:"Inseparable from gland, rarely calcified."},{m:"Germinoma", clue:"Stalk, solid, restricts, β-hCG."}],
  pearls:["Adamantinomatous: CTNNB1; papillary: BRAF V600E (BRAF/MEK inhibitors).","Hypothalamic injury drives long-term morbidity (obesity, memory).","Endocrine assessment and steroid cover before surgery."],
  path:"Adamantinomatous (wet keratin, stellate reticulum, calcification) or papillary (squamous, no calcification).",
@@ -339,7 +339,7 @@ add({id:"germinoma", name:"Germinoma", short:"Germinoma", group:"peds", grade:"G
  oneLine:"A hyperdense restricting pineal or suprasellar mass in an adolescent or young man; bifocal disease is characteristic.",
  tags:{age:["child","adult"], loc:["pineal","sellar","midline"], sx:["visual","endocrine","icp","cranial-nerve"]},
  images:[{t:"Sagittal T1 + contrast: pineal and suprasellar lesions"}],
- patient:"Adolescents and young adults; males for pineal; East Asian populations higher incidence [VERIFY].",
+ patient:"Adolescents and young adults; males for pineal; East Asian populations higher incidence.",
  location:"Pineal, suprasellar/stalk, basal ganglia and thalamus.",
  symptoms:"Pineal: Parinaud syndrome, hydrocephalus. Suprasellar: DI (often first), visual loss, hypopituitarism.",
  ct:"Hyperdense; pineal: engulfs the calcified gland.",
@@ -354,7 +354,7 @@ add({id:"germinoma", name:"Germinoma", short:"Germinoma", group:"peds", grade:"G
  mimics:[{m:"Pineal parenchymal tumour", clue:"Peripheral (exploded) calcification, older."},{m:"Langerhans cell histiocytosis / hypophysitis", clue:"Stalk only; bone lesions; markers negative."},{m:"Non-germinomatous germ cell tumour", clue:"Raised AFP or high β-hCG."}],
  pearls:["Check serum and CSF AFP and β-hCG.","Very radiosensitive and chemosensitive.","Stalk thickening with DI in a young person: germinoma until proven otherwise (or LCH)."],
  path:"Large primitive germ cells with lymphocytic infiltrate; PLAP, OCT4, c-KIT positive.",
- prog:"Excellent with treatment [VERIFY].",
+ prog:"Excellent with treatment (10-year survival above 90%).",
  tx:"Chemotherapy and reduced-dose radiotherapy (protocol-based).",
  refs:[WHO, OSBORN]});
 
@@ -377,10 +377,10 @@ add({id:"pitnet", name:"Pituitary adenoma (PitNET)", short:"Pituitary adenoma", 
  signs:["Snowman/figure-of-eight waist at the diaphragma","Inseparable from the gland","Cavernous sinus invasion"],
  mimics:[{m:"Craniopharyngioma", clue:"Separate gland, calcified, cystic."},{m:"Meningioma", clue:"Dural tail, gland separate, hyperostosis of planum."},{m:"Hypophysitis", clue:"Stalk thickening, DI, symmetric enlargement, pregnancy/ICI."},{m:"Aneurysm", clue:"Flow void: never operate without excluding."}],
  pearls:["DI at presentation argues against adenoma.","Prolactinoma is treated medically first (cabergoline).","Stalk effect: mild hyperprolactinemia from stalk compression.","Apoplexy: steroids first, then decide on surgery."],
- path:"Classified by transcription factor lineage (PIT1, TPIT, SF1) [VERIFY].",
+ path:"Classified by transcription factor lineage (PIT1, TPIT, SF1).",
  prog:"Usually benign; aggressive types and carcinoma are rare.",
  tx:"Dopamine agonist for prolactinoma; transsphenoidal surgery for others or for vision; radiotherapy and medical therapy for residual or functioning disease.",
- refs:["WHO Classification of Tumours Editorial Board. Endocrine and Neuroendocrine Tumours, 5th ed. 2022 [VERIFY].", OSBORN]});
+ refs:["WHO Classification of Tumours Editorial Board. Endocrine and Neuroendocrine Tumours, 5th ed. 2022.", OSBORN]});
 
 add({id:"vs", name:"Vestibular schwannoma", short:"Vestibular schwannoma", group:"sellar", grade:"CNS WHO grade 1",
  oneLine:"An “ice cream cone” at the cerebellopontine angle, filling and widening the internal auditory canal, in an adult with unilateral hearing loss.",
@@ -399,7 +399,7 @@ add({id:"vs", name:"Vestibular schwannoma", short:"Vestibular schwannoma", group
  mrs:"—",
  signs:["Ice cream cone (cone in the canal, scoop in the CPA)","Widened IAC","Acute angle with the petrous bone"],
  mimics:[{m:"Meningioma", clue:"Broad base, dural tail, calcium, rarely enters IAC."},{m:"Epidermoid", clue:"DWI-bright, no enhancement."},{m:"Facial schwannoma", clue:"Geniculate ganglion, labyrinthine segment."}],
- pearls:["Unilateral hearing loss deserves an MRI of the IAC.","Bilateral = NF2-related schwannomatosis.","Small tumours often watched; growth guides treatment.","Koos grading by size and brainstem compression [VERIFY]."],
+ pearls:["Unilateral hearing loss deserves an MRI of the IAC.","Bilateral = NF2-related schwannomatosis.","Small tumours often watched; growth guides treatment.","Koos grading by size and brainstem compression."],
  path:"Schwann cell tumour: Antoni A and B areas, Verocay bodies; NF2 loss.",
  prog:"Benign; morbidity from hearing loss and cranial nerves.",
  tx:"Observation, radiosurgery or microsurgery; bevacizumab can help NF2-related tumours.",
@@ -419,14 +419,14 @@ add({id:"hemangio", name:"Hemangioblastoma", short:"Hemangioblastoma", group:"ot
  dwi:"Not restricted.",
  swi:"—",
  perf:"Very high rCBV.",
- mrs:"Lipid; little Cho [VERIFY].",
+ mrs:"Lipid; little Cho.",
  signs:["Adult cyst with pial nodule + flow voids","Spinal: dorsal nodule with large syrinx and edema"],
  mimics:[{m:"Pilocytic astrocytoma", clue:"Child; no flow voids."},{m:"Metastasis (renal)", clue:"Known cancer, edema; VHL also has renal cancer."}],
- pearls:["Screen for VHL: retinal hemangioblastomas, renal cancer, pheochromocytoma, pancreatic cysts.","Belzutifan (HIF-2α inhibitor) for VHL-associated tumours [VERIFY: approval scope].","Angiography shows an intense blush."],
+ pearls:["Screen for VHL: retinal hemangioblastomas, renal cancer, pheochromocytoma, pancreatic cysts.","Belzutifan (HIF-2α inhibitor) for VHL-associated tumours (FDA 2021: VHL-associated renal cell carcinoma, CNS hemangioblastoma and pancreatic NET not needing immediate surgery).","Angiography shows an intense blush."],
  path:"Stromal cells with lipid vacuoles in a dense capillary network; VHL inactivation.",
  prog:"Benign; recurrence and new tumours in VHL.",
  tx:"Resection; radiosurgery; belzutifan in VHL.",
- refs:[WHO]});
+ refs:[WHO, "Jonasch E, et al. Belzutifan for renal cell carcinoma in von Hippel–Lindau disease. N Engl J Med 2021;385:2036–2046."]});
 
 /* ---------- spinal ---------- */
 add({id:"spinal-ep", name:"Spinal cord ependymoma", short:"Spinal ependymoma", group:"spinal", grade:"CNS WHO grade 2 (myxopapillary 2)",

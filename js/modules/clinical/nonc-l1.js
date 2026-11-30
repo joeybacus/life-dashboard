@@ -5,9 +5,9 @@
 
 const WHO = "Louis DN, Perry A, Wesseling P, et al. The 2021 WHO Classification of Tumors of the Central Nervous System: a summary. Neuro-Oncology 2021;23(8):1231–1251.";
 const WHOBOOK = "WHO Classification of Tumours Editorial Board. Central Nervous System Tumours. WHO Classification of Tumours, 5th ed., vol. 6. Lyon: IARC; 2021.";
-const CBTRUS = "Ostrom QT, Price M, Neff C, et al. CBTRUS Statistical Report: Primary Brain and Other Central Nervous System Tumors Diagnosed in the United States. Neuro-Oncology (annual supplement; use the latest year) [VERIFY: latest report year].";
-const AV = "Ropper AH, Samuels MA, Klein JP, Prasad S. Adams and Victor's Principles of Neurology, 12th ed. McGraw Hill; 2023 [VERIFY: edition], chapter on intracranial neoplasms.";
-const MERRITT = "Louis ED, Mayer SA, Noble JM, eds. Merritt's Neurology, 14th ed. Wolters Kluwer; 2021 [VERIFY: edition], section on tumors.";
+const CBTRUS = "CBTRUS Statistical Report: Primary Brain and Other Central Nervous System Tumors Diagnosed in the United States in 2018–2022. Neuro-Oncology 2025 (28th annual report); doi:10.1093/neuonc/noaf194.";
+const AV = "Ropper AH, Samuels MA, Klein JP, Prasad S. Adams and Victor's Principles of Neurology, 12th ed. McGraw Hill; 2023, chapter on intracranial neoplasms.";
+const MERRITT = "Louis ED, Mayer SA, Noble JM, eds. Merritt's Neurology, 14th ed. Wolters Kluwer; 2021, section on tumors.";
 const EANO_GLIOMA = "Weller M, van den Bent M, Preusser M, et al. EANO guidelines on the diagnosis and treatment of diffuse gliomas of adulthood. Nat Rev Clin Oncol 2021;18:170–186.";
 const NCCN = "National Comprehensive Cancer Network. NCCN Clinical Practice Guidelines in Oncology: Central Nervous System Cancers (current version).";
 const EANO_MET = "Le Rhun E, Guckenberger M, Smits M, et al. EANO–ESMO Clinical Practice Guidelines for diagnosis, treatment and follow-up of patients with brain metastasis from solid tumours. Ann Oncol 2021;32:1332–1347.";
@@ -21,26 +21,26 @@ blocks:[
  {p:"Neurologists usually meet a brain tumour first: the first seizure, the hemiparesis that crept in over three weeks, the “depression” that turns out to be a frontal mass. And they manage much of what follows: seizures, edema and steroids, venous thromboembolism, cognitive decline, the neurotoxicity of treatment, paraneoplastic syndromes and the end of life. Neuro-oncology is neurology with a tumour in it."},
  {h:"Primary versus metastatic"},
  {ul:[
-  "<b>Metastases are the commonest intracranial tumours in adults</b>, outnumbering primary brain tumours [VERIFY: the ratio quoted varies widely by source]. They are becoming more common as systemic therapy lengthens survival and MRI surveillance increases.",
-  "Among primary CNS tumours (registries count benign and malignant together), <b>meningioma is the commonest overall</b> and <b>glioblastoma the commonest malignant</b> one [VERIFY: current CBTRUS proportions].",
+  "<b>Metastases are the commonest intracranial tumours in adults</b>, outnumbering primary brain tumours several-fold (estimates vary widely, up to about tenfold, because many metastases are never registered). They are becoming more common as systemic therapy lengthens survival and MRI surveillance increases.",
+  "Among primary CNS tumours (registries count benign and malignant together), <b>meningioma is the commonest overall</b> and <b>glioblastoma the commonest malignant</b> one (about half of malignant primaries, 52% in CBTRUS 2018–2022; meningioma is about 40% of all primary tumours).",
   "The commonest sources of brain metastases are <b>lung, breast and melanoma</b>, then renal and colorectal cancer. Lung gives the most cases by number; melanoma has the highest tendency to reach the brain per patient."
  ]},
  {tbl:{cap:"Adults and children are different populations", head:["", "Adults", "Children"], rows:[
   ["Commonest intracranial tumour", "Metastasis", "Primary tumours (metastases are rare)"],
-  ["Commonest primary", "Meningioma (non-malignant); glioblastoma (malignant)", "Low-grade gliomas, pilocytic astrocytoma above all; medulloblastoma is the commonest malignant one [VERIFY: CBTRUS pediatric ranking]"],
-  ["Usual compartment", "Supratentorial", "Posterior fossa far more often than in adults; the proportion varies with age [VERIFY: age-specific proportions]"],
+  ["Commonest primary", "Meningioma (non-malignant); glioblastoma (malignant)", "Gliomas, pilocytic astrocytoma above all; medulloblastoma is the commonest embryonal (malignant) tumour"],
+  ["Usual compartment", "Supratentorial", "Posterior fossa far more often than in adults; roughly half of childhood brain tumours are infratentorial, fewer in infants and adolescents"],
   ["Typical behaviour", "Infiltrating gliomas in older adults; metastases at the grey–white junction", "Embryonal and other posterior fossa tumours can seed the CSF: image the whole neuraxis"]]}},
- {key:"CNS tumours are the commonest solid tumours of childhood and a leading cause of cancer death in children [VERIFY: current CBTRUS wording]. Leukemia remains the commonest childhood cancer overall."},
+ {key:"CNS tumours are the commonest solid tumours of childhood and in US registry data the leading cause of cancer death in children aged 0–14 (CBTRUS). Leukemia remains the commonest childhood cancer overall."},
  {h:"Where metastases land"},
- {p:"Metastases arrive in arterial blood and lodge where vessels narrow: the <b>grey–white junction</b> and the <b>arterial border zones</b>. Their spread roughly follows blood flow, so most are in the cerebral hemispheres, fewer in the cerebellum and fewest in the brainstem [VERIFY: about 80%, 15% and 5%]. Pelvic and gastrointestinal primaries are classically over-represented in the posterior fossa [VERIFY]."},
+ {p:"Metastases arrive in arterial blood and lodge where vessels narrow: the <b>grey–white junction</b> and the <b>arterial border zones</b>. Their spread roughly follows blood flow, so most are in the cerebral hemispheres, fewer in the cerebellum and fewest in the brainstem (about 80%, 15% and 3–5%; Delattre 1988). Pelvic and gastrointestinal primaries are classically over-represented in the posterior fossa (Delattre 1988)."},
  {pearl:"Metastases that bleed most readily: melanoma, renal cell carcinoma, thyroid carcinoma and choriocarcinoma. Lung and breast cancer are so much commoner that they still cause many hemorrhagic metastases."},
  {h:"Risk factors"},
  {tbl:{head:["Risk factor", "Status"], rows:[
   ["Ionizing radiation to the head (including childhood cranial radiotherapy)", "Established. Meningioma most of all, also glioma and sarcoma, often decades later"],
-  ["Inherited tumour syndromes: NF1, NF2-related schwannomatosis, tuberous sclerosis, von Hippel–Lindau, Li-Fraumeni, Lynch and constitutional mismatch-repair deficiency, Gorlin", "Established, but a small minority of all brain tumours [VERIFY: proportion]. Covered in Level 3"],
+  ["Inherited tumour syndromes: NF1, NF2-related schwannomatosis, tuberous sclerosis, von Hippel–Lindau, Li-Fraumeni, Lynch and constitutional mismatch-repair deficiency, Gorlin", "Established, but they explain only a small minority (about 5% or fewer) of brain tumours. Covered in Level 3"],
   ["Immunosuppression (HIV, transplant drugs)", "Established for primary CNS lymphoma, which is then usually EBV-driven"],
   ["Mobile phones, head injury, diet, power lines", "No established causal link"],
-  ["Allergy and atopy", "Repeatedly associated with a lower glioma risk [VERIFY]; the mechanism is unknown"]]}},
+  ["Allergy and atopy", "Repeatedly associated with a lower glioma risk (Linos 2007 meta-analysis); the mechanism is unknown"]]}},
  {trap:"“No family history” does not exclude a syndrome: new (de novo) NF1 and TP53 variants are common. Look at the skin and ask about other cancers in the patient and the family."},
  {ph:"Your own chart or registry slide: incidence of primary CNS tumours by histology and age (add from your institution's teaching material)"}
 ],
@@ -52,7 +52,7 @@ check:[
  {q:"Which is an established environmental risk factor for meningioma and glioma?", o:["Prior cranial irradiation","Mobile phone use","Minor head injury","A history of atopy"],
   why:"Ionizing radiation is the one environmental risk factor that is firmly established.", x:["No causal link has been established.","No established causal link.","Associated with a lower, not higher, glioma risk."]}
 ],
-refs:[CBTRUS, EANO_MET, AV]
+refs:[CBTRUS, "Delattre JY, Krol G, Thaler HT, Posner JB. Distribution of brain metastases. Arch Neurol 1988;45:741–744.", "Linos E, Raine T, Alonso A, Michaud D. Atopy and risk of brain tumors: a meta-analysis. J Natl Cancer Inst 2007;99:1544–1550.", EANO_MET, AV]
 });
 
 /* ================= 1.2 ================= */
@@ -143,10 +143,10 @@ blocks:[
   "“Glioblastoma” now means IDH-wildtype only. “Glioblastoma, IDH-mutant” is gone: that tumour is astrocytoma, IDH-mutant, CNS WHO grade 4.",
   "“Anaplastic” is no longer part of glioma names; the grade carries that meaning.",
   "“PNET” (primitive neuroectodermal tumour) is gone.",
-  "Pituitary adenoma is also called pituitary neuroendocrine tumour (PitNET), following the WHO endocrine classification [VERIFY: 2022 WHO endocrine and neuroendocrine classification]."]}},
+  "Pituitary adenoma is also called pituitary neuroendocrine tumour (PitNET), following the WHO endocrine classification (WHO Classification of Endocrine and Neuroendocrine Tumours, 5th ed., 2022)."]}},
  {pearl:"Grade 4 is not one prognosis: an IDH-mutant astrocytoma, grade 4, does better than an IDH-wildtype glioblastoma. Read the whole integrated diagnosis, not just the number."},
- {trap:"Age changes the testing. In an older patient with typical glioblastoma histology, a negative IDH1 R132H stain is usually enough to call it IDH-wildtype; in younger patients, sequencing is needed to catch the less common IDH1 and IDH2 mutations [VERIFY: the age cut-off of 55 in the WHO essential criteria]."},
- {key:"WHO CNS5 (2021) was the current edition when this was written. The cIMPACT-NOW consortium issues interim updates between editions, and a later edition may change names and criteria [VERIFY: check for a newer WHO edition or cIMPACT-NOW update]."}
+ {trap:"Age changes the testing. In an older patient with typical glioblastoma histology, a negative IDH1 R132H stain is usually enough to call it IDH-wildtype; in younger patients, sequencing is needed to catch the less common IDH1 and IDH2 mutations (WHO CNS5: in patients over 55 with classic glioblastoma histology, no prior lower-grade glioma and a non-midline tumour, a negative IDH1 R132H stain suffices)."},
+ {key:"WHO CNS5 (2021) was the current edition when this was written. The cIMPACT-NOW consortium issues interim updates between editions, and a later edition may change names and criteria. By late 2026 the WHO 6th-edition series had begun with other organ systems (digestive, breast, soft tissue and bone), but no CNS volume had appeared: check for it before relying on CNS5 names."}
 ],
 check:[
  {q:"A 48-year-old has a diffuse astrocytic glioma: IDH-wildtype, H3-wildtype, EGFR amplified, no necrosis or microvascular proliferation. What is the integrated diagnosis?", o:["Glioblastoma, IDH-wildtype, CNS WHO grade 4","Astrocytoma, IDH-wildtype, CNS WHO grade 2","Diffuse astrocytoma, NOS","Astrocytoma, IDH-mutant, CNS WHO grade 4"],
@@ -156,7 +156,7 @@ check:[
  {q:"An oligodendroglioma diagnosis in CNS5 requires which pair?", o:["IDH mutation and 1p/19q codeletion","IDH mutation and ATRX loss","1p/19q codeletion and TERT wildtype","Calcification and a fried-egg appearance"],
   why:"Both are required.", x:["ATRX loss and TP53 mutation point to astrocytoma, IDH-mutant.","TERT promoter is usually mutated in oligodendroglioma.","Classic features, but not diagnostic without the molecular pair."]}
 ],
-refs:[WHO, WHOBOOK, EANO_GLIOMA, "Brat DJ, et al. cIMPACT-NOW update 6: new entity and diagnostic principle recommendations of the cIMPACT-Utrecht meeting on future CNS tumor classification and grading. Brain Pathol 2020;30:844–856."]
+refs:[WHO, WHOBOOK, EANO_GLIOMA, "WHO Classification of Tumours Editorial Board. Endocrine and Neuroendocrine Tumours, 5th ed. Lyon: IARC; 2022.", "Brat DJ, et al. cIMPACT-NOW update 6: new entity and diagnostic principle recommendations of the cIMPACT-Utrecht meeting on future CNS tumor classification and grading. Brain Pathol 2020;30:844–856."]
 });
 
 /* ================= 1.4 ================= */
@@ -167,7 +167,7 @@ blocks:[
  {ul:["<b>Local</b>: infiltration and irritation of cortex and tracts (seizures, focal deficits)","<b>Mass effect</b> from the tumour and its vasogenic edema","<b>Obstruction of CSF</b>, causing hydrocephalus","<b>Hemorrhage</b>, giving a stroke-like onset","<b>Endocrine</b> effects of sellar tumours","<b>Remote</b> effects: paraneoplastic syndromes (Level 5)"]},
  {p:"The <b>time course</b> is the first clue. Tumours usually progress over days to months; stroke is sudden; MS relapses and remits. A tumour can still look sudden after a hemorrhage, after a seizure with postictal (Todd) weakness, or when hydrocephalus decompensates."},
  {h:"Headache"},
- {p:"Headache is common at presentation [VERIFY: roughly half of patients] and is usually non-specific and tension-type-like. Headache as the only symptom, with a normal examination, is uncommon [VERIFY]. The classic early-morning headache with vomiting is less common than textbooks suggest."},
+ {p:"Headache is present at diagnosis in about half of patients (48% in Forsyth and Posner's series) and is usually non-specific and tension-type-like. Headache as the only symptom, with a normal examination, is uncommon. The classic early-morning headache with vomiting is less common than textbooks suggest."},
  {tbl:{cap:"Headache red flags for a mass", head:["Red flag", "Why"], rows:[
   ["New headache after about age 50", "Secondary causes become likelier"],
   ["Progressive headache, or a change in an old pattern", "A growing mass"],
@@ -177,7 +177,7 @@ blocks:[
   ["Focal signs, a seizure, confusion", "A structural lesion"],
   ["Cancer, HIV or immunosuppression", "Metastasis, lymphoma, infection"]]}},
  {h:"Seizures"},
- {p:"Slow-growing tumours in the cortex are the most epileptogenic. Roughly: glioneuronal tumours (DNET, ganglioglioma) > low-grade gliomas, including oligodendroglioma and IDH-mutant astrocytoma > glioblastoma > metastases and lymphoma [VERIFY: ranking]. IDH-mutant gliomas are especially epileptogenic, perhaps because 2-hydroxyglutarate resembles glutamate [VERIFY]. Seizures are usually focal, with or without spread to bilateral tonic–clonic, and the semiology localizes the tumour."},
+ {p:"Slow-growing tumours in the cortex are the most epileptogenic. Roughly: glioneuronal tumours (DNET, ganglioglioma) > low-grade gliomas, including oligodendroglioma and IDH-mutant astrocytoma > glioblastoma > metastases and lymphoma (reported seizure frequencies: glioneuronal tumours 80–100%, low-grade glioma 60–75%, glioblastoma 30–50%, metastases 20–35%; van Breemen 2007). IDH-mutant gliomas are especially epileptogenic, perhaps because 2-hydroxyglutarate resembles glutamate (it activates NMDA receptors; Chen 2017). Seizures are usually focal, with or without spread to bilateral tonic–clonic, and the semiology localizes the tumour."},
  {pearl:"A first seizure in an adult needs an MRI with contrast. A normal CT does not exclude a low-grade glioma."},
  {h:"Focal deficits and cognitive change"},
  {p:"Deficits build up over weeks and follow the location (table below). Cognitive and personality change is easy to miss: frontal and corpus callosum tumours, and large slow meningiomas such as olfactory groove meningiomas, often present as “depression”, apathy or “dementia”."},
@@ -192,12 +192,12 @@ blocks:[
   ["4 · Tonsillar", "Cerebellar tonsils through the foramen magnum", "Neck pain and stiffness, head tilt, then sudden respiratory arrest and cardiovascular collapse"],
   ["5 · Upward (ascending transtentorial)", "Cerebellum up through the notch", "Posterior fossa mass, especially after ventricular drainage; vomiting, falling consciousness, upgaze palsy; superior cerebellar artery compression"],
   ["6 · External (transcalvarial)", "Brain through a skull defect", "After craniectomy or trauma"]]}},
- {now:{t:"Signs of herniation", p:"Falling consciousness, a new dilated pupil, posturing or the Cushing triad:", ul:["Head of bed up 30°, protect the airway, treat hypoxia and hypotension","Hyperosmolar therapy (mannitol or hypertonic saline) and dexamethasone for tumour edema, per local protocol [VERIFY: doses per institutional protocol]","Urgent CT and neurosurgery","No lumbar puncture"]}},
+ {now:{t:"Signs of herniation", p:"Falling consciousness, a new dilated pupil, posturing or the Cushing triad:", ul:["Head of bed up 30°, protect the airway, treat hypoxia and hypotension","Hyperosmolar therapy (mannitol or hypertonic saline) and dexamethasone for tumour edema, per local protocol","Urgent CT and neurosurgery","No lumbar puncture"]}},
  {h:"False localizing signs"},
  {tbl:{head:["Sign", "Mechanism", "Why it misleads"], wide:true, rows:[
   ["Sixth-nerve palsy (one or both sides)", "The long intracranial course is stretched by raised pressure or downward brainstem shift", "Suggests a pontine or cavernous sinus lesion; often it is just the pressure"],
   ["Kernohan notch phenomenon", "The opposite peduncle is compressed against the tentorium", "Hemiparesis on the same side as the mass"],
-  ["Third-nerve palsy in uncal herniation", "Usually on the side of the mass; occasionally on the opposite side [VERIFY]", "The pupil is a reliable but not perfect guide to the side"],
+  ["Third-nerve palsy in uncal herniation", "Usually on the side of the mass; occasionally on the opposite side", "The pupil is a reliable but not perfect guide to the side"],
   ["Upgaze palsy (Parinaud features)", "Hydrocephalus dilating the suprapineal recess and pressing on the tectum", "Any obstructive hydrocephalus can cause it, not only a pineal tumour"],
   ["Foster Kennedy syndrome", "A frontal mass (classically olfactory groove or sphenoid wing meningioma) compresses one optic nerve (atrophy) while raised ICP swells the other disc; often anosmia", "Looks like two separate problems. Separate it from pseudo-Foster Kennedy: sequential ischemic optic neuropathy"],
   ["Gait apraxia or ataxia from frontal lesions and hydrocephalus", "Frontal–subcortical circuits", "Looks cerebellar"],
@@ -225,7 +225,7 @@ blocks:[
   ["Known cancer, several lesions", "Metastases"],
   ["HIV or transplant immunosuppression", "Primary CNS lymphoma (EBV), toxoplasmosis, abscess, PML"],
   ["Behavioural change, a deep periventricular lesion, floaters or blurred vision", "Primary CNS lymphoma with vitreoretinal involvement, which can masquerade as uveitis"],
-  ["Fever, weight loss and night sweats with a brain mass", "Systemic lymphoma or infection; uncommon in lymphoma confined to the CNS [VERIFY]"],
+  ["Fever, weight loss and night sweats with a brain mass", "Systemic lymphoma or infection; uncommon in lymphoma confined to the CNS"],
   ["Amenorrhea and galactorrhea, acromegaly, Cushing syndrome", "Functioning PitNET"],
   ["Diabetes insipidus with visual loss and hypopituitarism in a child or young adult", "Suprasellar germinoma; craniopharyngioma"],
   ["Precocious puberty in a boy with a pineal mass", "hCG-secreting germ cell tumour"],
@@ -237,7 +237,7 @@ blocks:[
   ["Basal cell carcinomas, jaw cysts, macrocephaly", "Gorlin syndrome: SHH medulloblastoma"],
   ["Early cancers in the patient or family (sarcoma, breast, adrenocortical, brain)", "Li-Fraumeni (TP53)"],
   ["A child with glioma and café-au-lait macules, or a family history of colorectal cancer", "Constitutional mismatch-repair deficiency or Lynch syndrome"]]}},
- {key:"NF2 is now called <b>NF2-related schwannomatosis</b> in the updated diagnostic criteria [VERIFY: Plotkin et al., 2022]."},
+ {key:"NF2 is now called <b>NF2-related schwannomatosis</b> in the updated diagnostic criteria (Plotkin et al., 2022)."},
  {trap:"A tumour can present like a stroke (hemorrhage, a seizure with Todd paresis, a “tumour TIA”). If the deficit does not fit an arterial territory, or the CT shows edema out of proportion to the time since onset, get an MRI with contrast."}
 ],
 check:[
@@ -250,7 +250,7 @@ check:[
  {q:"A pineal mass causes which eye finding?", o:["Upgaze palsy with light–near dissociation","Bitemporal hemianopia","Internuclear ophthalmoplegia","Horner syndrome"],
   why:"Dorsal midbrain (Parinaud) syndrome.", x:["Chiasm (sellar region).","Medial longitudinal fasciculus (pons or midbrain).","Sympathetic pathway."]}
 ],
-refs:[AV, MERRITT, "Posner JB, Saper CB, Schiff ND, Claassen J. Plum and Posner's Diagnosis and Treatment of Stupor and Coma, 5th ed. Oxford University Press; 2019.", "Larner AJ. False localising signs. J Neurol Neurosurg Psychiatry 2003;74:415–418.", "Plotkin SR, Messiaen L, Legius E, et al. Updated diagnostic criteria and nomenclature for neurofibromatosis type 2 and schwannomatosis. Genet Med 2022;24:1967–1977."]
+refs:[AV, MERRITT, "Forsyth PA, Posner JB. Headaches in patients with brain tumors: a study of 111 patients. Neurology 1993;43:1678–1683.", "van Breemen MS, Wilms EB, Vecht CJ. Epilepsy in patients with brain tumours: epidemiology, mechanisms, and management. Lancet Neurol 2007;6:421–430.", "Chen H, Judkins J, Thomas C, et al. Mutant IDH1 and seizures in patients with glioma. Neurology 2017;88:1805–1813.", "Posner JB, Saper CB, Schiff ND, Claassen J. Plum and Posner's Diagnosis and Treatment of Stupor and Coma, 5th ed. Oxford University Press; 2019.", "Larner AJ. False localising signs. J Neurol Neurosurg Psychiatry 2003;74:415–418.", "Plotkin SR, Messiaen L, Legius E, et al. Updated diagnostic criteria and nomenclature for neurofibromatosis type 2 and schwannomatosis. Genet Med 2022;24:1967–1977."]
 });
 
 /* ================= 1.5 ================= */
@@ -278,13 +278,13 @@ blocks:[
   ["MRI of the whole spine with contrast", "Tumours that seed the CSF (medulloblastoma, ependymoma, germ cell, pineal) or spinal symptoms", "Drop metastases; ideally before surgery, because postoperative blood mimics them"]]}},
  {h:"Step 4 · Before tissue: dos and don'ts"},
  {tbl:{wide:true, head:["Issue", "Do", "Avoid"], rows:[
-  ["Steroids", "Dexamethasone for symptomatic edema or mass effect [VERIFY: dose per institutional protocol]", "If lymphoma is possible and the patient is stable, hold steroids until biopsy: they kill lymphoma cells, can shrink the lesion and make the biopsy non-diagnostic. If already given, tell neurosurgery and pathology"],
+  ["Steroids", "Dexamethasone for symptomatic edema or mass effect (dose per institutional protocol)", "If lymphoma is possible and the patient is stable, hold steroids until biopsy: they kill lymphoma cells, can shrink the lesion and make the biopsy non-diagnostic. If already given, tell neurosurgery and pathology"],
   ["Seizures", "Treat any seizure. Levetiracetam is a common first choice: no enzyme induction and few drug interactions", "Routine prophylaxis in patients who have never had a seizure is not recommended (SNO–EANO 2021). Avoid enzyme inducers (phenytoin, carbamazepine), which interact with chemotherapy and dexamethasone"],
   ["Lumbar puncture", "CSF cytology and flow cytometry when lymphoma or leptomeningeal disease is suspected and imaging shows it is safe", "Never before imaging when a mass is possible. Contraindicated with significant mass effect or obstructive hydrocephalus, especially in the posterior fossa"],
   ["Venous thromboembolism", "Mechanical prophylaxis around surgery; remember that glioma patients are at high VTE risk", "Pharmacological prophylaxis timing is set with neurosurgery (Level 4)"],
   ["Blood tests", "Blood count, chemistry, coagulation; HIV; serum β-hCG and AFP for pineal or suprasellar masses; pituitary hormones for sellar masses", "Treating a sellar mass before checking cortisol: replace steroids first if adrenal insufficiency is present"]]}},
  {h:"Step 5 · If lymphoma is possible"},
- {p:"Baseline staging follows the International PCNSL Collaborative Group and EANO recommendations: HIV test, slit-lamp and dilated fundus examination, CSF (cytology, flow cytometry, protein) if safe, CT or PET-CT of the body, and further tests such as bone marrow biopsy and testicular ultrasound in older men [VERIFY: current IPCG and EANO list]."},
+ {p:"Baseline staging follows the International PCNSL Collaborative Group and EANO recommendations: HIV test, slit-lamp and dilated fundus examination, CSF (cytology, flow cytometry, protein) if safe, CT or PET-CT of the body, and further tests such as bone marrow biopsy and testicular ultrasound in older men (EANO 2023; IPCG 2005)."},
  {h:"Step 6 · Tissue and tumour board"},
  {p:"Neurosurgery decides between stereotactic biopsy and maximal safe resection from the location, the number of lesions and the likely diagnosis (Levels 2 and 4). Ask for the molecular tests the WHO diagnosis needs (IDH, 1p/19q, MGMT and others). The tumour board (neurosurgery, neuro-oncology, radiation oncology, neuroradiology, neuropathology, palliative care) turns the integrated diagnosis into a plan."},
  {h:"Step 7 · Talk to the patient"},
@@ -300,7 +300,7 @@ check:[
  {q:"Which test should come first in a drowsy patient with a suspected brain mass in the emergency department?", o:["Non-contrast CT head","MRI with perfusion","Lumbar puncture","EEG"],
   why:"CT is fast and shows hemorrhage, hydrocephalus and mass effect in an unstable patient.", x:["The study of choice once the patient is stable.","Dangerous before imaging.","Does not answer the structural question."]}
 ],
-refs:[NCCN, EANO_MET, "Walbert T, Harrison RA, Schiff D, et al. SNO and EANO practice guideline update: anticonvulsant prophylaxis in patients with newly diagnosed brain tumors. Neuro-Oncology 2021;23:1835–1844.", "Abrey LE, Batchelor TT, Ferreri AJ, et al. Report of an international workshop to standardize baseline evaluation and response criteria for primary CNS lymphoma. J Clin Oncol 2005;23:5034–5043.", "Hoang-Xuan K, Deckert M, Ferreri AJM, et al. European Association of Neuro-Oncology (EANO) guidelines for treatment of primary central nervous system lymphoma (PCNSL). Neuro-Oncology 2023;25:37–53 [VERIFY: citation]."]
+refs:[NCCN, EANO_MET, "Walbert T, Harrison RA, Schiff D, et al. SNO and EANO practice guideline update: anticonvulsant prophylaxis in patients with newly diagnosed brain tumors. Neuro-Oncology 2021;23:1835–1844.", "Abrey LE, Batchelor TT, Ferreri AJ, et al. Report of an international workshop to standardize baseline evaluation and response criteria for primary CNS lymphoma. J Clin Oncol 2005;23:5034–5043.", "Hoang-Xuan K, Deckert M, Ferreri AJM, et al. European Association of Neuro-Oncology (EANO) guidelines for treatment of primary central nervous system lymphoma (PCNSL). Neuro-Oncology 2023;25:37–53."]
 });
 
 /* ================= cases ================= */
