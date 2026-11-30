@@ -84,7 +84,7 @@ const CLINICAL_TOOLS = [
   { sub: 'eeg', name: 'EEG Study Guide', icon: 'pulse', line: () => '10 levels, zero to hero · 19 trials + 100 tiered cases' },
   { sub: 'neurophys', name: 'Neurophysiology Path', icon: 'bolt', line: () => '10 levels to quiz-bee level · EEG, NCS, EMG, EPs, sleep' },
   { sub: 'neurosurgery', name: 'Neurosurgery Essentials', icon: 'stethoscope', line: () => '5 levels for the neurology resident · when to call, what to do' },
-  { sub: 'neuro-onc', name: 'Neuro-Oncology Study Guide', icon: 'brain', line: () => '5 levels · MRI sequence by sequence · tumours and their mimics' },
+  { sub: 'neuro-onc', name: 'Neuro-Oncology Study Guide', icon: 'brain', line: () => '5 levels · 20 tumour profiles · 14 imaging comparisons · 15 cases' },
   { sub: 'tracts', name: 'Tract Atlas', icon: 'layers', line: () => '78 pathways · cranial nerve exits · aphasias, apraxias' },
   { sub: 'eyes', name: 'Ocular Motor Atlas', icon: 'eye', line: () => '45 lesions · eye movements, pupils, visual fields' },
 ];
