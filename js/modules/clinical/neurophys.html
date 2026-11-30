@@ -168,34 +168,34 @@ td:first-child{font-weight:600}
 
 /* diagrams */
 .dg{margin:18px 0;padding:12px 14px 14px}
-.dg h4{margin:0 0 8px;font-family:var(--f-display);font-weight:500;font-size:19px;line-height:1.2;text-transform:none;letter-spacing:0;color:var(--fg)}
+:is(.dg,.qfig) h4{margin:0 0 8px;font-family:var(--f-display);font-weight:500;font-size:19px;line-height:1.2;text-transform:none;letter-spacing:0;color:var(--fg)}
 .dgw{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px}
 .dgw svg{display:block;width:100%;min-width:480px;height:auto;max-width:640px;margin:0 auto}
-.dg figcaption{margin:10px 2px 0;font-size:14px;color:var(--muted)}
-.dg .ax{stroke:var(--line);stroke-width:1.3;fill:none}
-.dg .dash{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;opacity:.55;fill:none}
-.dg .w{fill:none;stroke:var(--trace);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
-.dg .wa{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round}
-.dg .wg{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round}
-.dg .wl{fill:none;stroke:var(--lesion);stroke-width:2;stroke-linecap:round}
-.dg text{font-family:var(--f-label)}
-.dg .t{font-size:12px;fill:var(--muted)}
-.dg .tb{font-size:12.5px;font-weight:600;fill:var(--fg)}
-.dg .ts{font-size:11px;fill:var(--muted)}
-.dg .wa-t{fill:var(--accent)}
-.dg .wg-t{fill:var(--gold)}
-.dg .fa{fill:var(--accent-weak);stroke:var(--accent);stroke-width:1}
-.dg .fp{fill:var(--panel-2);stroke:var(--line);stroke-width:1}
-.dg .fm{fill:var(--gold-weak);stroke:var(--gold);stroke-width:1}
-.dg .fl{fill:var(--lesion-weak);stroke:var(--lesion);stroke-width:1}
-.dg .fg{fill:var(--gold-weak);stroke:var(--gold);stroke-width:1}
-.dg .ves circle{fill:var(--panel);stroke:var(--accent);stroke-width:1.5}
-.dg .ach circle{fill:var(--accent)}
-.dg .achr rect{fill:var(--ok)}
-.dg .nav rect{fill:var(--lesion)}
-.dg .hm-el circle{fill:var(--panel);stroke:var(--muted);stroke-width:1.2}
-.dg .hm-el.mid circle{fill:var(--accent-weak);stroke:var(--accent)}
-.dg .hm-el text{font-size:11px;font-weight:600;fill:var(--fg);text-anchor:middle}
+:is(.dg,.qfig) figcaption{margin:10px 2px 0;font-size:14px;color:var(--muted)}
+:is(.dg,.qfig) .ax{stroke:var(--line);stroke-width:1.3;fill:none}
+:is(.dg,.qfig) .dash{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;opacity:.55;fill:none}
+:is(.dg,.qfig) .w{fill:none;stroke:var(--trace);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+:is(.dg,.qfig) .wa{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round}
+:is(.dg,.qfig) .wg{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round}
+:is(.dg,.qfig) .wl{fill:none;stroke:var(--lesion);stroke-width:2;stroke-linecap:round}
+:is(.dg,.qfig) text{font-family:var(--f-label)}
+:is(.dg,.qfig) .t{font-size:12px;fill:var(--muted)}
+:is(.dg,.qfig) .tb{font-size:12.5px;font-weight:600;fill:var(--fg)}
+:is(.dg,.qfig) .ts{font-size:11px;fill:var(--muted)}
+:is(.dg,.qfig) .wa-t{fill:var(--accent)}
+:is(.dg,.qfig) .wg-t{fill:var(--gold)}
+:is(.dg,.qfig) .fa{fill:var(--accent-weak);stroke:var(--accent);stroke-width:1}
+:is(.dg,.qfig) .fp{fill:var(--panel-2);stroke:var(--line);stroke-width:1}
+:is(.dg,.qfig) .fm{fill:var(--gold-weak);stroke:var(--gold);stroke-width:1}
+:is(.dg,.qfig) .fl{fill:var(--lesion-weak);stroke:var(--lesion);stroke-width:1}
+:is(.dg,.qfig) .fg{fill:var(--gold-weak);stroke:var(--gold);stroke-width:1}
+:is(.dg,.qfig) .ves circle{fill:var(--panel);stroke:var(--accent);stroke-width:1.5}
+:is(.dg,.qfig) .ach circle{fill:var(--accent)}
+:is(.dg,.qfig) .achr rect{fill:var(--ok)}
+:is(.dg,.qfig) .nav rect{fill:var(--lesion)}
+:is(.dg,.qfig) .hm-el circle{fill:var(--panel);stroke:var(--muted);stroke-width:1.2}
+:is(.dg,.qfig) .hm-el.mid circle{fill:var(--accent-weak);stroke:var(--accent)}
+:is(.dg,.qfig) .hm-el text{font-size:11px;font-weight:600;fill:var(--fg);text-anchor:middle}
 
 /* quiz */
 .quiz{margin-top:18px;padding:16px 18px;border:1px solid var(--accent);border-radius:12px;background:var(--panel)}
@@ -218,6 +218,13 @@ td:first-child{font-weight:600}
 .opt.wrong{border-color:var(--lesion);background:var(--lesion-weak)}
 .opt.right::after{content:"  ✓";color:var(--ok);font-weight:600}
 .opt.wrong::after{content:"  ✗";color:var(--lesion);font-weight:600}
+.qfig{margin:4px 0 8px;max-width:620px}
+.qfig svg{min-width:420px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:12px 0}
+.gal figure{margin:0;padding:10px 12px}
+.gal .qfig svg{min-width:0}
+.gal summary{cursor:pointer;font-family:var(--f-label);font-weight:600;font-size:13px;color:var(--accent);margin-top:8px}
+.gal details p{margin:6px 0 0;font-size:14px}
 .qwhy{margin:6px 0 0;font-size:14px;padding:8px 12px;border-radius:8px;background:var(--panel-2)}
 .qwhy p{margin:0}
 .qref{margin-top:4px!important;font-size:12.5px;color:var(--muted)}
@@ -328,6 +335,7 @@ window.NEUROPHYS = { levels: {}, addLevel: function (l) { this.levels[l.id] = l;
 <script src="neurophys-L7.js"></script>
 <script src="neurophys-L8.js"></script>
 <script src="neurophys-L9.js"></script>
+<script src="neurophys-L10.js"></script>
 <script>
 (function () {
 "use strict";
@@ -413,6 +421,7 @@ function svgHTML(k) {
   const s = SV[k]; if (!s) return "";
   return `<figure class="panel dg"><h4>${s.title}</h4><div class="dgw">${s.svg}</div>${s.cap ? `<figcaption>${s.cap}</figcaption>` : ""}</figure>`;
 }
+function figOf(x) { const s = x && x.fig && SV[x.fig]; return s ? `<div class="dgw qfig">${s.svg}</div>` : ""; }
 function block(b) {
   if (b.h) return `<h4>${vfy(b.h)}</h4>`;
   if (b.p) return `<p>${vfy(b.p)}</p>`;
@@ -423,6 +432,7 @@ function block(b) {
   if (b.pearl) return `<div class="call pearl"><b class="cl">Clinical Pearl</b>${vfy(b.pearl)}</div>`;
   if (b.trap) return `<div class="call trap"><b class="cl">Quiz Bee Trap</b>${vfy(b.trap)}</div>`;
   if (b.key) return `<div class="call key"><b class="cl">Key point</b>${vfy(b.key)}</div>`;
+  if (b.gallery) return `<div class="gal">${b.gallery.map(g => `<figure class="panel"><div class="dgw qfig">${SV[g.fig] ? SV[g.fig].svg : ""}</div><details><summary>Name it</summary><p><b>${vfy(g.name)}</b>${g.why ? ` · ${vfy(g.why)}` : ""}</p></details></figure>`).join("")}</div>`;
   if (b.eeg) return `<div class="call key"><b class="cl">In your EEG Study Guide</b><a href="${eegHref(b.eeg)}" data-eeg="${esc(b.eeg)}">${esc(b.label || "Open EEG guide " + b.eeg)} →</a>${b.note ? ` ${vfy(b.note)}` : ""}</div>`;
   return "";
 }
@@ -507,10 +517,10 @@ function numbersHTML(m) {
 
 /* ---------- flashcards (one player for a level's cards and for the global review) ---------- */
 let DK = null; // {id, mode, items, i, flip, got, miss}
-function cardItem(c, m) { return {key:"c:" + c.id, lvl:m.n, topic:c.topic || "", front:c.front, back:c.back, ref:c.reference || ""}; }
+function cardItem(c, m) { return {key:"c:" + c.id, lvl:m.n, topic:c.topic || "", front:figOf(c) + c.front, back:c.back, ref:c.reference || ""}; }
 function qItem(q, m) {
   return {key:"q:" + q.id, lvl:m.n, topic:q.topic || "", q:true,
-    front:`<p>${vfy(q.stem)}</p><ol type="A">${order(q).map(o => `<li>${vfy(q.choices[o])}</li>`).join("")}</ol>`,
+    front:`${figOf(q)}<p>${vfy(q.stem)}</p><ol type="A">${order(q).map(o => `<li>${vfy(q.choices[o])}</li>`).join("")}</ol>`,
     back:`<p><b>${vfy(q.choices[q.ai])}</b></p><p style="font-size:15px">${vfy(q.explanation)}</p>`, ref:q.reference || ""};
 }
 function deckItems(id, mode) {
@@ -573,7 +583,7 @@ function practiceList(m) {
 function qLi(q, chosen, mode) {
   const ans = chosen !== undefined && chosen !== null, df = DIFF[q.difficulty] || ["", ""];
   return `<li class="q" data-qid="${esc(q.id)}"><div class="qmeta"><span class="chip ${df[1]}">${df[0]}</span>${q.topic ? `<span class="tp">${esc(q.topic)}</span>` : ""}${q.verify ? ' <span class="vfy">VERIFY</span>' : ""}</div>
-    <p class="qt">${vfy(q.stem)}</p><div class="opts">${order(q).map(o => {
+    ${figOf(q)}<p class="qt">${vfy(q.stem)}</p><div class="opts">${order(q).map(o => {
       const cls = !ans ? "" : o === q.ai ? " right" : o === chosen ? " wrong" : "";
       return `<button type="button" class="opt${cls}" data-o="${o}" data-${mode}${ans ? " disabled" : ""}>${vfy(q.choices[o])}</button>`; }).join("")}</div>
     <div class="qwhy"${ans ? "" : " hidden"}><p>${vfy(q.explanation)}</p>${q.reference ? `<p class="qref">Source: ${esc(q.reference)}</p>` : ""}</div></li>`;
@@ -619,7 +629,7 @@ function masteryQ(m) {
   const q = MS.qs[MS.i], n = MS.qs.length;
   return `<section class="panel player" id="mplayer"><div class="pmeta"><span>Question ${MS.i + 1} of ${n}</span><span>${esc(q.topic || "")}</span></div>
   <div class="pbar"><i style="width:${MS.i / n * 100}%"></i></div>
-  <p class="qt">${vfy(q.stem)}</p><div class="opts">${order(q).map(o => `<button type="button" class="opt${MS.sel === o ? " sel" : ""}" data-o="${o}" data-mq aria-pressed="${MS.sel === o}">${vfy(q.choices[o])}</button>`).join("")}</div>
+  ${figOf(q)}<p class="qt">${vfy(q.stem)}</p><div class="opts">${order(q).map(o => `<button type="button" class="opt${MS.sel === o ? " sel" : ""}" data-o="${o}" data-mq aria-pressed="${MS.sel === o}">${vfy(q.choices[o])}</button>`).join("")}</div>
   <div class="pact"><button type="button" class="tbtn" data-mquit>Quit</button><button type="button" class="tbtn primary" data-mnext${MS.sel === null ? " disabled" : ""}>${MS.i + 1 === n ? "Finish" : "Next"} →</button></div></section>`;
 }
 function masteryResult(m) {
