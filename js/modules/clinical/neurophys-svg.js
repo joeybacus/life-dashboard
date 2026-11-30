@@ -171,5 +171,41 @@ svg:`<svg viewBox="0 0 560 230" role="img" aria-label="A 12 Hz wave sampled 10 t
 <text class="tb" x="40" y="30">grey: the real 12 Hz wave</text><text class="tb" x="300" y="30" style="fill:var(--lesion)">dashed: what the samples show, 2 Hz</text>
 </svg>`};
 
+/* ---------- Level 3 ---------- */
+D.head1020 = {title:"The 10–20 system, seen from above",
+cap:"Electrodes sit at 10% and 20% steps of two measured lines: nasion to inion over the vertex, and preauricular point to preauricular point. Fp1 and Fp2 lie 10% above the nasion level; the temporal chain runs at the level of the nasion and inion. The modified combinatorial names (T7, T8, P7, P8) replaced T3, T4, T5, T6 so that every electrode on a coronal line shares a number pattern.",
+svg:`<svg viewBox="0 0 560 400" role="img" aria-label="The 10–20 electrode positions seen from above, nose at the top">
+<circle class="fp" cx="200" cy="190" r="150"/>
+<path class="fp" d="M186,42 L200,22 L214,42"/>
+<ellipse class="fp" cx="36" cy="190" rx="10" ry="22"/><ellipse class="fp" cx="364" cy="190" rx="10" ry="22"/>
+<text class="ts" x="36" y="230" text-anchor="middle">A1</text><text class="ts" x="364" y="230" text-anchor="middle">A2</text>
+<line class="dash" x1="200" y1="40" x2="200" y2="340"/><line class="dash" x1="50" y1="190" x2="350" y2="190"/>
+<g class="hm-el mid"><circle cx="200.0" cy="70.0" r="15"/><text x="200.0" y="74.0">Fpz</text></g><g class="hm-el mid"><circle cx="200.0" cy="130.0" r="15"/><text x="200.0" y="134.0">Fz</text></g><g class="hm-el mid"><circle cx="200.0" cy="190.0" r="15"/><text x="200.0" y="194.0">Cz</text></g><g class="hm-el mid"><circle cx="200.0" cy="250.0" r="15"/><text x="200.0" y="254.0">Pz</text></g><g class="hm-el mid"><circle cx="200.0" cy="310.0" r="15"/><text x="200.0" y="314.0">Oz</text></g><g class="hm-el"><circle cx="162.9" cy="75.9" r="15"/><text x="162.9" y="79.9">Fp1</text></g><g class="hm-el"><circle cx="237.1" cy="75.9" r="15"/><text x="237.1" y="79.9">Fp2</text></g><g class="hm-el"><circle cx="102.9" cy="119.5" r="15"/><text x="102.9" y="123.5">F7</text></g><g class="hm-el"><circle cx="297.1" cy="119.5" r="15"/><text x="297.1" y="123.5">F8</text></g><g class="hm-el"><circle cx="80.0" cy="190.0" r="15"/><text x="80.0" y="194.0">T7</text></g><text class="ts" x="80.0" y="217.0" text-anchor="middle">(T3)</text><g class="hm-el"><circle cx="320.0" cy="190.0" r="15"/><text x="320.0" y="194.0">T8</text></g><text class="ts" x="320.0" y="217.0" text-anchor="middle">(T4)</text><g class="hm-el"><circle cx="102.9" cy="260.5" r="15"/><text x="102.9" y="264.5">P7</text></g><text class="ts" x="102.9" y="287.5" text-anchor="middle">(T5)</text><g class="hm-el"><circle cx="297.1" cy="260.5" r="15"/><text x="297.1" y="264.5">P8</text></g><text class="ts" x="297.1" y="287.5" text-anchor="middle">(T6)</text><g class="hm-el"><circle cx="162.9" cy="304.1" r="15"/><text x="162.9" y="308.1">O1</text></g><g class="hm-el"><circle cx="237.1" cy="304.1" r="15"/><text x="237.1" y="308.1">O2</text></g><g class="hm-el"><circle cx="140.0" cy="190.0" r="15"/><text x="140.0" y="194.0">C3</text></g><g class="hm-el"><circle cx="260.0" cy="190.0" r="15"/><text x="260.0" y="194.0">C4</text></g><g class="hm-el"><circle cx="151.9" cy="130.5" r="15"/><text x="151.9" y="134.5">F3</text></g><g class="hm-el"><circle cx="248.1" cy="130.5" r="15"/><text x="248.1" y="134.5">F4</text></g><g class="hm-el"><circle cx="151.9" cy="249.5" r="15"/><text x="151.9" y="253.5">P3</text></g><g class="hm-el"><circle cx="248.1" cy="249.5" r="15"/><text x="248.1" y="253.5">P4</text></g>
+<text class="ts" x="200" y="16" text-anchor="middle">nasion</text><text class="ts" x="200" y="358" text-anchor="middle">inion</text>
+<text class="tb" x="390" y="40">Reading the names</text>
+<text class="ts" x="390" y="60">Fp frontopolar · F frontal</text>
+<text class="ts" x="390" y="76">C central · T temporal</text>
+<text class="ts" x="390" y="92">P parietal · O occipital · A ear</text>
+<text class="ts" x="390" y="116">odd = left · even = right</text>
+<text class="ts" x="390" y="132">z = midline (zero)</text>
+<text class="ts" x="390" y="148">numbers grow away from midline</text>
+<text class="tb" x="390" y="180">Old → new names</text>
+<text class="ts" x="390" y="200">T3 → T7 · T4 → T8</text>
+<text class="ts" x="390" y="216">T5 → P7 · T6 → P8</text>
+<text class="tb" x="390" y="248">Measuring</text>
+<text class="ts" x="390" y="268">nasion–inion and</text>
+<text class="ts" x="390" y="284">ear–ear (preauricular)</text>
+<text class="ts" x="390" y="300">split 10 · 20 · 20 · 20 · 20 · 10%</text>
+</svg>`};
+
+D.hypnogram = {title:"A normal adult night (hypnogram)",
+cap:"Sleep begins through N1 into N2, then N3. The first REM period comes after about 90 minutes and is short; later REM periods are longer and N3 fades. Brief awakenings are normal. A REM period within 15 minutes of sleep onset (SOREMP) is abnormal in adults (Level 9).",
+svg:`<svg viewBox="0 0 560 230" role="img" aria-label="Hypnogram of a normal adult night: deep sleep early, REM periods longer toward morning">
+<text class="ts" x="60" y="44" text-anchor="end">W</text><line class="ax" x1="70" y1="40" x2="530" y2="40" style="opacity:.5"/><text class="ts" x="60" y="74" text-anchor="end">REM</text><line class="ax" x1="70" y1="70" x2="530" y2="70" style="opacity:.5"/><text class="ts" x="60" y="104" text-anchor="end">N1</text><line class="ax" x1="70" y1="100" x2="530" y2="100" style="opacity:.5"/><text class="ts" x="60" y="134" text-anchor="end">N2</text><line class="ax" x1="70" y1="130" x2="530" y2="130" style="opacity:.5"/><text class="ts" x="60" y="164" text-anchor="end">N3</text><line class="ax" x1="70" y1="160" x2="530" y2="160" style="opacity:.5"/>
+<rect class="fl" x="150.5" y="65" width="8.6" height="10" rx="2"/><rect class="fl" x="236.8" y="65" width="17.2" height="10" rx="2"/><rect class="fl" x="323.0" y="65" width="25.9" height="10" rx="2"/><rect class="fl" x="409.2" y="65" width="34.5" height="10" rx="2"/><rect class="fl" x="478.2" y="65" width="40.2" height="10" rx="2"/><path class="w" d="M70.0,40 L81.5,40 L81.5,100 L87.2,100 L87.2,130 L104.5,130 L104.5,160 L139.0,160 L139.0,130 L150.5,130 L150.5,70 L159.1,70 L159.1,130 L179.2,130 L179.2,160 L213.8,160 L213.8,130 L236.8,130 L236.8,70 L254.0,70 L254.0,130 L277.0,130 L277.0,160 L288.5,160 L288.5,130 L323.0,130 L323.0,70 L348.9,70 L348.9,130 L369.0,130 L369.0,40 L371.9,40 L371.9,130 L409.2,130 L409.2,70 L443.8,70 L443.8,130 L478.2,130 L478.2,70 L518.5,70 L518.5,40 L530.0,40 L530.0,40" style="stroke-width:1.8"/>
+<text class="ts" x="70.0" y="185" text-anchor="middle">0 h</text><text class="ts" x="127.5" y="185" text-anchor="middle">1 h</text><text class="ts" x="185.0" y="185" text-anchor="middle">2 h</text><text class="ts" x="242.5" y="185" text-anchor="middle">3 h</text><text class="ts" x="300.0" y="185" text-anchor="middle">4 h</text><text class="ts" x="357.5" y="185" text-anchor="middle">5 h</text><text class="ts" x="415.0" y="185" text-anchor="middle">6 h</text><text class="ts" x="472.5" y="185" text-anchor="middle">7 h</text><text class="ts" x="530.0" y="185" text-anchor="middle">8 h</text>
+<text class="ts" x="70" y="210">Cycles of about 90 minutes · red = REM</text>
+</svg>`};
+
 window.NPSVG = D;
 })();
