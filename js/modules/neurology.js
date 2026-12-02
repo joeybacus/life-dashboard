@@ -24,6 +24,7 @@
      eeg/<level>            the EEG Study Guide opened at a level (L0–L9, cases, lib, cheat)
      neurophys              Neurophysiology Path: ten levels to quiz-bee level, flashcards, mastery quizzes
      mechvent               Mechanical Ventilation Path: tiers 0–10, waveforms, simulator, calculators, mastery quizzes
+     nihss                  NIHSS Tutorial: item-by-item scoring, edge cases, visual fields, aphasia, practice cases
      neurosurgery           Neurosurgery Essentials: five levels for the neurology resident, cases and quizzes
      neuro-onc              Neuro-Oncology Study Guide: five levels, tumour profiles, imaging comparisons, cases, quizzes
      tracts                 Tract Atlas: all major pathways traced, cerebellar circuits included
@@ -53,7 +54,7 @@ import { guidesPage, wireGuides } from './clinical/guides-page.js';
 import { allCases } from './clinical/cases.js';
 import { casesPage, wireCases } from './clinical/cases-page.js';
 import { padPage, padSummary, wirePad } from './pad/page.js';
-import { atlasPage, cerebellumPage, eegPage, localizerPage, mechventPage, neurophysPage, noncPage, nsxPage, seizurePage, tractsPage } from './clinical/atlas-page.js';
+import { atlasPage, cerebellumPage, eegPage, localizerPage, mechventPage, neurophysPage, nihssPage, noncPage, nsxPage, seizurePage, tractsPage } from './clinical/atlas-page.js';
 
 const MESSAGE = 'A dedicated neurology learning and residency toolkit will be added in a future update.';
 
@@ -84,6 +85,7 @@ const CLINICAL_TOOLS = [
   { sub: 'seizures', name: 'Seizure Semiology', icon: 'bolt', line: () => '16 onset zones · signs to region and side' },
   { sub: 'eeg', name: 'EEG Study Guide', icon: 'pulse', line: () => '10 levels, zero to hero · 19 trials + 100 tiered cases' },
   { sub: 'neurophys', name: 'Neurophysiology Path', icon: 'bolt', line: () => '10 levels to quiz-bee level · EEG, NCS, EMG, EPs, sleep' },
+  { sub: 'nihss', name: 'NIHSS Tutorial', icon: 'stethoscope', line: () => 'Every item and its edge cases · fields, aphasia · 6 practice cases' },
   { sub: 'mechvent', name: 'Mechanical Ventilation', icon: 'pulse', line: () => 'Tiers 0–10 · settings, waveforms, troubleshooting · live simulator' },
   { sub: 'neurosurgery', name: 'Neurosurgery Essentials', icon: 'stethoscope', line: () => '5 levels for the neurology resident · when to call, what to do' },
   { sub: 'neuro-onc', name: 'Neuro-Oncology Study Guide', icon: 'brain', line: () => '5 levels · 20 tumour profiles · 14 imaging comparisons · 15 cases' },
@@ -322,6 +324,7 @@ const ROUTES = [
   [/^eeg(?:\/(L\d+|cases|lib|cheat))?$/, eegPage],
   [/^neurophys$/, neurophysPage],
   [/^mechvent$/, mechventPage],
+  [/^nihss$/, nihssPage],
   [/^neurosurgery$/, nsxPage],
   [/^neuro-onc$/, noncPage],
   [/^tracts$/, tractsPage],

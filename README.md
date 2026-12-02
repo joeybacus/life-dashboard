@@ -543,6 +543,15 @@ workout (the "Workout saved" message and the finished workout's page).
   mechanical power, RSBI, OI, Winter's, dead space, time constant, mean airway pressure, ROX, O₂ delivery, cylinder
   duration). `mechvent.html` loads `mv-svg.js` and `mv-L0.js` to `mv-L10.js`. Progress is saved on the device only.
 
+- **NIHSS Tutorial** (0.11.63, `#/neurology/nihss`): how to score each NIH Stroke Scale item and the cases the score
+  card leaves out. **Items** (each item's method, scale and hard-case rulings), **What if…** (30 filterable questions:
+  nystagmus, gaze preference with and without doll's eyes, coma, non-following motor testing, 3 vs 4, mute, aphasia
+  severity, Broca and Wernicke, hemianopia, quadrantanopia, bitemporal, sensory in a plegic globally aphasic patient,
+  intubated, amputee), **Visual fields** (nine drawn field patterns with their item 3 score), **Aphasia** (a 1/2/3
+  decision tree and a table by syndrome), **Special patients** (how every item changes in coma, aphasia, intubation,
+  blindness and amputation; what the NIHSS misses) and **Practice** (six patients to score item by item, with
+  reasoning). `nihss-guide.html` is self-contained.
+
 Guidelines and cases sync through the **Guidelines** and **Cases** tabs (sync script version 20), are in
 backups, and show up in search everywhere.
 

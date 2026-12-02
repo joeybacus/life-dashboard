@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* Shown inside the Life Dashboard: hide the page's own title and follow the app's light/dark choice. */
+(function () {
+  var d = document.documentElement;
+  try {
+    if (window.parent === window) return;
+    d.classList.add("embed");
+    var p = window.parent.document.documentElement;
+    var sync = function () { if (p.dataset.theme) d.dataset.theme = p.dataset.theme; else delete d.dataset.theme; };
+    sync();
+    new MutationObserver(sync).observe(p, { attributes: true, attributeFilter: ["data-theme"] });
+  } catch (e) { /* not the same site: keep the system theme */ }
+})();
+</script>
+<title>NIHSS Tutorial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+/* NIHSS Tutorial: how to score each item, and the edge cases the score card leaves out (coma, gaze preference
+   and doll's eyes, nystagmus, field cuts, aphasia types and severity, mute, non-following, plegic sensory).
+   Rules follow the NINDS NIH Stroke Scale instructions; teaching text in our own words. Tokens match the other
+   neurology guides. */
+:root{
+  --bg:#f2f3f7; --panel:#ffffff; --panel-2:#e9ebf2; --fg:#1a1d2b; --muted:#5a5f75; --line:#d5d8e3;
+  --accent:#3b3896; --accent-weak:#e7e6f6; --lesion:#cc2858; --lesion-weak:#fbe3ea; --ok:#2f8a57; --ok-weak:#e1f2e8;
+  --gold:#a8670f; --gold-weak:#fbf0db; --field:#1d2233; --seen:#f4f5fa;
+  --f-display:"Newsreader", Georgia, "Times New Roman", serif;
+  --f-body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-label:"IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11121a; --panel:#191b25; --panel-2:#232635; --fg:#e7e8f0; --muted:#9ca0b6; --line:#2f3345;
+    --accent:#aaa7ff; --accent-weak:#29284f; --lesion:#ff5a88; --lesion-weak:#3d1a28; --ok:#5fcf8f; --ok-weak:#16301f;
+    --gold:#f2c14e; --gold-weak:#3a2f12; --field:#05060a; --seen:#2c3042;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11121a; --panel:#191b25; --panel-2:#232635; --fg:#e7e8f0; --muted:#9ca0b6; --line:#2f3345;
+  --accent:#aaa7ff; --accent-weak:#29284f; --lesion:#ff5a88; --lesion-weak:#3d1a28; --ok:#5fcf8f; --ok-weak:#16301f;
+  --gold:#f2c14e; --gold-weak:#3a2f12; --field:#05060a; --seen:#2c3042;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header.top{background:var(--panel);border-bottom:1px solid var(--line)}
+header.top .wrap{padding-block:24px 0}
+.kicker{font-family:var(--f-label);font-weight:600;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--lesion)}
+h1{font-family:var(--f-display);font-weight:500;font-size:clamp(32px,4.4vw,48px);line-height:1.02;letter-spacing:-.015em;margin:6px 0 0}
+h1 em{font-style:italic;color:var(--accent)}
+.lede{color:var(--muted);max-width:72ch;margin:10px 0 16px;font-size:15.5px}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-bottom:-1px}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{font-family:var(--f-label);font-weight:600;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:12px 14px 11px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;white-space:nowrap}
+nav.tabs a:hover{color:var(--fg)}
+nav.tabs a[aria-current="page"]{background:var(--bg);border-color:var(--line);color:var(--fg)}
+main.wrap{padding-block:20px 56px}
+.view{max-width:900px}
+.view h2{font-family:var(--f-display);font-weight:500;font-size:clamp(26px,3.2vw,34px);line-height:1.1;margin:4px 0 6px}
+.view h3{font-family:var(--f-display);font-weight:500;font-size:22px;line-height:1.2;margin:28px 0 8px}
+.vsub{margin:0 0 14px;color:var(--muted);font-size:15.5px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}
+.lab{font-family:var(--f-label);font-weight:600;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.tbtn{font-family:var(--f-label);font-weight:600;font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tbtn:hover{border-color:var(--fg)}
+.tbtn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.tblw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:12px 0 16px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-family:var(--f-label);font-weight:600;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--panel-2)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+td.n{font-family:var(--f-label);font-weight:600;white-space:nowrap}
+.vfy{font-family:var(--f-label);font-weight:700;font-size:10.5px;letter-spacing:.08em;padding:1px 6px;border-radius:4px;background:var(--gold-weak);color:var(--gold);border:1px dashed var(--gold);white-space:nowrap;vertical-align:1px}
+.sc{display:inline-block;min-width:22px;text-align:center;font-family:var(--f-label);font-weight:700;font-size:12.5px;padding:1px 7px;border-radius:999px;background:var(--accent-weak);color:var(--accent);margin-right:4px}
+.sc.r{background:var(--lesion-weak);color:var(--lesion)}
+.sc.ok{background:var(--ok-weak);color:var(--ok)}
+.call{border-radius:10px;padding:10px 14px;margin:14px 0;border-left:4px solid;font-size:14.5px}
+.call b.cl{display:block;font-family:var(--f-label);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+.call p{margin:4px 0}
+.call ul{margin:4px 0 2px;padding-left:20px}
+.call li{margin:3px 0}
+.call.pearl{border-color:var(--ok);background:var(--ok-weak)} .call.pearl b.cl{color:var(--ok)}
+.call.trap{border-color:var(--lesion);background:var(--lesion-weak)} .call.trap b.cl{color:var(--lesion)}
+.call.key{border-color:var(--accent);background:var(--accent-weak)} .call.key b.cl{color:var(--accent)}
+.call.gold{border-color:var(--gold);background:var(--gold-weak)} .call.gold b.cl{color:var(--gold)}
+
+/* items */
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.jump a{font-family:var(--f-label);font-weight:600;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);text-decoration:none}
+.jump a:hover{border-color:var(--accent);color:var(--accent)}
+.item{padding:16px 18px;margin:14px 0;scroll-margin-top:12px}
+.item h3{margin:0 0 2px}
+.item .how{color:var(--muted);margin:2px 0 10px;font-size:14.5px}
+.scale{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}
+.scale li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;font-size:14.5px}
+.item h4{font-family:var(--f-label);font-weight:600;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.item ul.ed{margin:4px 0;padding-left:20px;font-size:14.5px}
+.item ul.ed li{margin:4px 0}
+
+/* what if */
+.search{width:100%;font:inherit;font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.qa{padding:12px 16px;margin:10px 0}
+.qa .q{font-family:var(--f-display);font-size:19px;line-height:1.25;margin:0 0 4px}
+.qa .a{margin:0;font-size:14.5px}
+.qa .tags{margin-top:6px;display:flex;gap:4px;flex-wrap:wrap}
+.qa .tags span{font-family:var(--f-label);font-size:11.5px;font-weight:600;color:var(--muted);background:var(--panel-2);border-radius:999px;padding:1px 8px}
+.none{color:var(--muted);padding:12px 2px}
+
+/* fields */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:12px 0}
+.fcard{padding:12px 14px}
+.fcard svg{width:100%;max-width:240px;height:auto;display:block;margin:4px auto 6px}
+.fcard .ft{font-family:var(--f-display);font-size:18px;line-height:1.2;margin:0}
+.fcard p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+.fcard .fs{margin-top:6px;font-size:14px;color:var(--fg)}
+svg .seen{fill:var(--seen);stroke:var(--muted);stroke-width:1.2}
+svg .lost{fill:var(--field)}
+svg .ring{fill:none;stroke:var(--muted);stroke-width:1.2}
+svg .xh{stroke:var(--muted);stroke-width:.8;stroke-dasharray:3 3}
+svg text{font-family:var(--f-label);font-size:11px;fill:var(--muted)}
+
+/* aphasia tree */
+.tree{display:grid;gap:8px;margin:12px 0}
+.node{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.node .nq{font-weight:600}
+.node .br{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin-top:6px;font-size:14.5px}
+.node .br b{font-family:var(--f-label);color:var(--muted)}
+
+/* practice */
+.case{padding:16px 18px;margin:14px 0}
+.case .ct{font-family:var(--f-display);font-size:21px;margin:0 0 6px}
+.case .vg{margin:0 0 12px;font-size:14.8px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;padding:4px 6px;border-radius:8px}
+.prow select{font:inherit;font-size:14px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.prow.right{background:var(--ok-weak)}
+.prow.wrong{background:var(--lesion-weak)}
+.pfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.ptotal{font-family:var(--f-label);font-weight:600}
+.why{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--panel-2);font-size:14px}
+.why ul{margin:4px 0;padding-left:20px}
+.why li{margin:3px 0}
+
+footer.wrap{padding-block:0 40px;color:var(--muted);font-size:13px;max-width:1100px}
+@media (max-width:640px){
+  .item,.case{padding:14px}
+  table{font-size:13.5px}
+  th,td{padding:8px 10px}
+}
+.embed .kicker,.embed h1,.embed .lede{display:none}
+.embed header.top .wrap{padding-block:10px 0}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">Stroke · bedside scoring</div>
+    <h1>NIHSS <em>Tutorial</em></h1>
+    <p class="lede">How to score each item, and the cases the score card leaves out: coma, gaze preference with and without doll's eyes, nystagmus, field cuts, Broca vs Wernicke, mild vs severe aphasia, the mute patient, the patient who cannot follow commands, and sensory testing in a plegic, globally aphasic patient.</p>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#items" data-tab="items">Items</a>
+      <a href="#whatif" data-tab="whatif">What if…</a>
+      <a href="#fields" data-tab="fields">Visual fields</a>
+      <a href="#aphasia" data-tab="aphasia">Aphasia</a>
+      <a href="#special" data-tab="special">Special patients</a>
+      <a href="#practice" data-tab="practice">Practice</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+<!-- ================= ITEMS ================= -->
+<section class="view" data-view="items" id="vItems">
+  <h2>Item by item</h2>
+  <p class="vsub">Each item: how to test it, the official scale, and the rulings that decide the hard cases.</p>
+
+  <div class="call key"><b class="cl">The five rules that settle most arguments</b>
+    <ul>
+      <li><b>Score what the patient does, not what you think they could do.</b> A suspected deficit you can't show is not scored.</li>
+      <li><b>Score the first attempt</b> on 1b and 1c, and don't go back and change an item after seeing a later one.</li>
+      <li><b>Don't coach.</b> No hints on 1b, no help with gaze. Pantomime and urgency are allowed where the instructions say so.</li>
+      <li><b>Every item gets a score.</b> Only 5, 6, 7 (amputation or joint fusion) and 10 (intubation or other physical barrier) can be "UN", and UN counts as 0.</li>
+      <li><b>Only deficits from this stroke count</b> for sensory; an old deficit that is still present elsewhere is still scored as found (the scale measures the exam, not the new lesion).</li>
+    </ul>
+  </div>
+
+  <div class="jump">
+    <a href="#i-1a">1a</a><a href="#i-1b">1b</a><a href="#i-1c">1c</a><a href="#i-2">2 Gaze</a><a href="#i-3">3 Fields</a><a href="#i-4">4 Face</a><a href="#i-5">5 Arm</a><a href="#i-6">6 Leg</a><a href="#i-7">7 Ataxia</a><a href="#i-8">8 Sensory</a><a href="#i-9">9 Language</a><a href="#i-10">10 Dysarthria</a><a href="#i-11">11 Neglect</a>
+  </div>
+
+  <article class="item panel" id="i-1a">
+    <h3>1a · Level of consciousness</h3>
+    <p class="how">Watch as you approach; speak; touch; then a noxious stimulus only if needed.</p>
+    <ul class="scale">
+      <li><span class="sc">0</span><span>Alert, keenly responsive</span></li>
+      <li><span class="sc">1</span><span>Not alert, but arousable by minor stimulation to obey, answer or respond</span></li>
+      <li><span class="sc">2</span><span>Not alert, needs repeated stimulation, or strong/painful stimulation to make non-stereotyped movements</span></li>
+      <li><span class="sc r">3</span><span>Reflex motor or autonomic responses only, or totally unresponsive, flaccid, areflexic</span></li>
+    </ul>
+    <h4>Hard cases</h4>
+    <ul class="ed">
+      <li><b>3 is only for no purposeful movement to noxious stimuli.</b> Localising or withdrawing = 2 at most. Extensor/flexor posturing only = 3.</li>
+      <li>Intubated, language barrier, facial trauma: you must still pick a score from what you see.</li>
+      <li>Sedated patient: score what is in front of you and write down the sedation; repeat when it wears off.</li>
+      <li><b>1a = 3 sets several later items</b> — see <a href="#special">Special patients → Coma</a>.</li>
+    </ul>
+  </article>
+
+  <article class="item panel" id="i-1b">
+    <h3>1b · LOC questions — the month, and their age</h3>
+    <p class="how">Ask both. Only the first answer counts; it must be exactly right (no credit for "close").</p>
+    <ul class="scale">
+      <li><span class="sc">0</span><span>Both correct</span></li>
+      <li><span class="sc">1</span><span>One correct</span></li>
+      <li><span class="sc">2</span><span>Neither correct</span></li>
+    </ul>
+    <h4>Hard cases</h4>
+    <ul class="ed">
+      <li><b>Aphasic or stuporous and doesn't understand the question → 2.</b></li>
+      <li><b>Can't speak for a reason other than aphasia → 1</b>: intubated, orotracheal trauma, severe dysarthria, language barrier, or any other non-aphasic problem. This is a fixed rule — don't let them write or point.</li>
+      <li>Comatose (1a = 3) → 2.</li>
+      <li>No cues: don't offer choices ("is it November or December?") and don't nod.</li>
+    </ul>
+  </article>
+
+  <article class="item panel" id="i-1c">
+    <h3>1c · LOC commands — open/close eyes, grip/release the non-paretic hand</h3>
+    <p class="how">If no response to words, demonstrate (pantomime) and score that. Only the first attempt counts.</p>
+    <ul class="scale">
+      <li><span class="sc">0</span><span>Performs both</span></li>
+      <li><span class="sc">1</span><span>Performs one</span></li>
+      <li><span class="sc">2</span><span>Performs neither</span></li>
+    </ul>
+    <h4>Hard cases</h4>
+    <ul class="ed">
+      <li><b>An unequivocal attempt that weakness stops counts as done.</b></li>
+      <li>Hands can't be used (amputation, trauma, both plegic) → substitute another one-step command (e.g., "stick out your tongue").</li>
+      <li>Eyes already closed and opens them to command — fine; it's the open <i>and</i> close you're looking for.</li>
+    </ul>
+  </article>
+
+  <article class="item panel" id="i-2">
+    <h3>2 · Best gaze — horizontal only</h3>
+    <p class="how">Voluntary pursuit or command; if they can't, oculocephalic (doll's) manoeuvre. Never calorics for the NIHSS.</p>
+    <ul class="scale">
+      <li><span class="sc">0</span><span>Normal</span></li>
+      <li><span class="sc">1</span><span>Partial gaze palsy: abnormal in one or both eyes, but not forced deviation or total paresis</span></li>
+      <li><span class="sc r">2</span><span>Forced deviation, or total gaze paresis <b>not overcome by the oculocephalic manoeuvre</b></span></li>
+    </ul>
+    <h4>Hard cases</h4>
+    <ul class="ed">
+      <li><b>Gaze preference / deviation that can be overcome</b> (voluntarily, by following you, or by doll's eyes) → <b>1</b>.</li>
+      <li><b>Forced deviation not overcome by doll's eyes</b> → <b>2</b>. Also 2: total horizontal gaze paresis (e.g., one-and-a-half, bilateral pontine lesions) not overcome.</li>
+      <li><b>Nystagmus is not scored</b> — the item scores conjugate horizontal movement. Nystagmus with full range = 0.</li>
+      <li><b>Vertical gaze palsy, skew deviation = 0</b> (vertical isn't tested).</li>
+      <li><b>Isolated CN III, IV or VI palsy → 1.</b> An INO (failure of adduction in one eye) → 1 under "abnormal in one eye".</li>
+      <li>Blind, eye trauma, bandages: test reflexive (doll's) movements and choose a score.</li>
+      <li>Tip: make eye contact and walk from one side of the bed to the other — this often brings out a partial palsy in an aphasic patient. Gaze is testable in every aphasic patient.</li>
+    </ul>
+  </article>
+
+  <article class="item panel" id="i-3">
+    <h3>3 · Visual fields</h3>
+    <p class="how">Confrontation, all four quadrants, with finger counting — or visual threat if they can't count. Then double simultaneous stimulation (the result goes to item 11).</p>
+    <ul class="scale">
+      <li><span class="sc">0</span><span>No visual loss</span></li>
+      <li><span class="sc">1</span><span>Partial hemianopia — any clear-cut asymmetry, <b>including quadrantanopia</b></span></li>
+      <li><span class="sc">2</span><span>Complete hemianopia</span></li>
+      <li><span class="sc r">3</span><span>Bilateral hemianopia — blind from any cause, including cortical blindness</span></li>
+    </ul>
+    <h4>Hard cases</h4>
+    <ul class="ed">
+      <li><b>Looks toward the moving fingers</b> on that side → counts as seen, even if they can't count them.</li>
+      <li><b>One eye blind or enucleated</b> → score the fields of the other eye.</li>
+      <li><b>Extinction to double simultaneous stimulation</b> is not a field cut: item 3 stays 0, and item 11 gets the point.</li>
+      <li>Diagrams for every common pattern, bitemporal included, are in <a href="#fields">Visual fields</a>.</li>
+    </ul>
+  </article>
+
+  <article class="item panel" id="i-4">
+    <h3>4 · Facial palsy</h3>
+    <p class="how">Show teeth, raise eyebrows, close eyes tight — pantomime if needed. Poorly responsive: compare the grimace to a noxious stimulus.</p>
+    <ul class="scale">
+      <li><span class="sc">0</span><span>Normal, symmetrical</span></li>
+      <li><span class="sc">1</span><span>Minor: flattened nasolabial fold, asymmetric smile</span></li>
+      <li><span class="sc">2</span><span>Partial: total or near-total paralysis of the lower face</span></li>
+      <li><span class="sc r">3</span><span>Complete: no movement of upper and lower face, one or both sides</span></li>
+    </ul>
+    <h4>Hard cases</h4>
+    <ul class="ed">
+      <li>Upper + lower face weak on one side (peripheral pattern, Bell's or a pontine lesion of the facial nucleus) can reach 3.</li>
+      <li>Remove tape, tubes and bandages as far as you safely can before scoring.</li>
+    </ul>
+  </article>
+
+  <article class="item panel" id="i-5">
+    <h3>5 · Motor arm (5a left, 5b right)</h3>
+    <p class="how">Palms down, arm at 90° sitting or 45° lying, count 10 seconds out loud. Test the non-paretic arm first.</p>
+    <ul class="scale">
+      <li><span class="sc">0</span><span>No drift for the full 10 s</span></li>
+      <li><span class="sc">1</span><span>Drifts before 10 s but doesn't hit the bed or other support</span></li>
+      <li><span class="sc">2</span><span>Some effort against gravity — can't reach or hold position, drifts to the bed</span></li>
+      <li><span class="sc">3</span><span>No effort against gravity — limb falls (some movement on the bed is possible)</span></li>
+      <li><span class="sc r">4</span><span>No movement at all</span></li>
+      <li><span class="sc ok">UN</span><span>Only amputation or joint fusion at the shoulder; write why</span></li>
+    </ul>
+    <h4>Hard cases</h4>
+    <ul class="ed">
+      <li><b>Doesn't follow commands (aphasia, confusion, coma): you place the limb in position and let go.</b> Watch what it does. Use urgency in your voice and pantomime — <b>not</b> a noxious stimulus.</li>
+      <li><b>3 vs 4</b>: any flicker, shrug or movement along the bed = 3; truly nothing = 4.</li>
+      <li>Pronation alone without downward drift is not scored as drift.</li>
+      <li>Arm "drops" in a non-cooperative patient but they then lift it back up spontaneously → they have antigravity effort; score what the best effort showed.</li>
+      <li>Shoulder pain, frozen shoulder, fracture: not UN — score what they do and add a note.</li>
+    </ul>
+  </article>
+
+  <article class="item panel" id="i-6">
+    <h3>6 · Motor leg (6a left, 6b right)</h3>
+    <p class="how">Always lying down. Leg at 30°, count 5 seconds. Non-paretic leg first.</p>
+    <ul class="scale">
+      <li><span class="sc">0</span><span>No drift for 5 s</span></li>
+      <li><span class="sc">1</span><span>Drifts before 5 s but doesn't hit the bed</span></li>
+      <li><span class="sc">2</span><span>Some effort against gravity — falls to the bed</span></li>
+      <li><span class="sc">3</span><span>No effort against gravity — falls to the bed at once</span></li>
+      <li><span class="sc r">4</span><span>No movement</span></li>
+      <li><span class="sc ok">UN</span><span>Only amputation or joint fusion at the hip</span></li>
+    </ul>
+    <h4>Hard cases</h4>
+    <ul class="ed">
+      <li>Same as the arm: in the non-following patient, place the leg at 30° and watch.</li>
+      <li>Amputation below the hip is not UN by the letter of the rule — the hip still flexes, so lift and score the thigh or stump. Write the amputation down. <span class="vfy">VERIFY</span> for above-knee stumps against your course.</li>
+    </ul>
+  </article>
+
+  <article class="item panel" id="i-7">
+    <h3>7 · Limb ataxia</h3>
+    <p class="how">Finger–nose–finger and heel–shin, both sides, eyes open. In a field cut, test in the intact field.</p>
+    <ul class="scale">
+      <li><span class="sc">0</span><span>Absent</span></li>
+      <li><span class="sc">1</span><span>Present in one limb</span></li>
+      <li><span class="sc">2</span><span>Present in two limbs (maximum, even if four are ataxic)</span></li>
+    </ul>
+    <h4>Hard cases</h4>
+    <ul class="ed">
+      <li><b>Only score ataxia out of proportion to weakness.</b> A weak, clumsy arm is not ataxic.</li>
+      <li><b>Paralysed limb, or the patient can't understand the task → 0.</b> (So the hemiplegic or globally aphasic patient scores 0 here.)</li>
+      <li>Blind: touch the nose from the arm outstretched.</li>
+      <li>UN only for amputation or joint fusion.</li>
+      <li>Truncal and gait ataxia are not scored at all — a classic way a cerebellar stroke scores 0–2 yet can't stand.</li>
+    </ul>
+  </article>
+
+  <article class="item panel" id="i-8">
+    <h3>8 · Sensory</h3>
+    <p class="how">Pinprick to arms (not hands), legs, trunk, face — side to side. In the obtunded or aphasic patient: watch for grimace or withdrawal.</p>
+    <ul class="scale">
+      <li><span class="sc">0</span><span>Normal</span></li>
+      <li><span class="sc">1</span><span>Mild–moderate: pinprick less sharp or dull on one side, or loses pinprick but is aware of being touched</span></li>
+      <li><span class="sc r">2</span><span>Severe–total: not aware of being touched on face, arm and leg</span></li>
+    </ul>
+    <h4>Hard cases</h4>
+    <ul class="ed">
+      <li><b>2 only when severe or total loss is clearly shown.</b> So stuporous and aphasic patients usually score 0 or 1.</li>
+      <li><b>Plegic + globally aphasic:</b> pinprick each side in turn and compare the <i>whole-body</i> response — grimace, eye opening, a sound, or the good arm reaching across. Less response on the plegic side → 1. No response on that side while the other side responds briskly → 1 (some examiners 2; to give 2 you must be sure). See <a href="#whatif">What if…</a></li>
+      <li><b>Bilateral loss from a brainstem stroke → 2.</b></li>
+      <li><b>No response and quadriplegic → 2.</b> <b>Coma (1a = 3) → 2.</b></li>
+      <li>Only stroke-related loss counts — not a known neuropathy.</li>
+    </ul>
+  </article>
+
+  <article class="item panel" id="i-9">
+    <h3>9 · Best language</h3>
+    <p class="how">Describe the "cookie theft"-style picture, name the objects, read the sentences. Comprehension is judged from these and from every command earlier in the exam.</p>
+    <ul class="scale">
+      <li><span class="sc">0</span><span>No aphasia</span></li>
+      <li><span class="sc">1</span><span>Mild–moderate: obvious loss of fluency or comprehension, but <b>you can tell which picture or card they're talking about</b></span></li>
+      <li><span class="sc">2</span><span>Severe: fragmentary expression; the listener carries the burden; <b>you cannot identify the material from their response</b></span></li>
+      <li><span class="sc r">3</span><span>Mute, global aphasia: no usable speech or auditory comprehension</span></li>
+    </ul>
+    <h4>Hard cases</h4>
+    <ul class="ed">
+      <li><b>3 only if mute AND follows no one-step commands.</b> Mute but obeys commands → 2. Fluent jargon (severe Wernicke's) → 2, never 3.</li>
+      <li>Intubated → ask them to write. Blind → objects in the hand, repetition, spontaneous speech.</li>
+      <li>Stuporous or limited cooperation: you must still choose a score.</li>
+      <li>Coma (1a = 3) → 3 automatically.</li>
+      <li>Full decision tree and Broca / Wernicke / conduction / transcortical in <a href="#aphasia">Aphasia</a>.</li>
+    </ul>
+  </article>
+
+  <article class="item panel" id="i-10">
+    <h3>10 · Dysarthria</h3>
+    <p class="how">Have them read or repeat the word list. Don't tell them why.</p>
+    <ul class="scale">
+      <li><span class="sc">0</span><span>Normal</span></li>
+      <li><span class="sc">1</span><span>Mild–moderate: slurs some words; at worst understood with some difficulty</span></li>
+      <li><span class="sc r">2</span><span>Severe: unintelligible (beyond any aphasia), <b>or mute/anarthric</b></span></li>
+      <li><span class="sc ok">UN</span><span>Only intubation or another physical barrier to speech</span></li>
+    </ul>
+    <h4>Hard cases</h4>
+    <ul class="ed">
+      <li><b>Mute from any cause (including global aphasia) → 2.</b> It is not UN.</li>
+      <li>Severe aphasia: rate the clarity of articulation of whatever speech they produce.</li>
+      <li>Language barrier: you can still judge slurring.</li>
+    </ul>
+  </article>
+
+  <article class="item panel" id="i-11">
+    <h3>11 · Extinction and inattention (formerly neglect)</h3>
+    <p class="how">Much is seen earlier. Test double simultaneous stimulation: visual (with item 3) and tactile (touch both hands, eyes closed). Show them their weak hand.</p>
+    <ul class="scale">
+      <li><span class="sc">0</span><span>No abnormality</span></li>
+      <li><span class="sc">1</span><span>Inattention or extinction in <b>one</b> modality (visual, tactile, auditory, spatial or personal)</span></li>
+      <li><span class="sc r">2</span><span>Profound hemi-inattention, or extinction in more than one modality; doesn't recognise own hand or orients to one side of space only</span></li>
+    </ul>
+    <h4>Hard cases</h4>
+    <ul class="ed">
+      <li>Never UN — scored only if present.</li>
+      <li><b>Severe visual loss stopping visual DSS, with normal tactile DSS → 0.</b></li>
+      <li><b>Aphasic but attends to both sides → 0.</b></li>
+      <li>Visual-spatial neglect or anosognosia counts as abnormal.</li>
+      <li>Dense hemianopia + neglect: the field cut alone isn't neglect — you need extinction in another modality or behaviour (ignoring that side of space, not finding their own hand).</li>
+    </ul>
+  </article>
+</section>
+
+<!-- ================= WHAT IF ================= -->
+<section class="view" data-view="whatif" id="vWhatif" hidden>
+  <h2>What if…</h2>
+  <p class="vsub">The questions the card doesn't answer. Type to filter.</p>
+  <input class="search" id="wq" type="search" placeholder="e.g. nystagmus, mute, doll's, quadrant, plegic, Wernicke" aria-label="Filter questions">
+  <div id="qaList"></div>
+</section>
+
+<!-- ================= VISUAL FIELDS ================= -->
+<section class="view" data-view="fields" id="vFields" hidden>
+  <h2>Visual fields</h2>
+  <p class="vsub">Fields drawn as the patient sees them: left eye on the left, right eye on the right; dark = lost. Item 3 scores the <i>binocular</i> result of confrontation.</p>
+  <div class="fgrid" id="fgrid"></div>
+  <div class="call trap"><b class="cl">Bitemporal hemianopia is a chiasm, not a stroke</b>
+    <p>A bitemporal field cut in a "stroke alert" should make you think of <b>pituitary apoplexy</b> (sudden headache, ophthalmoplegia, low cortisol) — image the sella and check cortisol. The NIHSS is built for homonymous, retrochiasmal loss and has no rule for it. Write down exactly what you found.</p>
+  </div>
+  <div class="call pearl"><b class="cl">Testing tips</b>
+    <ul>
+      <li>Test the four quadrants; quadrantanopia counts as 1.</li>
+      <li>Counting fingers fails? Use visual threat from each side and watch for a blink.</li>
+      <li>Then present fingers in both fields at once (DSS): if only one side is reported, that's extinction → item 11, not item 3.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= APHASIA ================= -->
+<section class="view" data-view="aphasia" id="vAphasia" hidden>
+  <h2>Aphasia: scoring item 9</h2>
+  <p class="vsub">The type of aphasia doesn't set the score — <b>how much information gets through</b> does.</p>
+
+  <div class="tree">
+    <div class="node"><div class="nq">1. Comatose (1a = 3)?</div><div class="br"><b>Yes</b><span><span class="sc r">3</span> automatically.</span><b>No</b><span>Go on.</span></div></div>
+    <div class="node"><div class="nq">2. Mute (no usable speech) <i>and</i> follows no one-step command, even pantomimed?</div><div class="br"><b>Yes</b><span><span class="sc r">3</span> global aphasia.</span><b>No</b><span>Go on — any one-step command obeyed, or any usable speech, means 2 at most.</span></div></div>
+    <div class="node"><div class="nq">3. From their description of the picture and their naming, <b>can you tell which picture or card they're talking about?</b></div><div class="br"><b>No</b><span><span class="sc">2</span> severe — fragmentary, you're guessing, you carry the conversation.</span><b>Yes</b><span>Go on.</span></div></div>
+    <div class="node"><div class="nq">4. Any obvious loss of fluency, word-finding, paraphasias or comprehension?</div><div class="br"><b>Yes</b><span><span class="sc">1</span> mild–moderate.</span><b>No</b><span><span class="sc ok">0</span> normal.</span></div></div>
+  </div>
+
+  <div class="call key"><b class="cl">The 1-vs-2 test in one line</b>
+    <p>If someone who hadn't seen the stimulus sheet could match the patient's words to the right picture or object, it's <b>1</b>. If they couldn't, it's <b>2</b>.</p>
+  </div>
+
+  <h3>By syndrome</h3>
+  <div class="tblw"><table>
+    <thead><tr><th>Type</th><th>What you see</th><th>Item 9</th><th>Knock-on effects</th></tr></thead>
+    <tbody>
+      <tr><td>Broca (non-fluent, comprehension spared)</td><td>Effortful, telegraphic: "cookie… boy… fall". Follows commands. Naming poor; repetition poor.</td><td class="n">1 if content is identifiable; 2 if only fragments; <b>2 if mute but obeys</b> (never 3)</td><td>1b usually 2 (can't produce the answer — it's aphasia, so not the "1" rule). 1c often 0. Dysarthria often coexists — score separately; mute → 10 = 2.</td></tr>
+      <tr><td>Wernicke (fluent, comprehension poor)</td><td>Fluent, normal prosody, paraphasias and neologisms, empty speech; poor comprehension; unaware.</td><td class="n">Mild → 1; jargon where you can't tell the picture → <b>2</b> (fluent speech ≠ mute, so not 3)</td><td>1b and 1c often 2. Motor often mild — place limbs to test. No hemiparesis + "confusion" = classic stroke mimic of delirium.</td></tr>
+      <tr><td>Global</td><td>Mute or a stereotypy; no comprehension.</td><td class="n">3 if mute and no commands; if obeys even one → 2</td><td>1b 2, 1c 2, 10 = 2 if mute. Motor and sensory by observation (see What if…).</td></tr>
+      <tr><td>Conduction</td><td>Fluent, comprehension good, phonemic paraphasias, repetition very poor.</td><td class="n">Usually 1</td><td>Reading the sentences shows it best.</td></tr>
+      <tr><td>Transcortical motor / sensory</td><td>Like Broca or Wernicke but repetition spared.</td><td class="n">1–2 by the same test</td><td>Repetition isn't scored separately — use the picture and naming.</td></tr>
+      <tr><td>Anomic</td><td>Fluent, good comprehension, word-finding pauses, circumlocution.</td><td class="n">1 (0 if trivial)</td><td>Often the only sign of a small left posterior infarct.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="call trap"><b class="cl">Mute is not one thing</b>
+    <ul>
+      <li><b>Aphasic mute</b>, follows no commands → 9 = 3, 10 = 2, 1b = 2.</li>
+      <li><b>Aphasic mute</b>, follows commands → 9 = 2, 10 = 2, 1b = 2.</li>
+      <li><b>Anarthric (brainstem, locked-in), comprehension intact</b> → 9 = 0 if they can write or answer yes/no reliably, 10 = 2, 1b = 1 (can't speak, not aphasic). <span class="vfy">VERIFY</span> scoring 9 in locked-in syndrome against local training.</li>
+      <li><b>Intubated</b> → 9 by writing, 10 = UN, 1b = 1.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= SPECIAL PATIENTS ================= -->
+<section class="view" data-view="special" id="vSpecial" hidden>
+  <h2>Special patients</h2>
+  <p class="vsub">How each item changes for the patient who can't do the exam the usual way.</p>
+  <div class="tblw"><table>
+    <thead><tr><th>Item</th><th>Coma (1a = 3)</th><th>Global aphasia / can't follow</th><th>Intubated</th><th>Blind</th><th>Amputee</th></tr></thead>
+    <tbody>
+      <tr><td>1b</td><td class="n">2</td><td>2 (doesn't comprehend)</td><td>1</td><td>As usual</td><td>As usual</td></tr>
+      <tr><td>1c</td><td class="n">2</td><td>Pantomime; score what they copy</td><td>As usual</td><td>Spoken commands</td><td>Substitute command</td></tr>
+      <tr><td>2 Gaze</td><td>Doll's eyes</td><td>Track your face as you move; doll's</td><td>As usual</td><td>Doll's eyes</td><td>As usual</td></tr>
+      <tr><td>3 Fields</td><td>Blink to threat each side <span class="vfy">VERIFY</span></td><td>Visual threat; looking toward fingers = seen</td><td>As usual</td><td>3 (blind any cause)</td><td>As usual</td></tr>
+      <tr><td>4 Face</td><td>Grimace to noxious stimulus</td><td>Pantomime or grimace</td><td>Remove tape where safe</td><td>As usual</td><td>As usual</td></tr>
+      <tr><td>5–6 Motor</td><td>Place limb, let go: 3 or 4</td><td>Place limb, let go; urgency + pantomime, no pain</td><td>As usual</td><td>As usual</td><td>UN at shoulder/hip only</td></tr>
+      <tr><td>7 Ataxia</td><td class="n">0</td><td>0 (can't understand)</td><td>As usual</td><td>Nose from outstretched arm</td><td>UN for that limb</td></tr>
+      <tr><td>8 Sensory</td><td class="n">2</td><td>Grimace/withdrawal; usually 0–1</td><td>As usual</td><td>As usual</td><td>As usual</td></tr>
+      <tr><td>9 Language</td><td class="n">3</td><td>3 only if mute and no commands</td><td>Writing</td><td>Objects in hand, repetition</td><td>As usual</td></tr>
+      <tr><td>10 Dysarthria</td><td class="n">2</td><td>2 if mute; else rate articulation</td><td>UN</td><td>Repeat the words</td><td>As usual</td></tr>
+      <tr><td>11 Extinction</td><td class="n">2 (by convention)</td><td>0 if attends both sides</td><td>As usual</td><td>Tactile DSS only; 0 if normal</td><td>As usual</td></tr>
+    </tbody>
+  </table></div>
+  <div class="call gold"><b class="cl">What's a rule, what's convention</b>
+    <p>Written in the NINDS instructions for 1a = 3: <b>sensory 2</b> and <b>language 3</b>. Following from the definitions: 1b 2, 1c 2, ataxia 0, dysarthria 2 (mute). Item 11 = 2 and the approach to item 3 in coma are common training conventions, not explicit text. <span class="vfy">VERIFY</span> against your certification course.</p>
+  </div>
+  <div class="call pearl"><b class="cl">What the NIHSS misses</b>
+    <ul>
+      <li><b>Posterior circulation</b>: gait and truncal ataxia, vertigo, dysphagia, vertical gaze, nystagmus and Horner's aren't scored — a basilar or cerebellar stroke can score 0–4 and still be disabling or lethal.</li>
+      <li><b>Right vs left hemisphere</b>: 7 of the 42 points are about language, so a right hemisphere stroke scores lower than a left one of the same size.</li>
+      <li><b>Hand dexterity, distal weakness, cognitive deficits</b> aren't scored. Ask "is this disabling?", not just "what's the number?".</li>
+    </ul>
+  </div>
+  <h3>Severity bands</h3>
+  <div class="tblw"><table>
+    <thead><tr><th>Score</th><th>Usual label</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>No measurable deficit</td></tr>
+      <tr><td>1–4</td><td>Minor</td></tr>
+      <tr><td>5–15</td><td>Moderate</td></tr>
+      <tr><td>16–20</td><td>Moderate to severe</td></tr>
+      <tr><td>21–42</td><td>Severe</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= PRACTICE ================= -->
+<section class="view" data-view="practice" id="vPractice" hidden>
+  <h2>Practice</h2>
+  <p class="vsub">Score each patient item by item, then check. Wrong items turn red and the reasoning appears.</p>
+  <div id="cases"></div>
+</section>
+
+</main>
+<footer class="wrap">Source: NINDS NIH Stroke Scale instructions (Brott et al., Stroke 1989; Lyden et al., Stroke 1994 and 2017, "Using the NIHSS: a better understanding"). Teaching summaries in our own words; field diagrams drawn for this page. <span class="vfy">VERIFY</span> marks a ruling that varies between training courses or isn't written in the official instructions. Educational reference only: certify through an official NIHSS course and follow your stroke protocol.</footer>
+
+<script>
+(function () {
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------- What if… ---------- */
+const QA = [
+  { q: "The patient has nystagmus. Does that score on gaze?", a: "No. Item 2 scores only horizontal conjugate eye movement. Nystagmus with full horizontal range is 0. Note it — it points to the posterior fossa, which the NIHSS under-scores.", t: "gaze nystagmus posterior" },
+  { q: "Gaze preference that IS corrected by doll's eyes (or by following me)?", a: "1 — partial gaze palsy. Any deviation that can be overcome voluntarily or by the oculocephalic manoeuvre is 1.", t: "gaze preference dolls oculocephalic corrected overcome deviation" },
+  { q: "Gaze deviation NOT corrected by doll's eyes?", a: "2 — forced deviation. Same for a total horizontal gaze paresis that doll's eyes don't overcome. Don't use calorics for the NIHSS.", t: "gaze forced deviation dolls not corrected calorics" },
+  { q: "Isolated CN VI (or III, IV) palsy, or an INO?", a: "1. A single-nerve palsy or failure of adduction in one eye is 'abnormal in one eye' without forced deviation.", t: "gaze sixth nerve abducens third ino" },
+  { q: "Vertical gaze palsy or skew deviation?", a: "0 on item 2 — only horizontal gaze is tested.", t: "gaze vertical skew parinaud" },
+  { q: "The patient is comatose. How do I score the rest?", a: "1a = 3 only if no purposeful movement to noxious stimuli. Then: 1b 2, 1c 2, gaze by doll's eyes, fields by blink to threat, face by grimace, motor by placing each limb (3 if any movement, 4 if none), ataxia 0, sensory 2 (rule), language 3 (rule), dysarthria 2, extinction 2 (convention). See Special patients.", t: "coma comatose unresponsive 1a 3" },
+  { q: "Doesn't follow commands well enough to test motor strength?", a: "Place the limb yourself — arm at 90° sitting or 45° lying, leg at 30° — let go, and count. Use urgency and pantomime to encourage, but not pain. Score what the limb does: holds (0), drifts (1), some effort (2), falls (3), nothing (4).", t: "motor commands aphasia confused place limb drift not follow" },
+  { q: "Arm or leg: what separates 3 from 4?", a: "3 = no effort against gravity but some movement (a flicker, sliding on the bed, a shrug). 4 = no movement at all.", t: "motor 3 4 plegic movement" },
+  { q: "The patient is mute.", a: "Ask why. Mute and follows no one-step command → language 3. Mute but follows commands → language 2. Mute from any cause → dysarthria 2. 1b: aphasic → 2; non-aphasic (anarthria, intubation) → 1. Intubated → write for item 9; dysarthria UN.", t: "mute anarthria language dysarthria intubated" },
+  { q: "Severe vs mild–moderate aphasia — where's the line?", a: "Can you tell which picture or naming card they're describing from what they say? Yes → 1 (mild–moderate). No — fragments only, you're guessing, you carry the conversation → 2 (severe).", t: "aphasia severe moderate mild language 1 2" },
+  { q: "Broca's aphasia?", a: "Score severity, not type. Telegraphic but identifiable content → 1. Only fragments → 2. Mute but follows commands → 2, never 3. 1b is 2 (aphasia), not 1.", t: "broca nonfluent expressive aphasia language" },
+  { q: "Wernicke's aphasia?", a: "Fluent jargon you can't match to the picture → 2. Milder paraphasic speech with identifiable content → 1. Never 3 — they aren't mute. 1b and 1c are usually 2 because they don't understand. Easily mistaken for delirium.", t: "wernicke fluent receptive aphasia jargon language" },
+  { q: "Complete homonymous hemianopia?", a: "2.", t: "fields hemianopia homonymous visual" },
+  { q: "Homonymous quadrantanopia (superior or inferior)?", a: "1 — partial hemianopia. Any clear-cut asymmetry, quadrantanopia included.", t: "fields quadrantanopia quadrant pie sky floor visual" },
+  { q: "Bitemporal hemianopia?", a: "No written rule — the item assumes retrochiasmal (homonymous) loss. On binocular confrontation, bitemporal loss is symmetrical and the central field is covered by the other eye, so many score 0 and document the defect; others score monocular findings as 1. Either way, think pituitary apoplexy, not stroke.", t: "fields bitemporal chiasm pituitary visual", v: true },
+  { q: "Blind in both eyes (cortical blindness or from before)?", a: "3 — 'blind from any cause'. Then for item 11, use tactile DSS only.", t: "fields blind cortical bilateral visual" },
+  { q: "One eye blind or enucleated?", a: "Score the fields of the seeing eye.", t: "fields monocular enucleated one eye visual" },
+  { q: "Extinction to double simultaneous visual stimulation, fields otherwise full?", a: "Item 3 = 0; item 11 = 1 (one modality). If tactile extinction too → 11 = 2.", t: "fields extinction neglect dss visual" },
+  { q: "How do I test sensory in a plegic, globally aphasic patient?", a: "Pinprick the face, arm (not hand) and leg on each side in turn and watch the whole patient: grimace, eye opening, a sound, the good arm reaching over, head turning. Compare sides. Less response on the plegic side → 1. Score 2 only if you can clearly show severe or total loss (e.g., no reaction at all on that side, brisk reaction on the other) — most such patients end up 0 or 1. Quadriplegic and no response anywhere → 2.", t: "sensory plegic hemiplegic aphasia global grimace withdrawal pinprick" },
+  { q: "Bilateral sensory loss from a brainstem stroke?", a: "2.", t: "sensory bilateral brainstem" },
+  { q: "Weak, clumsy arm — is that ataxia?", a: "Only if the ataxia is out of proportion to the weakness. A paralysed limb, or a patient who can't understand the task, scores 0.", t: "ataxia weakness paralysed" },
+  { q: "Ataxia in all four limbs?", a: "2 — the maximum is 2 limbs.", t: "ataxia four limbs maximum" },
+  { q: "Intubated patient?", a: "1a by observation. 1b = 1. 1c as usual. Language by writing. Dysarthria UN. Everything else as usual.", t: "intubated ett tube" },
+  { q: "The patient answers 1b by gesturing or writing?", a: "Not allowed. If they can't speak for a non-aphasic reason, 1b = 1.", t: "1b questions write gesture" },
+  { q: "They got the month wrong, then corrected themselves?", a: "Only the first answer counts — wrong. No credit for 'close'.", t: "1b questions first answer close" },
+  { q: "Amputee?", a: "UN only for amputation or joint fusion at the shoulder or hip (motor) or in that limb (ataxia); write the reason. UN counts 0. Use a substitute command for 1c if needed.", t: "amputation amputee un untestable fusion" },
+  { q: "Pre-existing weakness from an old stroke?", a: "Score what you find (that's the scale). Document the baseline so the change is clear. Sensory is the exception: only stroke-related loss counts.", t: "old stroke baseline previous deficit" },
+  { q: "Neglect but the patient has a dense hemianopia?", a: "The field cut is item 3. For item 11 you need extinction in another modality (tactile) or neglect behaviour — ignoring that side of space, not finding their own hand, anosognosia.", t: "neglect hemianopia extinction 11" },
+  { q: "Aphasic — can I give neglect points?", a: "If they attend to both sides, 11 = 0. Don't score neglect just because they can't report double stimulation; watch behaviour.", t: "neglect aphasia 11" },
+  { q: "Facial weakness of upper and lower face on one side?", a: "3 — complete paralysis of upper and lower face. Usually a peripheral (nuclear or nerve) pattern; think pons.", t: "face facial peripheral upper lower" },
+];
+function renderQA() {
+  const raw = $("#wq").value.trim().toLowerCase();
+  const words = raw.split(/\s+/).filter(Boolean);
+  const hits = QA.filter((x) => words.every((w) => (x.q + " " + x.a + " " + x.t).toLowerCase().includes(w)));
+  $("#qaList").innerHTML = hits.length ? hits.map((x) => `<div class="qa panel"><p class="q">${esc(x.q)}${x.v ? ' <span class="vfy">VERIFY</span>' : ""}</p><p class="a">${esc(x.a)}</p><div class="tags">${x.t.split(" ").slice(0, 4).map((t) => `<span>${esc(t)}</span>`).join("")}</div></div>`).join("")
+    : `<p class="none">Nothing matches. Try one word, like "gaze" or "mute".</p>`;
+}
+$("#wq").addEventListener("input", renderQA);
+renderQA();
+
+/* ---------- Visual fields ---------- */
+/* Each eye: circle r=44. Shapes of lost field per eye: half/quadrant names. */
+const R = 44;
+const shape = (cx, cy, part) => {
+  const t = cy - R, b = cy + R, l = cx - R, r = cx + R;
+  switch (part) {
+    case "all": return `<circle class="lost" cx="${cx}" cy="${cy}" r="${R}"/>`;
+    case "L": return `<path class="lost" d="M${cx} ${t} A${R} ${R} 0 0 0 ${cx} ${b} Z"/>`;
+    case "R": return `<path class="lost" d="M${cx} ${t} A${R} ${R} 0 0 1 ${cx} ${b} Z"/>`;
+    case "UL": return `<path class="lost" d="M${cx} ${cy} L${cx} ${t} A${R} ${R} 0 0 0 ${l} ${cy} Z"/>`;
+    case "UR": return `<path class="lost" d="M${cx} ${cy} L${cx} ${t} A${R} ${R} 0 0 1 ${r} ${cy} Z"/>`;
+    case "LL": return `<path class="lost" d="M${cx} ${cy} L${l} ${cy} A${R} ${R} 0 0 0 ${cx} ${b} Z"/>`;
+    case "LR": return `<path class="lost" d="M${cx} ${cy} L${r} ${cy} A${R} ${R} 0 0 1 ${cx} ${b} Z"/>`;
+    case "Lspare": return `<path class="lost" d="M${cx} ${t} A${R} ${R} 0 0 0 ${cx} ${b} Z"/><circle cx="${cx}" cy="${cy}" r="9" class="seen" style="stroke:none"/>`;
+    default: return "";
+  }
+};
+const eyes = (left, right) => {
+  const one = (cx, parts) => `<circle class="seen" cx="${cx}" cy="56" r="${R}"/>${parts.map((p) => shape(cx, 56, p)).join("")}<line class="xh" x1="${cx}" y1="10" x2="${cx}" y2="102"/><line class="xh" x1="${cx - R}" y1="56" x2="${cx + R}" y2="56"/><circle class="ring" cx="${cx}" cy="56" r="${R}"/>`;
+  return `<svg viewBox="0 0 220 122" role="img">${one(56, left)}${one(164, right)}<text x="56" y="118" text-anchor="middle">Left eye</text><text x="164" y="118" text-anchor="middle">Right eye</text></svg>`;
+};
+const FIELDS = [
+  { t: "Normal", L: [], R: [], s: "0", p: "Full to finger counting in all four quadrants." },
+  { t: "Left homonymous hemianopia", L: ["L"], R: ["L"], s: "2", p: "Right optic tract, radiation or occipital lobe. Complete = 2." },
+  { t: "Right superior quadrantanopia", L: ["UR"], R: ["UR"], s: "1", p: "'Pie in the sky': left temporal lobe (Meyer's loop)." },
+  { t: "Right inferior quadrantanopia", L: ["LR"], R: ["LR"], s: "1", p: "'Pie on the floor': left parietal radiation." },
+  { t: "Left hemianopia, macula spared", L: ["Lspare"], R: ["Lspare"], s: "2", p: "Occipital (PCA) infarct with MCA-supplied pole spared. Still a complete hemianopia for scoring — central sparing doesn't make it partial. " , v: true },
+  { t: "Partial / incongruous hemianopia", L: ["UL"], R: ["L"], s: "1", p: "Patchy loss on one side, or one quadrant plus part of another — clear asymmetry but not complete = 1." },
+  { t: "Bilateral hemianopia (cortical blindness)", L: ["all"], R: ["all"], s: "3", p: "Bilateral occipital (top of the basilar). Pupils react; patient may deny blindness (Anton)." },
+  { t: "Bitemporal hemianopia", L: ["L"], R: ["R"], s: "?", p: "Chiasm. Binocularly each eye covers the other's loss except the far temporal crescents — symmetrical. No NIHSS rule; see below.", v: true },
+  { t: "Monocular blindness (right eye)", L: [], R: ["all"], s: "0*", p: "*Score the fields of the seeing eye. Think central retinal artery occlusion — a stroke equivalent." },
+];
+$("#fgrid").innerHTML = FIELDS.map((f) => `<div class="fcard panel"><p class="ft">${esc(f.t)}</p>${eyes(f.L, f.R)}<div class="fs">Item 3: <span class="sc${f.s === "3" || f.s === "2" ? " r" : ""}">${esc(f.s)}</span>${f.v ? ' <span class="vfy">VERIFY</span>' : ""}</div><p>${esc(f.p)}</p></div>`).join("");
+
+/* ---------- Practice ---------- */
+const ITEMS = [
+  ["1a", "1a LOC", [0, 1, 2, 3]], ["1b", "1b Questions", [0, 1, 2]], ["1c", "1c Commands", [0, 1, 2]],
+  ["2", "2 Gaze", [0, 1, 2]], ["3", "3 Fields", [0, 1, 2, 3]], ["4", "4 Face", [0, 1, 2, 3]],
+  ["5a", "5a L arm", [0, 1, 2, 3, 4, "UN"]], ["5b", "5b R arm", [0, 1, 2, 3, 4, "UN"]],
+  ["6a", "6a L leg", [0, 1, 2, 3, 4, "UN"]], ["6b", "6b R leg", [0, 1, 2, 3, 4, "UN"]],
+  ["7", "7 Ataxia", [0, 1, 2, "UN"]], ["8", "8 Sensory", [0, 1, 2]], ["9", "9 Language", [0, 1, 2, 3]],
+  ["10", "10 Dysarthria", [0, 1, 2, "UN"]], ["11", "11 Extinction", [0, 1, 2]],
+];
+const CASES = [
+  { t: "Left MCA, drowsy and aphasic",
+    v: "Drowsy but opens eyes and looks at you when you say their name. Asked the month and age, makes sounds that aren't words. Doesn't respond to spoken commands; after you demonstrate, closes and opens the eyes but doesn't grip. Eyes rest to the left; as you walk to their right they follow you past midline. Doesn't blink to threat from the right; does from the left in both quadrants. Right lower face droops completely; forehead moves. Placed right arm falls to the bed at once but you see the shoulder shrug; right leg lifts briefly then sinks to the bed. Left limbs hold without drift. Pinprick on the right: grimaces, but less than on the left. Describing the picture: \"the… the… yes, there, the\" — you can't tell what they mean. Speech is slurred but you can make out the words. Turns to voices and touch on both sides.",
+    a: { "1a": 1, "1b": 2, "1c": 1, "2": 1, "3": 2, "4": 2, "5a": 0, "5b": 3, "6a": 0, "6b": 2, "7": 0, "8": 1, "9": 2, "10": 1, "11": 0 },
+    w: { "1a": "Rouses to voice = minor stimulation → 1.", "1b": "Aphasic and doesn't comprehend → 2 (not the '1' rule, which is for non-aphasic reasons).", "1c": "Pantomime allowed; one of two tasks done → 1.", "2": "Preference overcome by following you → 1.", "3": "No threat response in either right quadrant → complete hemianopia, 2.", "4": "Total lower-face paralysis → 2.", "5b": "No effort against gravity but some movement (shrug) → 3, not 4.", "6b": "Some effort, then falls to the bed → 2.", "7": "Paralysed limbs and can't understand → 0.", "8": "Reduced but present grimace → 1.", "9": "Can't identify the content from the response → 2.", "10": "Slurred but intelligible → 1.", "11": "Attends to both sides → 0." } },
+  { t: "Right MCA with neglect",
+    v: "Awake and chatty; knows the month and their age. Opens/closes eyes and grips on command. Eyes and head stuck to the right; doll's eyes don't bring them past midline. Doesn't count fingers anywhere in the left field of either eye. Left lower face flat. Left arm: nothing at all. Left leg: falls to the bed immediately, but you see the thigh tense. Right side normal. Says they feel nothing at all when you touch the left face, arm and leg. Speech content normal, mildly slurred. When you hold up their left hand they say it's yours.",
+    a: { "1a": 0, "1b": 0, "1c": 0, "2": 2, "3": 2, "4": 2, "5a": 4, "5b": 0, "6a": 3, "6b": 0, "7": 0, "8": 2, "9": 0, "10": 1, "11": 2 },
+    w: { "2": "Deviation not overcome by doll's eyes → 2.", "3": "Complete left homonymous hemianopia → 2.", "5a": "No movement at all → 4.", "6a": "Muscle tension but no effort against gravity, falls at once → 3.", "8": "Not aware of touch on face, arm and leg, clearly shown in an alert patient → 2.", "11": "Doesn't recognise own hand → profound → 2." } },
+  { t: "Basilar occlusion, comatose",
+    v: "No response to voice. To sternal rub: both arms extend and pronate; nothing else. Doll's eyes: no horizontal movement either way. Blinks to threat from both sides. No facial movement to supraorbital pressure on either side. Each limb, placed and released, drops with no movement at all.",
+    a: { "1a": 3, "1b": 2, "1c": 2, "2": 2, "3": 0, "4": 3, "5a": 4, "5b": 4, "6a": 4, "6b": 4, "7": 0, "8": 2, "9": 3, "10": 2, "11": 2 },
+    w: { "1a": "Posturing only → 3.", "1b": "Coma → 2.", "1c": "Performs neither → 2.", "2": "Total gaze paresis not overcome by doll's → 2.", "3": "Blinks to threat both sides, no asymmetry → 0 (convention; check your course).", "4": "No movement either side → 3.", "7": "Paralysed / can't understand → 0.", "8": "Coma → 2 by rule.", "9": "Coma → 3 by rule.", "10": "Mute → 2.", "11": "Coma → 2 by convention." } },
+  { t: "Intubated, left BKA",
+    v: "Intubated for airway protection after vomiting. Opens eyes to voice and stays awake while you talk. Nods appropriately, opens/closes eyes and grips the left hand on command. Full horizontal eye movements with left-beating nystagmus. Can't see fingers in the upper right quadrant of either eye; the rest is full. Right nasolabial fold slightly flat. Right arm drifts halfway down by 10 s but stays off the bed; left arm holds. Left leg amputated below the knee (thigh lifts and holds); right leg holds. Left finger–nose is wildly ataxic without weakness. Sensation normal. Writes \"I fell in the kitchen\" correctly. No extinction.",
+    a: { "1a": 1, "1b": 1, "1c": 0, "2": 0, "3": 1, "4": 1, "5a": 0, "5b": 1, "6a": 0, "6b": 0, "7": 1, "8": 0, "9": 0, "10": "UN", "11": 0 },
+    w: { "1a": "Opens eyes to voice, stays awake → 1.", "1b": "Can't speak because of the tube (not aphasia) → 1. Nodding or writing isn't accepted.", "2": "Nystagmus isn't scored → 0.", "3": "Quadrantanopia → 1.", "5b": "Drift without hitting the bed → 1.", "6a": "BKA isn't at the hip; the thigh holds → 0, not UN.", "7": "Ataxia out of proportion in one limb → 1.", "9": "Written language normal → 0.", "10": "Intubated → UN." } },
+  { t: "Lateral medulla and cerebellum",
+    v: "Alert, oriented, follows commands. Vertigo, vomiting, can't sit up without falling to the left. Horizontal nystagmus, full eye movements; left Horner's. Fields full. Face moves symmetrically. No drift in any limb. Left finger–nose and heel–shin clearly ataxic. Pinprick dull on the left face and the right arm and leg, but feels the touch. Language normal. Speech slurred but understood. No extinction.",
+    a: { "1a": 0, "1b": 0, "1c": 0, "2": 0, "3": 0, "4": 0, "5a": 0, "5b": 0, "6a": 0, "6b": 0, "7": 2, "8": 1, "9": 0, "10": 1, "11": 0 },
+    w: { "2": "Nystagmus with full range → 0.", "7": "Two limbs → 2.", "8": "Dull but aware of touch → 1.", "10": "Slurred but understood → 1." }, n: "Total 4 — 'minor' on paper, but can't sit, swallow or walk. Gait, truncal ataxia, dysphagia and Horner's aren't scored. Treat the patient, not the number." },
+  { t: "Plegic and globally aphasic",
+    v: "Eyes open, looking around the room, watches you come in. Makes no sound at all. Doesn't follow any command, spoken or shown. Eyes drift toward the left but follow your face across to the right. No blink to threat from the right; normal from the left. Right lower face flat. Right arm and leg, when placed, fall with no movement at all; left limbs hold. Pinprick on the right: grimaces and reaches across with the left hand, though less briskly than when you test the left. Orients to you on either side.",
+    a: { "1a": 0, "1b": 2, "1c": 2, "2": 1, "3": 2, "4": 2, "5a": 0, "5b": 4, "6a": 0, "6b": 4, "7": 0, "8": 1, "9": 3, "10": 2, "11": 0 },
+    w: { "1a": "Alert and keenly watching → 0. Aphasia doesn't lower 1a.", "1b": "Doesn't comprehend → 2.", "1c": "No commands even with pantomime → 2.", "2": "Preference overcome by following → 1.", "5b": "No movement → 4.", "7": "Paralysed / can't understand → 0.", "8": "Reduced response on the plegic side shown by grimace and the good hand → 1; you can't clearly show total loss.", "9": "Mute and follows no commands → 3.", "10": "Mute → 2.", "11": "Attends to both sides → 0." } },
+];
+const num = (v) => (v === "UN" ? 0 : Number(v));
+$("#cases").innerHTML = CASES.map((c, i) => {
+  const tot = Object.values(c.a).reduce((n, v) => n + num(v), 0);
+  return `<article class="case panel" data-i="${i}"><p class="ct">${i + 1}. ${esc(c.t)}</p><p class="vg">${esc(c.v)}</p>
+    <div class="pgrid">${ITEMS.map(([id, lab, opts]) => `<label class="prow" data-id="${id}"><span>${esc(lab)}</span><select><option value="">–</option>${opts.map((o) => `<option>${o}</option>`).join("")}</select></label>`).join("")}</div>
+    <div class="pfoot"><button class="tbtn primary" data-act="check">Check</button><button class="tbtn" data-act="show">Show answers</button><button class="tbtn" data-act="clear">Clear</button><span class="ptotal"></span></div>
+    <div class="why" hidden data-tot="${tot}"></div></article>`;
+}).join("");
+$("#cases").addEventListener("change", (e) => {
+  const card = e.target.closest(".case"); if (!card) return;
+  const vals = $$("select", card).map((s) => s.value).filter((v) => v !== "");
+  $(".ptotal", card).textContent = vals.length ? `Your total: ${vals.reduce((n, v) => n + num(v), 0)} / 42` : "";
+});
+$("#cases").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const card = b.closest(".case"); const c = CASES[+card.dataset.i]; const why = $(".why", card);
+  const rows = $$(".prow", card);
+  if (b.dataset.act === "clear") { rows.forEach((r) => { $("select", r).value = ""; r.classList.remove("right", "wrong"); }); why.hidden = true; $(".ptotal", card).textContent = ""; return; }
+  if (b.dataset.act === "show") rows.forEach((r) => { $("select", r).value = String(c.a[r.dataset.id]); });
+  let wrong = [];
+  rows.forEach((r) => { const id = r.dataset.id; const ok = $("select", r).value === String(c.a[id]); r.classList.toggle("right", ok); r.classList.toggle("wrong", !ok); if (!ok) wrong.push(id); });
+  const yours = rows.reduce((n, r) => n + num($("select", r).value || 0), 0);
+  $(".ptotal", card).textContent = `Your total: ${yours} / 42`;
+  const lines = ITEMS.filter(([id]) => c.w[id]).map(([id, lab]) => `<li${wrong.includes(id) ? ' style="color:var(--lesion)"' : ""}><b>${esc(lab)} = ${esc(c.a[id])}:</b> ${esc(c.w[id])}</li>`).join("");
+  why.innerHTML = `<b>Answer: NIHSS ${why.dataset.tot}</b>${wrong.length ? ` · ${wrong.length} item${wrong.length > 1 ? "s" : ""} to review` : " · all correct"}<ul>${lines}</ul>${c.n ? `<p style="margin:6px 0 0">${esc(c.n)}</p>` : ""}`;
+  why.hidden = false;
+});
+
+/* ---------- routing ---------- */
+const EMBED = document.documentElement.classList.contains("embed");
+const TABS = ["items", "whatif", "fields", "aphasia", "special", "practice"];
+function setHash(h) { if (EMBED) { history.replaceState(null, "", "#" + h); route(); } else location.hash = h; }
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  const h = a.getAttribute("href").slice(1);
+  if (h.startsWith("i-")) { e.preventDefault(); showTab("items"); document.getElementById(h)?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (!EMBED) return;
+  e.preventDefault(); setHash(h);
+});
+function showTab(tab) {
+  $$(".view").forEach((v) => { v.hidden = v.dataset.view !== tab; });
+  $$("nav.tabs a").forEach((a) => { if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+}
+let first = true;
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("i-")) { showTab("items"); document.getElementById(h)?.scrollIntoView({ block: "start" }); first = false; return; }
+  showTab(TABS.includes(h) ? h : "items");
+  if (!first) { try { $("header.top").scrollIntoView({ block: "start" }); } catch (e) {} }
+  first = false;
+}
+addEventListener("hashchange", route);
+route();
+})();
+</script>
+</body>
+</html>
