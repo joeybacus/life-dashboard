@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* Shown inside the Life Dashboard: hide the page's own title and follow the app's light/dark choice. */
+(function () {
+  var d = document.documentElement;
+  try {
+    if (window.parent === window) return;
+    d.classList.add("embed");
+    var p = window.parent.document.documentElement;
+    var sync = function () { if (p.dataset.theme) d.dataset.theme = p.dataset.theme; else delete d.dataset.theme; };
+    sync();
+    new MutationObserver(sync).observe(p, { attributes: true, attributeFilter: ["data-theme"] });
+  } catch (e) { /* not the same site: keep the system theme */ }
+})();
+</script>
+<title>Mechanical Ventilation Path</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+/* Mechanical Ventilation Path: tiers 0 to 10, from "what is a ventilator" to advanced monitoring. Same engine and parts as the
+   Neurophysiology Path (ladder, rail, callouts, flashcards with spaced repetition, mastery quiz, quiz bee) plus a live
+   ventilator simulator and bedside calculators. Content lives in mv-L0.js … mv-L10.js; the lung model and graphs in mv-svg.js. */
+:root{
+  --bg:#f2f3f7; --panel:#ffffff; --panel-2:#e9ebf2; --fg:#1a1d2b; --muted:#5a5f75; --line:#d5d8e3;
+  --accent:#3b3896; --accent-weak:#e7e6f6; --lesion:#cc2858; --lesion-weak:#fbe3ea; --ok:#2f8a57; --ok-weak:#e1f2e8; --focus:#1fb2ff; --focus-ink:#0a6fa8;
+  --gold:#a8670f; --gold-weak:#fbf0db; --trace:#1d2233; --paper:#fbfbfd;
+  --f-display:"Newsreader", Georgia, "Times New Roman", serif;
+  --f-body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-label:"IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11121a; --panel:#191b25; --panel-2:#232635; --fg:#e7e8f0; --muted:#9ca0b6; --line:#2f3345;
+    --accent:#aaa7ff; --accent-weak:#29284f; --lesion:#ff5a88; --lesion-weak:#3d1a28; --ok:#5fcf8f; --ok-weak:#16301f; --focus:#38c0ff; --focus-ink:#7fd6ff;
+    --gold:#f2c14e; --gold-weak:#3a2f12; --trace:#d5d8e6; --paper:#15161f;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11121a; --panel:#191b25; --panel-2:#232635; --fg:#e7e8f0; --muted:#9ca0b6; --line:#2f3345;
+  --accent:#aaa7ff; --accent-weak:#29284f; --lesion:#ff5a88; --lesion-weak:#3d1a28; --ok:#5fcf8f; --ok-weak:#16301f; --focus:#38c0ff; --focus-ink:#7fd6ff;
+  --gold:#f2c14e; --gold-weak:#3a2f12; --trace:#d5d8e6; --paper:#15161f;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header.top{background:var(--panel);border-bottom:1px solid var(--line)}
+header.top .wrap{padding-block:24px 0}
+.kicker{font-family:var(--f-label);font-weight:600;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--lesion)}
+h1{font-family:var(--f-display);font-weight:500;font-size:clamp(32px,4.4vw,48px);line-height:1.02;letter-spacing:-.015em;margin:6px 0 0}
+h1 em{font-style:italic;color:var(--accent)}
+.lede{color:var(--muted);max-width:72ch;margin:10px 0 16px;font-size:15.5px}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-bottom:-1px}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{font-family:var(--f-label);font-weight:600;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:12px 14px 11px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;white-space:nowrap}
+nav.tabs a:hover{color:var(--fg)}
+nav.tabs a[aria-current="page"]{background:var(--bg);border-color:var(--line);color:var(--fg)}
+main.wrap{padding-block:20px 56px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}
+.lab{font-family:var(--f-label);font-weight:600;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.tbtn{font-family:var(--f-label);font-weight:600;font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.tbtn:hover{border-color:var(--fg)}
+.tbtn[aria-pressed="true"]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+.tbtn:disabled{opacity:.5;cursor:default}
+.tbtn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.tbtn.big{font-size:14px;padding:9px 18px}
+.seg{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--panel);flex-wrap:wrap}
+.seg a,.seg button{border:0;background:none;color:var(--fg);padding:5px 11px;border-radius:999px;font-family:var(--f-label);font-weight:600;font-size:12.5px;cursor:pointer;text-decoration:none}
+.seg [aria-current="page"],.seg [aria-pressed="true"]{background:var(--fg);color:var(--panel)}
+.tblw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:12px 0 16px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}
+table.fit{min-width:0}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-family:var(--f-label);font-weight:600;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--panel-2)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+.chip{font-family:var(--f-label);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--panel-2);color:var(--muted);white-space:nowrap;display:inline-block}
+.chip.ok{background:var(--ok-weak);color:var(--ok)}
+.chip.go{background:var(--accent-weak);color:var(--accent)}
+.chip.gold{background:var(--gold-weak);color:var(--gold)}
+.chip.bad{background:var(--lesion-weak);color:var(--lesion)}
+.vfy{font-family:var(--f-label);font-weight:700;font-size:10.5px;letter-spacing:.08em;padding:1px 6px;border-radius:4px;background:var(--gold);color:var(--panel);vertical-align:1px;white-space:nowrap}
+.h3s{font-family:var(--f-display);font-weight:500;font-size:24px;margin:28px 0 10px}
+.vhead{margin:0 0 16px;max-width:76ch}
+.vhead h2{font-family:var(--f-display);font-weight:500;font-size:clamp(25px,3vw,32px);margin:0 0 6px;line-height:1.1}
+.vhead p{margin:0;color:var(--muted)}
+.muted{color:var(--muted)}
+
+/* path */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 28px;padding:20px 22px;align-items:center}
+.rname{font-family:var(--f-display);font-weight:500;font-size:clamp(30px,4vw,42px);line-height:1.05;margin:4px 0 6px;color:var(--gold)}
+.rline{margin:0;color:var(--muted)}
+.xpbar{height:10px;border-radius:999px;background:var(--panel-2);overflow:hidden;margin:6px 0 8px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:999px;transition:width .4s}
+.xpstat{margin:0 0 12px;font-size:14px;color:var(--muted)}
+.hbtns{display:flex;flex-wrap:wrap;gap:8px}
+.ladder{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px;position:relative}
+.ladder::before{content:"";position:absolute;left:23px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.node{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center}
+.node .num{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-label);font-weight:600;font-size:17px;background:var(--panel);border:2px solid var(--line);color:var(--muted);position:relative;z-index:1}
+.node .num svg{width:18px;height:18px}
+.node.done .num{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.node.next .num{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 4px var(--accent-weak)}
+.node.locked a.card{opacity:.72}
+.node a.card{display:block;text-decoration:none;color:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.node a.card:hover{border-color:var(--accent)}
+.node .nt{font-family:var(--f-display);font-size:19px;line-height:1.2}
+.node .ns{font-size:13.5px;color:var(--muted)}
+.unl{display:flex;align-items:center;gap:10px;margin-top:22px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:var(--f-label);font-weight:600;font-size:13px;color:var(--fg)}
+.switch input{width:38px;height:22px;appearance:none;-webkit-appearance:none;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);position:relative;cursor:pointer;margin:0;transition:background .2s}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .2s}
+.switch input:checked{background:var(--accent);border-color:var(--accent)}
+.switch input:checked::after{transform:translateX(16px);background:var(--panel)}
+
+/* levels */
+.learn{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:start}
+.rail{display:flex;flex-direction:column;gap:3px;position:sticky;top:12px}
+.rail a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--fg);padding:7px 9px;border-radius:8px;font-size:14px;line-height:1.25}
+.rail a:hover{background:var(--panel-2)}
+.rail a[aria-current="true"]{background:var(--accent-weak);color:var(--accent);font-weight:600}
+.rail a.locked{color:var(--muted)}
+.rail .rn{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-label);font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
+.rail .rn svg{width:11px;height:11px}
+.rail a.done .rn{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.lesson{min-width:0;max-width:900px}
+.lhead .kick{font-family:var(--f-label);font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--lesion)}
+.lhead h2{font-family:var(--f-display);font-weight:500;font-size:clamp(28px,3.4vw,38px);line-height:1.08;margin:4px 0 4px}
+.lsub{margin:0;color:var(--muted);font-size:16px}
+.lmeta{margin:6px 0 0;font-family:var(--f-label);font-size:12.5px;color:var(--muted)}
+.subnav{margin:16px 0 4px;position:sticky;top:0;z-index:3;padding:6px 0;background:var(--bg)}
+.subnav .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.subnav .seg::-webkit-scrollbar{display:none}
+.subnav .seg a{white-space:nowrap}
+.goals{padding:12px 16px;margin:16px 0 8px}
+.goals ul{margin:6px 0 0;padding-left:20px}
+.eegp{padding:12px 16px;margin:12px 0 8px;border-color:var(--accent)}
+.eegp ul{margin:6px 0 0;padding-left:20px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.toc button{font-family:var(--f-label);font-weight:600;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.toc button:hover{border-color:var(--accent)}
+.lesson h3{font-family:var(--f-display);font-weight:500;font-size:24px;line-height:1.15;margin:30px 0 8px;scroll-margin-top:60px}
+.lesson h3 .ln{font-family:var(--f-label);font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--lesion);display:block;text-transform:uppercase}
+.lesson h4{font-family:var(--f-label);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
+.lesson p{margin:8px 0}
+.lesson ul,.lesson ol{padding-left:22px;margin:8px 0}
+.lesson li{margin:4px 0}
+.call{border-radius:10px;padding:10px 14px;margin:14px 0;border-left:4px solid;font-size:14.5px}
+.call b.cl{display:block;font-family:var(--f-label);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+.call.pearl{border-color:var(--ok);background:var(--ok-weak)}
+.call.pearl b.cl{color:var(--ok)}
+.call.trap{border-color:var(--lesion);background:var(--lesion-weak)}
+.call.trap b.cl{color:var(--lesion)}
+.call.key{border-color:var(--accent);background:var(--accent-weak)}
+.call.key b.cl{color:var(--accent)}
+.lnav{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
+.lockp{padding:22px;margin-top:16px;text-align:left}
+.lockp h3{margin-top:0!important}
+
+/* diagrams */
+.dg{margin:18px 0;padding:12px 14px 14px}
+:is(.dg,.qfig) h4{margin:0 0 8px;font-family:var(--f-display);font-weight:500;font-size:19px;line-height:1.2;text-transform:none;letter-spacing:0;color:var(--fg)}
+.dgw{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px}
+.dgw svg{display:block;width:100%;min-width:480px;height:auto;max-width:640px;margin:0 auto}
+:is(.dg,.qfig) figcaption{margin:10px 2px 0;font-size:14px;color:var(--muted)}
+:is(.dg,.qfig) .ax{stroke:var(--line);stroke-width:1.3;fill:none}
+:is(.dg,.qfig) .dash{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;opacity:.55;fill:none}
+:is(.dg,.qfig) .w{fill:none;stroke:var(--trace);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+:is(.dg,.qfig) .wa{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round}
+:is(.dg,.qfig) .wg{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round}
+:is(.dg,.qfig) .wl{fill:none;stroke:var(--lesion);stroke-width:2;stroke-linecap:round}
+:is(.dg,.qfig) text{font-family:var(--f-label)}
+:is(.dg,.qfig) .t{font-size:12px;fill:var(--muted)}
+:is(.dg,.qfig) .tb{font-size:12.5px;font-weight:600;fill:var(--fg)}
+:is(.dg,.qfig) .ts{font-size:11px;fill:var(--muted)}
+:is(.dg,.qfig) .wa-t{fill:var(--accent)}
+:is(.dg,.qfig) .wg-t{fill:var(--gold)}
+:is(.dg,.qfig) .fa{fill:var(--accent-weak);stroke:var(--accent);stroke-width:1}
+:is(.dg,.qfig) .fp{fill:var(--panel-2);stroke:var(--line);stroke-width:1}
+:is(.dg,.qfig) .fm{fill:var(--gold-weak);stroke:var(--gold);stroke-width:1}
+:is(.dg,.qfig) .fl{fill:var(--lesion-weak);stroke:var(--lesion);stroke-width:1}
+:is(.dg,.qfig) .fg{fill:var(--gold-weak);stroke:var(--gold);stroke-width:1}
+:is(.dg,.qfig) .ves circle{fill:var(--panel);stroke:var(--accent);stroke-width:1.5}
+:is(.dg,.qfig) .ach circle{fill:var(--accent)}
+:is(.dg,.qfig) .achr rect{fill:var(--ok)}
+:is(.dg,.qfig) .nav rect{fill:var(--lesion)}
+:is(.dg,.qfig) .hm-el circle{fill:var(--panel);stroke:var(--muted);stroke-width:1.2}
+:is(.dg,.qfig) .hm-el.mid circle{fill:var(--accent-weak);stroke:var(--accent)}
+:is(.dg,.qfig) .hm-el text{font-size:11px;font-weight:600;fill:var(--fg);text-anchor:middle}
+
+/* quiz */
+.quiz{margin-top:18px;padding:16px 18px;border:1px solid var(--accent);border-radius:12px;background:var(--panel)}
+.fbar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.fbar button{font-family:var(--f-label);font-weight:600;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.fbar button[aria-pressed="true"]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+.pstat{font-family:var(--f-label);font-size:13px;color:var(--muted);margin:12px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qs{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:22px;counter-reset:q}
+.q{counter-increment:q}
+.qmeta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.qmeta .chip{font-size:11px;padding:2px 8px}
+.qmeta .tp{font-family:var(--f-label);font-size:12px;color:var(--muted)}
+.qt{margin:0 0 6px;font-weight:600}
+.qs .qt::before{content:counter(q) ". ";color:var(--muted)}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:14.5px;line-height:1.4;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer;background:var(--panel);color:var(--fg)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.sel{border-color:var(--accent);background:var(--accent-weak)}
+.opt.right{border-color:var(--ok);background:var(--ok-weak)}
+.opt.wrong{border-color:var(--lesion);background:var(--lesion-weak)}
+.opt.right::after{content:"  ✓";color:var(--ok);font-weight:600}
+.opt.wrong::after{content:"  ✗";color:var(--lesion);font-weight:600}
+.qfig{margin:4px 0 8px;max-width:620px}
+.qfig svg{min-width:420px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:12px 0}
+.gal figure{margin:0;padding:10px 12px}
+.gal .qfig svg{min-width:0}
+.gal summary{cursor:pointer;font-family:var(--f-label);font-weight:600;font-size:13px;color:var(--accent);margin-top:8px}
+.gal details p{margin:6px 0 0;font-size:14px}
+.qwhy{margin:6px 0 0;font-size:14px;padding:8px 12px;border-radius:8px;background:var(--panel-2)}
+.qwhy p{margin:0}
+.qref{margin-top:4px!important;font-size:12.5px;color:var(--muted)}
+.banner{border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:14px 0}
+.banner.pass{background:var(--ok-weak);border:1px solid var(--ok)}
+.banner.fail{background:var(--gold-weak);border:1px solid var(--gold)}
+.banner b{font-family:var(--f-display);font-weight:500;font-size:21px}
+.player{padding:18px 20px;margin-top:16px;max-width:760px}
+.pmeta{display:flex;justify-content:space-between;gap:10px;font-family:var(--f-label);font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.pbar{height:6px;border-radius:999px;background:var(--panel-2);overflow:hidden;margin-bottom:14px}
+.pbar i{display:block;height:100%;background:var(--accent)}
+.player .qt{font-size:16.5px}
+.pact{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+/* flashcards */
+.deckbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 0}
+.fcwrap{max-width:680px;margin-top:14px}
+.fcmeta{display:flex;justify-content:space-between;gap:10px;font-family:var(--f-label);font-size:12.5px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap}
+.fc{min-height:230px;display:flex;flex-direction:column;justify-content:center;padding:24px 22px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.fc:hover{border-color:var(--accent)}
+.fc .side{font-family:var(--f-label);font-weight:600;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.fc.back .side{color:var(--ok)}
+.fc .fbody{font-size:18px;line-height:1.45}
+.fc .fbody p{margin:6px 0}
+.fc .fbody ol{margin:8px 0 0;padding-left:20px;font-size:15.5px}
+.fc .fhint{margin-top:14px;font-family:var(--f-label);font-size:12px;color:var(--muted)}
+.fcact{display:flex;gap:10px;margin-top:12px}
+.fcact .tbtn{flex:1;justify-content:center;font-size:14px;padding:10px}
+.tbtn.miss{border-color:var(--lesion);color:var(--lesion)}
+.tbtn.got{border-color:var(--ok);color:var(--ok)}
+.clist{display:grid;gap:8px;margin-top:14px}
+.clist .ci{padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 18px}
+.clist .ci .cf{font-weight:600}
+.clist .ci .cb{color:var(--muted)}
+
+/* quiz bee */
+.beerounds{display:grid;gap:6px;margin:8px 0 12px}
+.beeround{display:flex;flex-direction:column;gap:1px;text-align:left;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;cursor:pointer}
+.beeround span{font-size:13px;color:var(--muted)}
+.beeround[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-weak)}
+.beeround[aria-pressed="true"] b{color:var(--accent)}
+.beelv{display:grid;gap:4px;margin:8px 0}
+.beechk{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.beechk.off{color:var(--muted);cursor:default}
+.beetopic{margin:12px 0 0;font-size:14px}
+.beeplay{max-width:820px}
+.beehead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-family:var(--f-label);font-size:13px;color:var(--muted);margin-bottom:10px}
+.beehead b{color:var(--fg);font-size:15px}
+.beehead .tbtn{margin-left:auto}
+.beetimer{position:relative;height:26px;border-radius:999px;background:var(--panel-2);overflow:hidden;margin-bottom:14px}
+.beetimer i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--lesion),var(--gold),var(--ok));border-radius:999px;transition:width .1s linear}
+.beetimer span{position:absolute;right:12px;top:3px;font-family:var(--f-label);font-weight:700;font-size:14px;color:var(--fg)}
+.opt .key{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--panel-2);font-family:var(--f-label);font-weight:700;font-size:12px;margin-right:6px;color:var(--muted)}
+.beeform{display:flex;gap:8px;margin-top:10px}
+.beeform input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.beeform input:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.beetyped{margin:10px 0 0}
+
+/* progress */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.pgrid section{padding:14px 16px}
+.pgrid h3{font-family:var(--f-display);font-weight:500;font-size:22px;margin:0 0 6px}
+.pgrid p{margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+textarea{width:100%;min-height:80px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--panel);color:var(--fg)}
+.vlist{margin:6px 0 0;padding-left:20px;font-size:14px}
+.vlist li{margin:6px 0}
+.vlist .src{font-family:var(--f-label);font-size:12px;color:var(--muted);display:block}
+.msg{font-size:13.5px;color:var(--ok);min-height:1em}
+.msg.bad{color:var(--lesion)}
+footer.wrap{padding-block:0 40px;color:var(--muted);font-size:13px}
+
+@media (max-width:900px){
+  .learn{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  .rail a{border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;font-size:13px}
+  .rail a .rt{display:none}
+  .rail a[aria-current="true"] .rt{display:inline}
+  .hero{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .node{grid-template-columns:40px minmax(0,1fr)}
+  .node .num{width:40px;height:40px;font-size:15px}
+  .ladder::before{left:19px}
+  .node .chip{grid-column:2;justify-self:start}
+  .clist .ci{grid-template-columns:minmax(0,1fr)}
+  .player{padding:14px}
+  .fc{min-height:200px;padding:18px 16px}
+  .fc .fbody{font-size:16.5px}
+  .dg{padding:10px 8px 12px;margin-inline:-6px}
+}
+/* simulator and calculators */
+.simg{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+.ctl{padding:12px 14px}
+.ctl h3{font-family:var(--f-display);font-weight:500;font-size:20px;margin:14px 0 4px}
+.ctl h3:first-child{margin-top:0}
+.ctl .seg{margin:4px 0 6px}
+.ctl select{font:inherit;font-size:14px;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;margin:7px 0}
+.sl label{font-size:13.5px}
+.sl output{font-family:var(--f-label);font-weight:600;font-size:13.5px}
+.sl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);margin:2px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-bottom:12px}
+.kpi{padding:7px 10px}
+.kpi .k{font-family:var(--f-label);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font-family:var(--f-display);font-size:22px;line-height:1.15}
+.kpi .u{font-size:11.5px;color:var(--muted)}
+.kpi.bad{border-color:var(--lesion)} .kpi.bad .v{color:var(--lesion)}
+.kpi.warn{border-color:var(--gold)} .kpi.warn .v{color:var(--gold)}
+.flags{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.flags li{border-radius:8px;padding:7px 12px;font-size:14px;border-left:4px solid var(--lesion);background:var(--lesion-weak)}
+.flags li.w{border-color:var(--gold);background:var(--gold-weak)}
+.flags li.ok{border-color:var(--ok);background:var(--ok-weak)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;align-items:start}
+.calc{padding:12px 14px}
+.calc h3{font-family:var(--f-display);font-weight:500;font-size:20px;margin:0 0 2px}
+.calc .cs{font-size:13px;color:var(--muted);margin:0 0 8px}
+.calc .in{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:6px 10px;align-items:center;font-size:14px}
+.calc input,.calc select{font:inherit;font-size:15px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);width:100%;min-width:0}
+.calc .res{margin-top:10px;padding:8px 12px;border-radius:8px;background:var(--panel-2);font-size:14px}
+.calc .res b{font-family:var(--f-display);font-weight:500;font-size:19px}
+.calc .res p{margin:3px 0}
+@media (max-width:900px){.simg{grid-template-columns:minmax(0,1fr)}}
+.embed .kicker,.embed h1,.embed .lede{display:none}
+.embed header.top .wrap{padding-block:10px 0}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">Critical care · tier 0 to tier 10</div>
+    <h1>Mechanical <em>Ventilation</em></h1>
+    <p class="lede">Eleven tiers, from what a ventilator does to esophageal manometry: settings, every number that matters, modes, pressures, waveforms and loops, ABG-driven adjustments, alarms and troubleshooting, disease-specific strategies, weaning and liberation. Each tier has lessons, a Numbers to Know table, flashcards, a practice quiz and a Mastery Quiz that unlocks the next tier. The Simulator tab runs a live lung model you can adjust and break.</p>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#path" data-tab="path">Path</a>
+      <a href="#V0" data-tab="learn" id="tabLearn">Tiers</a>
+      <a href="#sim" data-tab="sim">Simulator</a>
+      <a href="#calc" data-tab="calc">Calculators</a>
+      <a href="#review" data-tab="review">Flashcards</a>
+      <a href="#bee" data-tab="bee">Quiz Bee</a>
+      <a href="#progress" data-tab="progress">Progress</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section class="view" data-view="path" id="vPath"></section>
+  <section class="view" data-view="learn" hidden><div class="learn"><nav class="rail" id="rail" aria-label="Tiers"></nav><article class="lesson" id="lesson"></article></div></section>
+  <section class="view" data-view="sim" id="vSim" hidden></section>
+  <section class="view" data-view="calc" id="vCalc" hidden></section>
+  <section class="view" data-view="review" id="vReview" hidden></section>
+  <section class="view" data-view="bee" id="vBee" hidden></section>
+  <section class="view" data-view="progress" id="vProg" hidden></section>
+</main>
+<footer class="wrap"><p>Teaching summaries in our own words from standard references (ARDSNet/ARMA, PROSEVA, Berlin and 2023 global ARDS definitions, ATS/ERS/ESICM/SCCM guidelines, Tobin's <i>Principles and Practice of Mechanical Ventilation</i>, Cairo's <i>Pilbeam's Mechanical Ventilation</i>, AARC guidance). Graphs are drawn from a single-compartment lung model, not real patients. Items marked <span class="vfy">VERIFY</span> still need checking against the source. Settings are starting points: follow your unit's protocols, your attending and your respiratory therapist.</p></footer>
+
+<script>
+/* Tier files call MECHVENT.addLevel({...}) — see the notes at the top of mv-L0.js for the format. */
+window.MECHVENT = { levels: {}, addLevel: function (l) { this.levels[l.id] = l; } };
+</script>
+<script src="mv-svg.js"></script>
+<script src="mv-L0.js"></script>
+<script src="mv-L1.js"></script>
+<script src="mv-L2.js"></script>
+<script src="mv-L3.js"></script>
+<script src="mv-L4.js"></script>
+<script src="mv-L5.js"></script>
+<script src="mv-L6.js"></script>
+<script src="mv-L7.js"></script>
+<script src="mv-L8.js"></script>
+<script src="mv-L9.js"></script>
+<script src="mv-L10.js"></script>
+<script>
+(function () {
+"use strict";
+const NP = window.MECHVENT, SV = window.MVSVG || {}, SIM = window.MVSIM;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const vfy = s => String(s == null ? "" : s).replace(/\bVERIFY\b/g, '<span class="vfy">VERIFY</span>');
+const LOCK = `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const PASS = 0.8, MQ = 20, LET = "ABCDEFGH", DAY = 864e5, GAP = [0, 1, 3, 7, 16, 35];
+const DIFF = {easy:["Easy", "ok"], average:["Average", "go"], difficult:["Difficult", "bad"]};
+
+const META = [
+  {id:"V0", title:"Why ventilate", sub:"Respiratory physiology, oxygenation vs. ventilation, ABG basics, indications for intubation"},
+  {id:"V1", title:"The machine and the airway", sub:"Circuit, humidification, ETT size, depth and cuff, the screen, capnography, the first 10 minutes"},
+  {id:"V2", title:"The core settings", sub:"Vₜ by ideal body weight, rate, FiO₂, PEEP, flow, Tᵢ, I:E, trigger, alarms, initial orders"},
+  {id:"V3", title:"Modes", sub:"How a breath is triggered, limited and cycled; AC-VC, AC-PC, PRVC, SIMV, PS, CPAP, NIV and HFNC"},
+  {id:"V4", title:"Pressures and mechanics", sub:"Equation of motion, peak vs. plateau, driving pressure, compliance, resistance, auto-PEEP, mean airway pressure"},
+  {id:"V5", title:"Waveforms and loops", sub:"Pressure, flow and volume scalars; P–V and F–V loops; reading the screen systematically"},
+  {id:"V6", title:"Adjusting to the blood gas", sub:"Oxygenation and ventilation formulas, PEEP/FiO₂ tables, acid–base on the vent, worked examples"},
+  {id:"V7", title:"Alarms and troubleshooting", sub:"DOPES, high and low pressure, desaturation, hypotension, auto-PEEP, patient–ventilator asynchrony"},
+  {id:"V8", title:"Disease-specific ventilation", sub:"ARDS, asthma and COPD, brain injury, metabolic acidosis, heart failure, obesity, BPF, rescue therapies"},
+  {id:"V9", title:"Liberation", sub:"Daily SAT and SBT, readiness criteria, RSBI, extubation risk, cuff leak, post-extubation support, tracheostomy, VAP"},
+  {id:"V10", title:"Advanced and mastery", sub:"APRV, esophageal manometry, stress index, P0.1 and Pocc, mechanical power, NAVA and PAV, ECMO, integrated cases"}
+];
+const MBY = {};
+const PROBLEMS = []; // data mistakes found while loading (shown on the Progress tab)
+META.forEach((m, i) => {
+  m.n = i + 1; m.lv = i; MBY[m.id] = m;
+  const d = NP.levels[m.id]; m.d = d || null; if (!d) return;
+  d.lessons = d.lessons || []; d.cards = d.cards || []; d.questions = d.questions || []; d.objectives = d.objectives || [];
+  const seen = {};
+  d.questions.forEach(q => {
+    q.ai = LET.indexOf(String(q.answer || "").trim().toUpperCase());
+    if (!q.id) PROBLEMS.push(`${m.id}: a question has no id (“${String(q.stem).slice(0, 50)}…”)`);
+    else if (seen[q.id]) PROBLEMS.push(`${m.id}: duplicate question id ${q.id}`);
+    seen[q.id] = 1;
+    if (!Array.isArray(q.choices) || q.choices.length < 2) PROBLEMS.push(`${q.id}: needs at least two choices`);
+    else if (q.ai < 0 || q.ai >= q.choices.length) PROBLEMS.push(`${q.id}: answer “${q.answer}” doesn't match a choice (use A, B, C…)`);
+    if (!q.explanation) PROBLEMS.push(`${q.id}: no explanation`);
+    if (!DIFF[q.difficulty]) PROBLEMS.push(`${q.id}: difficulty should be easy, average or difficult`);
+  });
+  d.questions = d.questions.filter(q => q.id && Array.isArray(q.choices) && q.ai >= 0 && q.ai < q.choices.length);
+  d.cards.forEach(c => { if (!c.id || seen["c" + c.id]) PROBLEMS.push(`${m.id}: card without a unique id (“${String(c.front).slice(0, 40)}”)`); seen["c" + c.id] = 1; });
+});
+
+/* ---------- progress (this device; export to move it) ---------- */
+const KEY = "mechvent-v1";
+const blank = () => ({v:1, mastery:{}, tries:{}, practice:{}, srs:{}, unlockAll:false, last:"V0"});
+let P = blank();
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s === "object") P = Object.assign(blank(), s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+const best = id => P.mastery[id] || 0;
+const mastered = id => best(id) >= PASS;
+const unlocked = m => P.unlockAll || m.n === 1 || mastered(META[m.n - 2].id);
+const masteredCount = () => META.filter(m => mastered(m.id)).length;
+const nextLevel = () => META.find(m => m.d && unlocked(m) && !mastered(m.id)) || META.find(m => m.d && unlocked(m)) || META[0];
+const pct = x => Math.round(x * 100) + "%";
+
+/* spaced repetition: Leitner boxes 1–5. A miss goes to box 1 (back in 10 minutes); a hit moves up a box. */
+function rate(key, ok) {
+  const s = P.srs[key] || {b:0, d:0, n:0, x:0};
+  s.n++;
+  if (ok) { s.b = Math.min(s.b + 1, 5); s.d = Date.now() + GAP[s.b] * DAY; }
+  else { s.b = 1; s.x++; s.d = Date.now() + 10 * 60e3; }
+  P.srs[key] = s;
+}
+const isDue = key => { const s = P.srs[key]; return !!s && s.d <= Date.now(); };
+const isNew = key => !P.srs[key];
+const openLevels = () => META.filter(m => m.d && unlocked(m));
+
+/* deterministic shuffle of a question's choices (same order each visit) and random shuffles */
+function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function order(q) {
+  let a = hash(q.id + "|" + q.stem); const idx = q.choices.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { a = Math.imul(a ^ (a >>> 15), 2246822507) >>> 0; const j = a % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return idx;
+}
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- content blocks ---------- */
+function tbl(t) { return `<div class="tblw"><table${t.head.length <= 3 ? ' class="fit"' : ""}><thead><tr>${t.head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${vfy(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+function eegHref(id) { return `eeg-guide.html#${id}`; }
+function svgHTML(k) {
+  const s = SV[k]; if (!s) return "";
+  return `<figure class="panel dg"><h4>${s.title}</h4><div class="dgw">${s.svg}</div>${s.cap ? `<figcaption>${s.cap}</figcaption>` : ""}</figure>`;
+}
+function figOf(x) { const s = x && x.fig && SV[x.fig]; return s ? `<div class="dgw qfig">${s.svg}</div>` : ""; }
+function block(b) {
+  if (b.h) return `<h4>${vfy(b.h)}</h4>`;
+  if (b.p) return `<p>${vfy(b.p)}</p>`;
+  if (b.ul) return `<ul>${b.ul.map(x => `<li>${vfy(x)}</li>`).join("")}</ul>`;
+  if (b.ol) return `<ol>${b.ol.map(x => `<li>${vfy(x)}</li>`).join("")}</ol>`;
+  if (b.tbl) return tbl(b.tbl);
+  if (b.svg) return svgHTML(b.svg);
+  if (b.pearl) return `<div class="call pearl"><b class="cl">Clinical Pearl</b>${vfy(b.pearl)}</div>`;
+  if (b.trap) return `<div class="call trap"><b class="cl">Pitfall</b>${vfy(b.trap)}</div>`;
+  if (b.key) return `<div class="call key"><b class="cl">Key point</b>${vfy(b.key)}</div>`;
+  if (b.gallery) return `<div class="gal">${b.gallery.map(g => `<figure class="panel"><div class="dgw qfig">${SV[g.fig] ? SV[g.fig].svg : ""}</div><details><summary>Name it</summary><p><b>${vfy(g.name)}</b>${g.why ? ` · ${vfy(g.why)}` : ""}</p></details></figure>`).join("")}</div>`;
+  if (b.eeg) return `<div class="call key"><b class="cl">In your EEG Study Guide</b><a href="${eegHref(b.eeg)}" data-eeg="${esc(b.eeg)}">${esc(b.label || "Open EEG guide " + b.eeg)} →</a>${b.note ? ` ${vfy(b.note)}` : ""}</div>`;
+  return "";
+}
+
+/* ---------- views: path ---------- */
+function dueCount() {
+  let n = 0; openLevels().forEach(m => { m.d.cards.forEach(c => { if (isDue("c:" + c.id)) n++; }); m.d.questions.forEach(q => { if (isDue("q:" + q.id)) n++; }); });
+  return n;
+}
+function renderPath() {
+  const mc = masteredCount(), nx = nextLevel(), due = dueCount(), built = META.filter(m => m.d).length;
+  $("#vPath").innerHTML = `
+  <div class="panel hero">
+    <div><div class="lab">Tiers mastered</div><div class="rname">${mc} of ${META.length}</div>
+      <p class="rline">${mc === 0 ? "Start with Tier 0. Score 80% on its Mastery Quiz to open Tier 1." : mc === META.length ? "Every tier mastered. Keep the flashcards ticking over before the quiz bee." : `Next up: Tier ${nx.lv}, ${esc(nx.title)}.`}</p></div>
+    <div><div class="lab">Progress</div><div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="${META.length}" aria-valuenow="${mc}"><i style="width:${mc / META.length * 100}%"></i></div>
+      <p class="xpstat">${due ? `${due} flashcard${due === 1 ? "" : "s"} and missed question${due === 1 ? "" : "s"} due for review` : "Nothing due for review right now"}${built < META.length ? ` · ${built} of ${META.length} tiers written so far` : ""}</p>
+      <div class="hbtns"><a class="tbtn primary" href="#${nx.id}">${mastered(nx.id) ? "Review" : "Continue"}: Tier ${nx.lv} · ${esc(nx.title)} →</a>${due ? `<a class="tbtn" href="#review">Review ${due} due</a>` : ""}</div></div>
+  </div>
+  <ol class="ladder">${META.map(m => {
+    const done = mastered(m.id), open = unlocked(m), isNext = m === nx && !done && open;
+    const chip = !m.d ? `<span class="chip">Being written</span>` : done ? `<span class="chip ok">Mastered · ${pct(best(m.id))}</span>` : !open ? `<span class="chip">Locked</span>` : P.mastery[m.id] !== undefined ? `<span class="chip gold">Best ${pct(best(m.id))}</span>` : `<span class="chip go">Open</span>`;
+    return `<li class="node${done ? " done" : ""}${isNext ? " next" : ""}${open ? "" : " locked"}"><span class="num">${done ? "✓" : open ? m.lv : LOCK}</span>
+      <a class="card" href="#${m.id}"><div class="nt">Tier ${m.lv} · ${esc(m.title)}</div><div class="ns">${esc(m.sub)}</div></a>${chip}</li>`; }).join("")}</ol>
+  <div class="unl"><label class="switch"><input type="checkbox" data-unlockall${P.unlockAll ? " checked" : ""}> Unlock every tier</label><span>Skips the 80% gate. Your scores are still kept.</span></div>`;
+}
+
+/* ---------- views: tier ---------- */
+const TABS = [["", "Learn"], ["numbers", "Numbers"], ["cards", "Flashcards"], ["practice", "Practice quiz"], ["mastery", "Mastery quiz"]];
+function railHTML(cur) {
+  return META.map(m => { const done = mastered(m.id), open = unlocked(m);
+    return `<a href="#${m.id}" class="${done ? "done" : ""}${open ? "" : " locked"}" aria-current="${m.id === cur}"><span class="rn">${done ? "✓" : open ? m.lv : LOCK}</span><span class="rt">${esc(m.title)}</span></a>`; }).join("");
+}
+function headHTML(m, tab) {
+  const d = m.d;
+  const meta = d ? `About ${d.mins || 45} minutes · ${d.lessons.length} lessons · ${d.cards.length} flashcards · ${d.questions.length} questions · ${mastered(m.id) ? `mastered (best ${pct(best(m.id))})` : P.mastery[m.id] !== undefined ? `best ${pct(best(m.id))}, 80% to master` : "80% on the Mastery Quiz opens the next tier"}` : "";
+  return `<div class="lhead"><div class="kick">Tier ${m.lv} of 10</div><h2>${esc(m.title)}</h2><p class="lsub">${esc(m.sub)}</p>${meta ? `<p class="lmeta">${meta}</p>` : ""}</div>
+  ${d && unlocked(m) ? `<div class="subnav"><nav class="seg" aria-label="Tier sections">${TABS.map(([k, l]) => `<a href="#${m.id}${k ? "/" + k : ""}"${k === tab ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav></div>` : ""}`;
+}
+function navHTML(m) {
+  const prev = META[m.n - 2], next = META[m.n];
+  return `<nav class="lnav">${prev ? `<a class="tbtn" href="#${prev.id}">← Tier ${prev.lv} · ${esc(prev.title)}</a>` : `<a class="tbtn" href="#path">← Path</a>`}${next ? `<a class="tbtn" href="#${next.id}">Tier ${next.lv} · ${esc(next.title)} →</a>` : ""}</nav>`;
+}
+function renderLevel(id, tab) {
+  const m = MBY[id]; P.last = id; save();
+  $("#tabLearn").setAttribute("href", "#" + id);
+  $("#rail").innerHTML = railHTML(id);
+  const L = $("#lesson");
+  if (!m.d) {
+    L.innerHTML = headHTML(m, "") + `<div class="panel lockp"><h3>Being written</h3><p class="muted">This tier's lessons, flashcards and questions are on the way.</p></div>` + navHTML(m);
+    return;
+  }
+  if (!unlocked(m)) {
+    const prev = META[m.n - 2];
+    L.innerHTML = headHTML(m, "") + `<div class="panel lockp"><div class="lab">Locked</div><h3 class="h3s">Score 80% on Tier ${prev.lv}'s Mastery Quiz to open this tier</h3>
+      <p class="muted">Your best on Tier ${prev.lv} so far: ${P.mastery[prev.id] !== undefined ? pct(best(prev.id)) : "not taken yet"}.</p>
+      <div class="hbtns"><a class="tbtn primary" href="#${prev.id}/mastery">Take the Tier ${prev.lv} Mastery Quiz →</a><button type="button" class="tbtn" data-unlockbtn>Unlock every tier</button></div>
+      <div class="goals" style="padding:0;margin-top:18px"><div class="lab">In this tier</div><ul>${m.d.objectives.map(g => `<li>${vfy(g)}</li>`).join("")}</ul></div></div>` + navHTML(m);
+    return;
+  }
+  let body = "";
+  if (tab === "numbers") body = numbersHTML(m);
+  else if (tab === "cards") body = deckHTML("lvl:" + m.id);
+  else if (tab === "practice") body = practiceHTML(m);
+  else if (tab === "mastery") body = masteryHTML(m);
+  else body = learnHTML(m);
+  L.innerHTML = headHTML(m, tab) + body + navHTML(m);
+}
+function learnHTML(m) {
+  const d = m.d;
+  return `<div class="panel goals"><div class="lab">Learning objectives</div><ul>${d.objectives.map(g => `<li>${vfy(g)}</li>`).join("")}</ul></div>
+  ${d.eeg && d.eeg.length ? `<div class="panel eegp"><div class="lab">Already in your EEG Study Guide</div><ul>${d.eeg.map(e => `<li><a href="${eegHref(e.to)}" data-eeg="${esc(e.to)}">${esc(e.label)}</a>${e.note ? ` · ${vfy(e.note)}` : ""}</li>`).join("")}</ul></div>` : ""}
+  <div class="toc">${d.lessons.map((s, i) => `<button type="button" data-jump="les-${i}">${i + 1} · ${esc(s.short || s.h)}</button>`).join("")}</div>
+  ${d.lessons.map((s, i) => `<section><h3 id="les-${i}"><span class="ln">Lesson ${i + 1}</span>${vfy(s.h)}</h3>${s.blocks.map(block).join("")}</section>`).join("")}
+  <div class="banner pass" style="margin-top:28px"><span><b>Done reading?</b> Learn the numbers, drill the cards, then take the quiz.</span><span class="hbtns"><a class="tbtn" href="#${m.id}/numbers">Numbers to Know</a><a class="tbtn primary" href="#${m.id}/practice">Practice quiz →</a></span></div>`;
+}
+function numbersHTML(m) {
+  const n = m.d.numbers || [];
+  return `<div class="vhead" style="margin-top:16px"><p>The values and cutoffs for this tier. Targets differ between units and guidelines: when your protocol disagrees, follow your protocol. <span class="vfy">VERIFY</span> marks a value still to be checked against the source.</p></div>
+  ${n.map(s => `<h3 class="h3s">${vfy(s.h)}</h3>${tbl(s)}${s.note ? `<p class="muted" style="font-size:14px">${vfy(s.note)}</p>` : ""}`).join("")}`;
+}
+
+/* ---------- flashcards (one player for a tier's cards and for the global review) ---------- */
+let DK = null; // {id, mode, items, i, flip, got, miss}
+function cardItem(c, m) { return {key:"c:" + c.id, lvl:m.lv, topic:c.topic || "", front:figOf(c) + c.front, back:c.back, ref:c.reference || ""}; }
+function qItem(q, m) {
+  return {key:"q:" + q.id, lvl:m.lv, topic:q.topic || "", q:true,
+    front:`${figOf(q)}<p>${vfy(q.stem)}</p><ol type="A">${order(q).map(o => `<li>${vfy(q.choices[o])}</li>`).join("")}</ol>`,
+    back:`<p><b>${vfy(q.choices[q.ai])}</b></p><p style="font-size:15px">${vfy(q.explanation)}</p>`, ref:q.reference || ""};
+}
+function deckItems(id, mode) {
+  if (id.startsWith("lvl:")) {
+    const m = MBY[id.slice(4)], all = m.d.cards.map(c => cardItem(c, m));
+    if (mode === "all") return all;
+    const due = all.filter(x => isDue(x.key)), fresh = all.filter(x => isNew(x.key));
+    return shuffle(due).concat(shuffle(fresh));
+  }
+  const ms = openLevels();
+  if (mode === "misses") return shuffle([].concat(...ms.map(m => m.d.questions.filter(q => { const s = P.srs["q:" + q.id]; return s && s.x > 0 && s.b <= 2; }).map(q => qItem(q, m)))));
+  const cards = [].concat(...ms.map(m => m.d.cards.filter(c => isDue("c:" + c.id)).map(c => cardItem(c, m))));
+  const qs = [].concat(...ms.map(m => m.d.questions.filter(q => isDue("q:" + q.id)).map(q => qItem(q, m))));
+  return shuffle(cards.concat(qs));
+}
+function startDeck(id, mode) { DK = {id, mode, items:deckItems(id, mode), i:0, flip:false, got:0, miss:0}; }
+function deckHTML(id) {
+  if (!DK || DK.id !== id) startDeck(id, id.startsWith("lvl:") ? "study" : "due");
+  const lvl = id.startsWith("lvl:"), modes = lvl ? [["study", "Due and new"], ["all", "All cards in order"], ["list", "List"]] : [["due", "Due now"], ["misses", "Missed questions"]];
+  const counts = lvl ? (() => { const m = MBY[id.slice(4)], all = m.d.cards; return {study:all.filter(c => isDue("c:" + c.id) || isNew("c:" + c.id)).length, all:all.length}; })() : {};
+  const bar = `<div class="deckbar"><div class="seg" role="group" aria-label="Deck">${modes.map(([k, l]) => `<button type="button" data-deck="${k}" aria-pressed="${DK.mode === k}">${l}${counts[k] !== undefined ? ` (${counts[k]})` : ""}</button>`).join("")}</div></div>`;
+  if (DK.mode === "list") {
+    const m = MBY[id.slice(4)];
+    return bar + `<div class="clist">${m.d.cards.map(c => { const s = P.srs["c:" + c.id]; return `<div class="panel ci"><div class="cf">${vfy(c.front)}</div><div class="cb">${vfy(c.back)}${s ? ` <span class="chip${s.b >= 3 ? " ok" : s.b === 1 ? " bad" : ""}" style="font-size:11px">box ${s.b}</span>` : ""}</div></div>`; }).join("")}</div>`;
+  }
+  return bar + `<div class="fcwrap" id="fcwrap">${cardBody()}</div>`;
+}
+function cardBody() {
+  const it = DK.items[DK.i];
+  if (!DK.items.length) return `<div class="panel lockp"><h3 class="h3s" style="margin:0 0 6px">Nothing ${DK.mode === "misses" ? "missed" : "due"} right now</h3><p class="muted">${DK.id.startsWith("lvl:") ? "Every card here is scheduled for later. Run through all of them anyway with “All cards in order”." : DK.mode === "misses" ? "Questions you miss in quizzes land here until you get them right twice." : "Cards and missed questions come back here on their review day. Study a tier's flashcards to start the schedule."}</p></div>`;
+  if (!it) return `<div class="banner pass"><span><b>Deck done</b> · ${DK.got} got · ${DK.miss} missed${DK.miss ? " (they come back in 10 minutes)" : ""}</span><span><button type="button" class="tbtn" data-deck="${DK.mode}">Start again</button></span></div>`;
+  const s = P.srs[it.key];
+  return `<div class="fcmeta"><span>${DK.i + 1} of ${DK.items.length}${it.topic ? ` · ${esc(it.topic)}` : ""}${DK.id === "all" || !DK.id.startsWith("lvl:") ? ` · Tier ${it.lvl}` : ""}</span><span>${s ? `box ${s.b} of 5` : "new"}</span></div>
+  <div class="panel fc${DK.flip ? " back" : ""}" role="button" tabindex="0" data-flip aria-label="${DK.flip ? "Answer shown" : "Tap to show the answer"}">
+    <div class="side">${DK.flip ? "Answer" : it.q ? "Question" : "Card"}</div>
+    <div class="fbody">${DK.flip ? vfy(it.back) : vfy(it.front)}</div>
+    ${DK.flip && it.ref ? `<div class="fhint">Source: ${esc(it.ref)}</div>` : !DK.flip ? `<div class="fhint">Tap or press Space to flip</div>` : ""}
+  </div>
+  <div class="fcact">${DK.flip ? `<button type="button" class="tbtn miss" data-rate="0">Missed it ←</button><button type="button" class="tbtn got" data-rate="1">Got it →</button>` : `<button type="button" class="tbtn primary" data-flip>Show answer</button>`}</div>`;
+}
+function refreshCard() { const w = $("#fcwrap"); if (w) w.innerHTML = cardBody(); }
+function rateCard(ok) {
+  const it = DK.items[DK.i]; if (!it || !DK.flip) return;
+  rate(it.key, ok); save();
+  if (ok) DK.got++; else DK.miss++;
+  DK.i++; DK.flip = false; refreshCard();
+}
+function renderReview() {
+  $("#vReview").innerHTML = `<div class="vhead"><h2>Flashcards</h2><p>Everything due today from your open tiers: flashcards on their review day and quiz questions you missed. Got it moves a card up a box (1, 3, 7, 16, then 35 days); Missed it sends it back to box 1.</p></div>` + deckHTML("all");
+}
+
+/* ---------- practice quiz (instant feedback) ---------- */
+const PA = {}; // tier → {qid: chosen index} this visit
+let PF = {}; // tier → filter
+function topicsOf(m) { return [...new Set(m.d.questions.map(q => q.topic).filter(Boolean))]; }
+function practiceList(m) {
+  const f = PF[m.id] || "all", last = P.practice[m.id] || {};
+  return m.d.questions.filter(q => f === "all" ? true : f === "missed" ? last[q.id] === 0 : f === "new" ? last[q.id] === undefined : f.startsWith("d:") ? q.difficulty === f.slice(2) : q.topic === f);
+}
+function qLi(q, chosen, mode) {
+  const ans = chosen !== undefined && chosen !== null, df = DIFF[q.difficulty] || ["", ""];
+  return `<li class="q" data-qid="${esc(q.id)}"><div class="qmeta"><span class="chip ${df[1]}">${df[0]}</span>${q.topic ? `<span class="tp">${esc(q.topic)}</span>` : ""}${q.verify ? ' <span class="vfy">VERIFY</span>' : ""}</div>
+    ${figOf(q)}<p class="qt">${vfy(q.stem)}</p><div class="opts">${order(q).map(o => {
+      const cls = !ans ? "" : o === q.ai ? " right" : o === chosen ? " wrong" : "";
+      return `<button type="button" class="opt${cls}" data-o="${o}" data-${mode}${ans ? " disabled" : ""}>${vfy(q.choices[o])}</button>`; }).join("")}</div>
+    <div class="qwhy"${ans ? "" : " hidden"}><p>${vfy(q.explanation)}</p>${q.reference ? `<p class="qref">Source: ${esc(q.reference)}</p>` : ""}</div></li>`;
+}
+function practiceStat(m) {
+  const a = PA[m.id] || {}, ids = Object.keys(a), right = ids.filter(k => { const q = m.d.questions.find(x => x.id === k); return q && a[k] === q.ai; }).length;
+  return `<span>${ids.length} of ${m.d.questions.length} answered this visit · ${right} right${ids.length ? ` (${pct(right / ids.length)})` : ""}</span>${ids.length ? `<button type="button" class="tbtn" data-preset>Clear answers</button>` : ""}`;
+}
+function practiceHTML(m) {
+  const f = PF[m.id] || "all", a = PA[m.id] || {}, list = practiceList(m), last = P.practice[m.id] || {};
+  const nMiss = m.d.questions.filter(q => last[q.id] === 0).length;
+  const chips = [["all", `All ${m.d.questions.length}`], ["missed", `Missed last time (${nMiss})`], ["new", "Not tried yet"], ["d:easy", "Easy"], ["d:average", "Average"], ["d:difficult", "Difficult"]].concat(topicsOf(m).map(t => [t, t]));
+  return `<section class="quiz"><div class="lab">Practice quiz</div><p class="muted" style="margin:4px 0 0;font-size:14px">Every answer shows its explanation straight away. Misses also go into your flashcard review.</p>
+  <div class="fbar" role="group" aria-label="Filter questions">${chips.map(([k, l]) => `<button type="button" data-pf="${esc(k)}" aria-pressed="${f === k}">${esc(l)}</button>`).join("")}</div>
+  <div class="pstat" id="pstat">${practiceStat(m)}</div>
+  ${list.length ? `<ol class="qs">${list.map(q => qLi(q, a[q.id], "pq")).join("")}</ol>` : `<p class="muted">No questions match this filter.</p>`}
+  <div class="banner pass" style="margin-top:22px"><span><b>Ready?</b> 20 random questions, 80% opens the next tier.</span><a class="tbtn primary" href="#${m.id}/mastery">Mastery quiz →</a></div></section>`;
+}
+function answerPractice(btn) {
+  const li = btn.closest(".q"), qid = li.dataset.qid, m = MBY[P.last], q = m.d.questions.find(x => x.id === qid); if (!q) return;
+  const a = PA[m.id] || (PA[m.id] = {}); if (a[qid] !== undefined) return;
+  const o = +btn.dataset.o; a[qid] = o;
+  const ok = o === q.ai;
+  (P.practice[m.id] || (P.practice[m.id] = {}))[qid] = ok ? 1 : 0;
+  rate("q:" + qid, ok); save();
+  $$(".opt", li).forEach(b => { b.disabled = true; const v = +b.dataset.o; if (v === q.ai) b.classList.add("right"); else if (v === o) b.classList.add("wrong"); });
+  $(".qwhy", li).hidden = false;
+  $("#pstat").innerHTML = practiceStat(m);
+}
+
+/* ---------- mastery quiz (no feedback until the end) ---------- */
+let MS = null; // {lvl, qs, i, picks, sel, done}
+function masteryHTML(m) {
+  if (MS && MS.lvl === m.id) return MS.done ? masteryResult(m) : masteryQ(m);
+  const n = Math.min(MQ, m.d.questions.length), t = P.tries[m.id] || [], next = META[m.n];
+  return `<section class="panel player"><div class="lab">Mastery quiz · the unlock gate</div>
+  <h3 class="h3s" style="margin:6px 0 6px">${n} random questions from Tier ${m.lv}</h3>
+  <p>No feedback until the end. Score ${Math.ceil(PASS * n)} of ${n} (80%) to master this tier${next ? ` and open Tier ${next.lv}, ${esc(next.title)}` : ""}. Every attempt draws a new set.</p>
+  <p class="muted">${t.length ? `Attempts: ${t.length} · best ${pct(best(m.id))} · last ${pct(t[t.length - 1].s)}` : "Not taken yet."}</p>
+  <div class="pact" style="justify-content:flex-start"><button type="button" class="tbtn primary big" data-mstart>Start the Mastery Quiz</button></div></section>`;
+}
+function masteryQ(m) {
+  const q = MS.qs[MS.i], n = MS.qs.length;
+  return `<section class="panel player" id="mplayer"><div class="pmeta"><span>Question ${MS.i + 1} of ${n}</span><span>${esc(q.topic || "")}</span></div>
+  <div class="pbar"><i style="width:${MS.i / n * 100}%"></i></div>
+  ${figOf(q)}<p class="qt">${vfy(q.stem)}</p><div class="opts">${order(q).map(o => `<button type="button" class="opt${MS.sel === o ? " sel" : ""}" data-o="${o}" data-mq aria-pressed="${MS.sel === o}">${vfy(q.choices[o])}</button>`).join("")}</div>
+  <div class="pact"><button type="button" class="tbtn" data-mquit>Quit</button><button type="button" class="tbtn primary" data-mnext${MS.sel === null ? " disabled" : ""}>${MS.i + 1 === n ? "Finish" : "Next"} →</button></div></section>`;
+}
+function masteryResult(m) {
+  const n = MS.qs.length, right = MS.picks.filter((p, i) => p === MS.qs[i].ai).length, s = right / n, pass = s >= PASS, next = META[m.n];
+  const order2 = MS.qs.map((q, i) => i).sort((a, b) => (MS.picks[a] === MS.qs[a].ai) - (MS.picks[b] === MS.qs[b].ai));
+  return `<div class="banner ${pass ? "pass" : "fail"}"><span><b>${pass ? "Tier mastered" : "Not yet"}</b> · ${right} of ${n} (${pct(s)})${pass ? (next ? ` · Tier ${next.lv} is open` : " · the whole path is done") : ` · ${Math.ceil(PASS * n)} needed`}</span>
+    <span class="hbtns"><button type="button" class="tbtn" data-mretry>New attempt</button>${pass && next ? `<a class="tbtn primary" href="#${next.id}">Tier ${next.lv} →</a>` : ""}</span></div>
+  <section class="quiz"><div class="lab">Review: misses first</div><ol class="qs">${order2.map(i => qLi(MS.qs[i], MS.picks[i], "rv")).join("")}</ol></section>`;
+}
+function finishMastery(m) {
+  const n = MS.qs.length, right = MS.picks.filter((p, i) => p === MS.qs[i].ai).length, s = right / n;
+  MS.qs.forEach((q, i) => rate("q:" + q.id, MS.picks[i] === q.ai));
+  P.mastery[m.id] = Math.max(best(m.id), s);
+  (P.tries[m.id] || (P.tries[m.id] = [])).push({t:Date.now(), s:Math.round(s * 1000) / 1000});
+  save(); MS.done = true;
+}
+
+/* ---------- progress view ---------- */
+function verifyItems() {
+  const out = [];
+  META.forEach(m => { const d = m.d; if (!d) return;
+    const has = s => /\bVERIFY\b/.test(String(s || ""));
+    const strip = s => String(s).replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+    d.objectives.forEach(o => { if (has(o)) out.push([m, "Objective", strip(o)]); });
+    d.lessons.forEach((l, i) => l.blocks.forEach(b => { const t = b.p || b.pearl || b.trap || b.key || b.h || (b.ul || b.ol || []).join(" · ") || (b.tbl ? b.tbl.rows.map(r => r.join(" | ")).join(" / ") : ""); if (has(t)) out.push([m, `Lesson ${i + 1}`, strip(t)]); }));
+    (d.numbers || []).forEach(s => s.rows.forEach(r => { if (r.some(has)) out.push([m, `Numbers · ${strip(s.h)}`, strip(r.join(" | "))]); }));
+    d.cards.forEach(c => { if (c.verify || has(c.front) || has(c.back)) out.push([m, `Card ${c.id}`, strip(c.front + " → " + c.back)]); });
+    d.questions.forEach(q => { if (q.verify || has(q.stem) || has(q.explanation) || q.choices.some(has)) out.push([m, `Question ${q.id}`, strip(q.stem)]); });
+  });
+  return out;
+}
+let msg = "", msgBad = false;
+function renderProgress() {
+  const vi = verifyItems();
+  $("#vProg").innerHTML = `<div class="vhead"><h2>Progress</h2><p>Saved on this device. Export a file to keep a backup or to move your progress to your iPhone or Mac.</p></div>
+  <div class="pgrid">
+  <section class="panel"><h3>Tiers</h3>${tbl({head:["Tier", "Best mastery", "Attempts", "Practice (last try)"], rows:META.map(m => {
+    const pr = P.practice[m.id] || {}, k = Object.keys(pr), r = k.filter(x => pr[x] === 1).length;
+    return [`${m.lv} · ${esc(m.title)}`, P.mastery[m.id] !== undefined ? `${pct(best(m.id))}${mastered(m.id) ? " ✓" : ""}` : "—", String((P.tries[m.id] || []).length), m.d ? `${r} of ${k.length} right · ${m.d.questions.length} in bank` : "—"]; })})}
+    <label class="switch"><input type="checkbox" data-unlockall${P.unlockAll ? " checked" : ""}> Unlock every tier</label></section>
+  <section class="panel"><h3>Move or back up</h3>
+    <div class="row"><button type="button" class="tbtn primary" data-export>Export progress file</button><button type="button" class="tbtn" data-copy>Copy as text</button></div>
+    <div class="row"><label class="tbtn" style="cursor:pointer">Import a file<input type="file" accept=".json,application/json" data-import hidden></label></div>
+    <p class="muted" style="font-size:13.5px">Or paste exported text here:</p><textarea id="paste" aria-label="Paste exported progress"></textarea>
+    <div class="row"><button type="button" class="tbtn" data-paste>Import pasted text</button></div>
+    <p class="msg${msgBad ? " bad" : ""}" id="msg" aria-live="polite">${esc(msg)}</p>
+    <p class="muted" style="font-size:13.5px">Importing replaces the progress on this device.</p>
+    <div class="row"><button type="button" class="tbtn" data-reset>Reset all progress</button></div></section>
+  <section class="panel" style="grid-column:1/-1"><h3>Still to verify (${vi.length})</h3><p class="muted">Every value or criterion marked <span class="vfy">VERIFY</span> in the tiers written so far. Check each against the reference, then delete the word VERIFY in the tier file.</p>
+    ${vi.length ? `<ol class="vlist">${vi.map(([m, where, t]) => `<li><span class="src">Tier ${m.lv} · ${esc(where)}</span>${esc(t.length > 260 ? t.slice(0, 260) + "…" : t)}</li>`).join("")}</ol>` : "<p>Nothing marked.</p>"}</section>
+  ${PROBLEMS.length ? `<section class="panel" style="grid-column:1/-1;border-color:var(--lesion)"><h3>Problems in the tier files (${PROBLEMS.length})</h3><p class="muted">These questions are skipped until fixed.</p><ul class="vlist">${PROBLEMS.map(p => `<li>${esc(p)}</li>`).join("")}</ul></section>` : ""}
+  </div>`;
+  msg = ""; msgBad = false;
+}
+function exportText() { return JSON.stringify({app:"mechvent", exported:new Date().toISOString(), progress:P}); }
+function importText(txt) {
+  let o; try { o = JSON.parse(txt); } catch (e) { return "That isn't a progress file (not valid JSON)."; }
+  const p = o && o.progress ? o.progress : o;
+  if (!p || typeof p !== "object" || typeof p.mastery !== "object" || typeof p.srs !== "object") return "That file doesn't look like Mechanical Ventilation progress.";
+  if (!confirm(`Replace the progress on this device with the one exported ${o.exported ? new Date(o.exported).toLocaleString() : "earlier"}?`)) return "";
+  P = Object.assign(blank(), p); save(); DK = null; MS = null;
+  return null;
+}
+
+/* ---------- Quiz Bee mode ---------- */
+/* Rounds as in a quiz bee: timed multiple choice (Easy 15 s, Average 30 s, Difficult 45 s), Clincher (type the answer),
+   and a Misses round. Questions come from the tiers you pick; ones you missed are drawn more often, and every answer
+   updates the same spaced-repetition schedule as the flashcards. */
+const ROUNDS = {
+  easy:{name:"Easy", secs:15, diff:"easy", blurb:"Recall: names, numbers, definitions"},
+  average:{name:"Average", secs:30, diff:"average", blurb:"One step of reasoning"},
+  difficult:{name:"Difficult", secs:45, diff:"difficult", blurb:"Tracings and cases"},
+  clincher:{name:"Clincher", secs:30, clincher:true, blurb:"No choices: type the answer"},
+  misses:{name:"My misses", secs:30, misses:true, blurb:"Questions you got wrong and haven't mastered yet"}
+};
+let BS = null; // live session
+let beeCfg = null; // setup choices this visit
+const beeData = () => (P.bee || (P.bee = {sessions:[], best:0, topics:{}}));
+const strip = s => String(s).replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, " ");
+const norm = s => strip(s).toLowerCase().replace(/[’'`]/g, "").replace(/[^a-z0-9µ.%+]+/g, " ").replace(/\b(the|a|an)\b/g, " ").replace(/\s+/g, " ").trim();
+function lev(a, b) { const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let prev = Array.from({length:n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; } return prev[n]; }
+const clinchable = q => { const a = strip(q.choices[q.ai]); return a.length <= 48 && !/\b(NOT|statement|all of|none of)\b/i.test(q.stem) && !/^(yes|no)\b/i.test(a); };
+function accepts(q) { return [q.choices[q.ai]].concat(q.accept || []).map(norm).filter(Boolean); }
+function judge(q, typed) {
+  const t = norm(typed); if (!t) return false;
+  const words = x => x.split(" ").filter(w => w.length > 2 && !/^(and|or|of|with|for|the)$/.test(w));
+  const overlap = (t, a) => { const tw = words(t), aw = words(a); return tw.length >= 2 && tw.every(w => aw.some(v => v === w || lev(v, w) <= 1)) && tw.length >= aw.length * 0.5; };
+  return accepts(q).some(a => t === a || (a.includes(t) && t.length >= Math.max(4, a.length * 0.6)) || lev(t, a) <= Math.max(1, Math.floor(a.length * 0.15)) || overlap(t, a));
+}
+function beePool(cfg) {
+  const lv = META.filter(m => m.d && cfg.levels.includes(m.id));
+  let qs = [].concat(...lv.map(m => m.d.questions.map(q => Object.assign({lv:m}, {q}))));
+  const r = ROUNDS[cfg.round];
+  if (r.diff) qs = qs.filter(x => x.q.difficulty === r.diff);
+  if (r.clincher) qs = qs.filter(x => clinchable(x.q));
+  if (r.misses) qs = qs.filter(x => { const s = P.srs["q:" + x.q.id]; return s && s.x > 0 && s.b <= 2; });
+  if (cfg.topic) qs = qs.filter(x => x.lv.id + "|" + (x.q.topic || "") === cfg.topic);
+  return qs;
+}
+function weight(q) { const s = P.srs["q:" + q.id]; if (!s) return 1.5; if (s.b <= 1) return 6; if (s.b === 2) return 3; return isDue("q:" + q.id) ? 2 : 1; }
+function pick(pool, n) { const a = pool.slice(), out = []; while (out.length < n && a.length) { const tot = a.reduce((t, x) => t + weight(x.q), 0); let r = Math.random() * tot, i = 0; for (; i < a.length - 1; i++) { r -= weight(a[i].q); if (r <= 0) break; } out.push(a.splice(i, 1)[0]); } return out; }
+
+/* sound: generated in the page, no files */
+let AC = null;
+function audio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { AC = null; } return AC; }
+function tone(freq, dur, type, vol, when) { const a = audio(); if (!a || !beeCfg || !beeCfg.sound) return; try {
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (when || 0); o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.05); } catch (e) {} }
+const sndRight = () => { tone(880, 0.18, "sine", 0.25); tone(1320, 0.28, "sine", 0.25, 0.12); };
+const sndWrong = () => tone(150, 0.55, "square", 0.12);
+const sndTick = () => tone(1000, 0.05, "sine", 0.06);
+
+function beeStop() { if (BS && BS.timer) { clearInterval(BS.timer); BS.timer = null; } }
+function startBee(cfg) {
+  beeStop();
+  const pool = beePool(cfg);
+  if (!pool.length) { BS = null; beeMsg = "No questions match: pick more tiers or another round."; renderBee(); return; }
+  audio();
+  BS = {cfg, items:pick(pool, cfg.n), i:0, score:0, streak:0, best:0, log:[], phase:"ask", left:ROUNDS[cfg.round].secs, timer:null};
+  renderBee(); tick();
+}
+function tick() {
+  beeStop(); if (!BS || BS.phase !== "ask") return;
+  const total = ROUNDS[BS.cfg.round].secs, t0 = Date.now(), start = BS.left;
+  BS.timer = setInterval(() => {
+    const left = Math.max(0, start - (Date.now() - t0) / 1000), whole = Math.ceil(left);
+    if (whole !== Math.ceil(BS.left) && whole <= 5 && whole > 0) sndTick();
+    BS.left = left;
+    const bar = $("#beebar"), num = $("#beesec");
+    if (bar) bar.style.width = (left / total * 100) + "%"; if (num) num.textContent = whole;
+    if (left <= 0) beeAnswer(null, true);
+  }, 100);
+}
+function beeAnswer(choice, timeout) {
+  if (!BS || BS.phase !== "ask") return;
+  beeStop();
+  const it = BS.items[BS.i], q = it.q, cl = ROUNDS[BS.cfg.round].clincher;
+  let typed = "", ok;
+  if (cl) { typed = timeout ? (($("#beetype") || {}).value || "") : choice; ok = judge(q, typed); }
+  else ok = !timeout && choice === q.ai;
+  BS.phase = "shown"; BS.prevStreak = BS.streak;
+  BS.cur = {choice, typed, ok, timeout:!!timeout && !(cl && typed)};
+  recordBee(it, ok);
+  ok ? sndRight() : sndWrong();
+  renderBee();
+}
+function recordBee(it, ok) {
+  const q = it.q, B = beeData(), k = it.lv.id + "|" + (q.topic || "General");
+  rate("q:" + q.id, ok);
+  const t = B.topics[k] || (B.topics[k] = {a:0, r:0}); t.a++; if (ok) t.r++;
+  if (ok) { BS.score++; BS.streak++; BS.best = Math.max(BS.best, BS.streak); B.best = Math.max(B.best || 0, BS.streak); } else BS.streak = 0;
+  BS.log.push({id:q.id, ok});
+  save();
+}
+function overrideBee() { // the judge (you) accepts a typed answer the checker missed
+  if (!BS || !BS.cur || BS.cur.ok) return;
+  const it = BS.items[BS.i], B = beeData(), k = it.lv.id + "|" + (it.q.topic || "General");
+  BS.cur.ok = true; BS.log[BS.log.length - 1].ok = true; BS.score++; BS.streak = (BS.prevStreak || 0) + 1; BS.best = Math.max(BS.best, BS.streak);
+  B.topics[k].r++; rate("q:" + it.q.id, true); save(); renderBee();
+}
+function nextBee() {
+  if (!BS) return;
+  if (BS.i + 1 >= BS.items.length) {
+    BS.phase = "done"; beeStop();
+    const B = beeData(); B.sessions.push({t:Date.now(), round:BS.cfg.round, n:BS.items.length, right:BS.score, best:BS.best}); if (B.sessions.length > 200) B.sessions.shift(); save();
+  } else { BS.i++; BS.phase = "ask"; BS.cur = null; BS.left = ROUNDS[BS.cfg.round].secs; }
+  renderBee(); if (BS.phase === "ask") { tick(); const t = $("#beetype"); if (t) t.focus(); }
+}
+let beeMsg = "";
+function weakest() {
+  return Object.entries(beeData().topics).filter(([, v]) => v.a >= 3).map(([k, v]) => ({k, a:v.a, acc:v.r / v.a})).sort((x, y) => x.acc - y.acc).slice(0, 6);
+}
+function setupHTML() {
+  const open = openLevels(), cfg = beeCfg || (beeCfg = {round:"average", levels:open.map(m => m.id), n:15, sound:true});
+  cfg.levels = cfg.levels.filter(id => open.some(m => m.id === id)); if (!cfg.levels.length) cfg.levels = open.map(m => m.id);
+  const B = beeData(), w = weakest(), misses = [].concat(...open.map(m => m.d.questions.filter(q => { const s = P.srs["q:" + q.id]; return s && s.x > 0 && s.b <= 2; }))).length;
+  const avail = beePool(cfg).length;
+  return `<div class="vhead"><h2>Quiz Bee</h2><p>Rounds like the real thing, with a countdown and a buzzer. Questions come from the tiers you pick; ones you've missed come back more often.</p></div>
+  <div class="pgrid">
+  <section class="panel"><h3>Round</h3><div class="beerounds">${Object.entries(ROUNDS).map(([k, r]) => `<button type="button" class="beeround" data-bround="${k}" aria-pressed="${cfg.round === k}"><b>${r.name}</b><span>${r.misses ? `${misses} waiting` : `${r.secs} s`} · ${r.blurb}</span></button>`).join("")}</div>
+    <div class="row"><span class="lab">Questions</span><div class="seg" role="group" aria-label="Number of questions">${[10, 15, 20, 30].map(n => `<button type="button" data-bn="${n}" aria-pressed="${cfg.n === n}">${n}</button>`).join("")}</div>
+    <label class="switch"><input type="checkbox" data-bsound${cfg.sound ? " checked" : ""}> Sound</label></div></section>
+  <section class="panel"><h3>Tiers</h3><p class="muted" style="font-size:13.5px">Only unlocked tiers can be picked.</p>
+    <div class="beelv">${META.filter(m => m.d).map(m => { const ok = unlocked(m); return `<label class="beechk${ok ? "" : " off"}"><input type="checkbox" data-blv="${m.id}"${cfg.levels.includes(m.id) ? " checked" : ""}${ok ? "" : " disabled"}> ${m.lv} · ${esc(m.title)}</label>`; }).join("")}</div>
+    <div class="row"><button type="button" class="tbtn" data-ball>All unlocked</button><button type="button" class="tbtn" data-bnone>None</button></div></section>
+  </div>
+  ${cfg.topic ? `<p class="beetopic">Drilling one topic: <b>${esc(cfg.topic.replace("|", " · "))}</b> <button type="button" class="tbtn" data-btopic="">Clear</button></p>` : ""}
+  <div class="banner pass"><span><b>${avail} question${avail === 1 ? "" : "s"} available</b>${beeMsg ? ` · <span style="color:var(--lesion)">${esc(beeMsg)}</span>` : ""}</span><button type="button" class="tbtn primary big" data-bstart${avail ? "" : " disabled"}>Start the ${ROUNDS[cfg.round].name} round</button></div>
+  <div class="pgrid">
+  <section class="panel"><h3>Your record</h3><p>${B.sessions.length} round${B.sessions.length === 1 ? "" : "s"} played · best streak <b>${B.best || 0}</b></p>
+    ${B.sessions.length ? tbl({head:["When", "Round", "Score"], rows:B.sessions.slice(-6).reverse().map(s => [new Date(s.t).toLocaleDateString(), esc(ROUNDS[s.round] ? ROUNDS[s.round].name : s.round), `${s.right}/${s.n} (${pct(s.right / s.n)})`])}) : ""}
+    <div class="row"><a class="tbtn" href="#review/misses">Review my misses as flashcards</a></div></section>
+  <section class="panel"><h3>Weakest topics</h3>${w.length ? `<ul class="vlist">${w.map(x => `<li><span class="src">${pct(x.acc)} of ${x.a}</span>${esc(x.k.replace("|", " · "))} <button type="button" class="tbtn" data-btopic="${esc(x.k)}">Drill</button></li>`).join("")}</ul>` : `<p class="muted">Play a few rounds: topics show here after three attempts each.</p>`}</section>
+  </div>`;
+}
+function playHTML() {
+  const it = BS.items[BS.i], q = it.q, r = ROUNDS[BS.cfg.round], shown = BS.phase === "shown", c = BS.cur || {};
+  const head = `<div class="beehead"><span class="chip go">${r.name}</span><span>Question ${BS.i + 1} of ${BS.items.length}</span><span>Score <b>${BS.score}</b></span><span>Streak <b>${BS.streak}</b>${BS.best ? ` (best ${BS.best})` : ""}</span><button type="button" class="tbtn" data-bquit>End round</button></div>
+  <div class="beetimer"><i id="beebar" style="width:${shown ? 0 : BS.left / r.secs * 100}%"></i><span id="beesec">${shown ? "" : Math.ceil(BS.left)}</span></div>`;
+  let body;
+  if (r.clincher) {
+    body = shown ? `<p class="beetyped">${c.typed ? `You answered: <b>${esc(c.typed)}</b>` : "No answer"}</p>` : `<form class="beeform" data-bform><input id="beetype" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" aria-label="Your answer"><button type="submit" class="tbtn primary">Answer</button></form>`;
+  } else {
+    body = `<div class="opts">${order(q).map((o, i) => { const cls = !shown ? "" : o === q.ai ? " right" : o === c.choice ? " wrong" : "";
+      return `<button type="button" class="opt${cls}" data-bo="${o}"${shown ? " disabled" : ""}><span class="key">${"ABCDEFG"[i]}</span> ${vfy(q.choices[o])}</button>`; }).join("")}</div>`;
+  }
+  const verdict = shown ? `<div class="banner ${c.ok ? "pass" : "fail"}"><span><b>${c.ok ? "Correct" : c.timeout ? "Time's up" : "Wrong"}</b>${!c.ok || r.clincher ? ` · Answer: ${vfy(q.choices[q.ai])}` : ""}</span><span class="hbtns">${r.clincher && !c.ok && c.typed ? `<button type="button" class="tbtn" data-bover>I was right</button>` : ""}<button type="button" class="tbtn primary" data-bnext>${BS.i + 1 >= BS.items.length ? "Finish" : "Next"} →</button></span></div>
+    <div class="qwhy"><p>${vfy(q.explanation)}</p>${q.reference ? `<p class="qref">Source: ${esc(q.reference)} · Tier ${it.lv.lv}${q.topic ? ` · ${esc(q.topic)}` : ""}</p>` : ""}</div>` : "";
+  return `<section class="panel player beeplay">${head}${figOf(q)}<p class="qt">${vfy(q.stem)}</p>${body}${verdict}</section>`;
+}
+function doneHTML() {
+  const n = BS.items.length, misses = BS.log.filter(x => !x.ok).map(x => BS.items.find(it => it.q.id === x.id));
+  return `<div class="banner ${BS.score / n >= PASS ? "pass" : "fail"}"><span><b>${BS.score} of ${n}</b> · ${pct(BS.score / n)} · best streak ${BS.best}</span><span class="hbtns"><button type="button" class="tbtn" data-bagain>Same round again</button><button type="button" class="tbtn primary" data-bsetup>Change round</button></span></div>
+  ${misses.length ? `<section class="quiz"><div class="lab">Your misses (they'll come back sooner)</div><ol class="qs">${misses.map(it => qLi(it.q, -1, "rv")).join("")}</ol></section>` : `<p>Clean sweep. Try a harder round.</p>`}`;
+}
+function renderBee() {
+  const v = $("#vBee");
+  if (!BS || BS.phase === undefined) v.innerHTML = setupHTML();
+  else if (BS.phase === "done") v.innerHTML = `<div class="vhead"><h2>Round over</h2></div>` + doneHTML();
+  else v.innerHTML = playHTML();
+  beeMsg = "";
+  if (BS && BS.phase === "ask") { const t = $("#beetype"); if (t) setTimeout(() => t.focus(), 30); }
+}
+document.addEventListener("click", e => {
+  const t = e.target; if (!t.closest || !t.closest("#vBee")) return;
+  const r = t.closest("[data-bround]"); if (r) { beeCfg.round = r.dataset.bround; renderBee(); return; }
+  const n = t.closest("[data-bn]"); if (n) { beeCfg.n = +n.dataset.bn; renderBee(); return; }
+  if (t.closest("[data-ball]")) { beeCfg.levels = openLevels().map(m => m.id); renderBee(); return; }
+  if (t.closest("[data-bnone]")) { beeCfg.levels = []; renderBee(); return; }
+  const tp = t.closest("[data-btopic]"); if (tp) { beeCfg.topic = tp.dataset.btopic || null; if (beeCfg.topic) { const id = beeCfg.topic.split("|")[0]; if (!beeCfg.levels.includes(id)) beeCfg.levels.push(id); beeCfg.round = "average"; ["easy", "average", "difficult"].some(k => { beeCfg.round = k; return beePool(beeCfg).length; }) || (beeCfg.round = "average"); } renderBee(); return; }
+  if (t.closest("[data-bstart]") || t.closest("[data-bagain]")) { startBee(Object.assign({}, beeCfg)); return; }
+  if (t.closest("[data-bsetup]") || t.closest("[data-bquit]")) { beeStop(); BS = null; renderBee(); return; }
+  const o = t.closest("[data-bo]"); if (o && !o.disabled) { beeAnswer(+o.dataset.bo); return; }
+  if (t.closest("[data-bnext]")) { nextBee(); return; }
+  if (t.closest("[data-bover]")) { overrideBee(); return; }
+});
+document.addEventListener("change", e => {
+  if (!e.target.closest || !e.target.closest("#vBee")) return;
+  const l = e.target.closest("[data-blv]"); if (l) { const id = l.dataset.blv; beeCfg.levels = l.checked ? beeCfg.levels.concat(id) : beeCfg.levels.filter(x => x !== id); renderBee(); return; }
+  if (e.target.closest("[data-bsound]")) { beeCfg.sound = e.target.checked; if (beeCfg.sound) { audio(); sndRight(); } }
+});
+document.addEventListener("submit", e => {
+  const f = e.target.closest && e.target.closest("[data-bform]"); if (!f) return;
+  e.preventDefault(); beeAnswer(($("#beetype") || {}).value || "");
+});
+document.addEventListener("keydown", e => {
+  if (!BS || $("[data-view=bee]").hidden || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (BS.phase === "ask" && !ROUNDS[BS.cfg.round].clincher) { const i = "abcdefg".indexOf(e.key.toLowerCase()), j = "1234567".indexOf(e.key), k = i >= 0 ? i : j; const btns = $$("[data-bo]"); if (k >= 0 && btns[k]) { e.preventDefault(); beeAnswer(+btns[k].dataset.bo); } }
+  else if (BS.phase === "shown" && e.key === "Enter") { e.preventDefault(); nextBee(); }
+});
+
+/* ---------- events ---------- */
+let resetArm = 0;
+document.addEventListener("click", e => {
+  const t = e.target;
+  const ee = t.closest("[data-eeg]");
+  if (ee && EMBED) { try { window.top.location.hash = "#/neurology/eeg/" + ee.dataset.eeg; e.preventDefault(); e.stopPropagation(); return; } catch (err) { /* open it here instead */ } }
+  const j = t.closest("[data-jump]"); if (j) { const h = document.getElementById(j.dataset.jump); if (h) h.scrollIntoView({behavior:"smooth", block:"start"}); return; }
+  if (t.closest("[data-unlockbtn]")) { P.unlockAll = true; save(); route(); return; }
+  if (t.closest("[data-flip]")) { if (DK) { DK.flip = !DK.flip; refreshCard(); } return; }
+  const rt = t.closest("[data-rate]"); if (rt) { rateCard(rt.dataset.rate === "1"); return; }
+  const dk = t.closest("[data-deck]"); if (dk && DK) { startDeck(DK.id, dk.dataset.deck); route(); return; }
+  const po = t.closest("[data-pq]"); if (po && !po.disabled) { answerPractice(po); return; }
+  const pf = t.closest("[data-pf]"); if (pf) { PF[P.last] = pf.dataset.pf; route(true); return; }
+  if (t.closest("[data-preset]")) { delete PA[P.last]; route(true); return; }
+  if (t.closest("[data-mstart]") || t.closest("[data-mretry]")) {
+    const m = MBY[P.last]; MS = {lvl:m.id, qs:shuffle(m.d.questions).slice(0, MQ), i:0, picks:[], sel:null, done:false}; route(); return;
+  }
+  const mq = t.closest("[data-mq]"); if (mq && MS && !MS.done) { MS.sel = +mq.dataset.o; $("#lesson").querySelector("#mplayer").outerHTML = masteryQ(MBY[MS.lvl]); return; }
+  if (t.closest("[data-mnext]") && MS && MS.sel !== null) {
+    const m = MBY[MS.lvl]; MS.picks.push(MS.sel); MS.sel = null; MS.i++;
+    if (MS.i >= MS.qs.length) { finishMastery(m); $("#rail").innerHTML = railHTML(m.id); route(); } else { $("#mplayer").outerHTML = masteryQ(m); }
+    return;
+  }
+  if (t.closest("[data-mquit]")) { MS = null; route(); return; }
+  if (t.closest("[data-export]")) {
+    try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([exportText()], {type:"application/json"}));
+      a.download = `mechvent-progress-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); setMsg("Exported. Check your Downloads (or Files on iPhone)."); }
+    catch (err) { setMsg("Couldn't save a file here. Use Copy as text instead.", true); }
+    return;
+  }
+  if (t.closest("[data-copy]")) {
+    const txt = exportText();
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => setMsg("Copied. Paste it on the other device."), () => { const ta = $("#paste"); ta.value = txt; ta.select(); setMsg("Couldn't copy automatically: the text is in the box, copy it from there.", true); });
+    return;
+  }
+  if (t.closest("[data-paste]")) { const r = importText($("#paste").value.trim()); if (r === null) { msg = "Progress imported."; route(); } else if (r) setMsg(r, true); return; }
+  if (t.closest("[data-reset]")) {
+    const b = t.closest("[data-reset]");
+    if (Date.now() - resetArm < 4000) { P = blank(); save(); DK = null; MS = null; msg = "All progress erased."; route(); return; }
+    resetArm = Date.now(); b.textContent = "Tap again to erase everything"; setTimeout(() => { if (b.isConnected) b.textContent = "Reset all progress"; }, 4000); return;
+  }
+});
+function setMsg(s, bad) { const m = $("#msg"); if (m) { m.textContent = s; m.classList.toggle("bad", !!bad); } }
+document.addEventListener("change", e => {
+  const u = e.target.closest("[data-unlockall]"); if (u) { P.unlockAll = u.checked; save(); route(true); return; }
+  const f = e.target.closest("[data-import]");
+  if (f && f.files && f.files[0]) { const rd = new FileReader(); rd.onload = () => { const r = importText(String(rd.result)); if (r === null) { msg = "Progress imported."; route(); } else if (r) setMsg(r, true); }; rd.readAsText(f.files[0]); f.value = ""; }
+});
+document.addEventListener("keydown", e => {
+  if (!DK || !$("#fcwrap") || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.target.tagName === "BUTTON" && !e.target.closest("[data-flip]")) return; // let Space and Enter press that button
+  if (e.key === " " || (e.key === "Enter" && e.target.closest("[data-flip]"))) { e.preventDefault(); DK.flip = !DK.flip; refreshCard(); }
+  else if (DK.flip && e.key === "ArrowRight") rateCard(true);
+  else if (DK.flip && e.key === "ArrowLeft") rateCard(false);
+});
+
+/* ---------- Simulator: the lung model in mv-svg.js, driven by sliders ---------- */
+const PATIENTS = {
+  normal:{name:"Normal lungs (post-op, no effort)", R:8, Rexp:8, C:55, amp:0, rate:14, nti:1.0},
+  ards:{name:"Moderate ARDS", R:10, Rexp:10, C:28, amp:0, rate:24, nti:0.8},
+  sards:{name:"Severe ARDS", R:12, Rexp:12, C:16, amp:0, rate:28, nti:0.7},
+  copd:{name:"COPD exacerbation", R:18, Rexp:20, fl:2, C:75, amp:0, rate:20, nti:0.8},
+  asthma:{name:"Status asthmaticus", R:30, Rexp:30, fl:2.5, C:50, amp:0, rate:24, nti:0.8},
+  kink:{name:"Kinked or bitten tube", R:45, Rexp:45, C:55, amp:0, rate:14, nti:1.0},
+  mainstem:{name:"Right mainstem intubation", R:14, Rexp:14, C:26, amp:0, rate:14, nti:1.0},
+  ptx:{name:"Tension pneumothorax", R:11, Rexp:11, C:14, amp:0, rate:14, nti:1.0},
+  obese:{name:"Obesity, BMI 50", R:12, Rexp:12, C:32, amp:0, rate:16, nti:1.0},
+  hungry:{name:"Air hunger (metabolic acidosis)", R:8, Rexp:8, C:50, amp:12, rate:30, nti:0.9},
+  weak:{name:"Weaning: weak, rapid shallow", R:12, Rexp:12, C:30, amp:4, rate:32, nti:0.6},
+  ready:{name:"Ready to wean", R:8, Rexp:8, C:55, amp:6, rate:16, nti:1.1}
+};
+const CTRL = {vt:["Tidal volume", "mL", 200, 900, 10], rr:["Set rate", "/min", 4, 40, 1], peep:["PEEP", "cmH₂O", 0, 24, 1], flow:["Peak inspiratory flow", "L/min", 20, 120, 5],
+  pause:["Inspiratory pause", "s", 0, 1, 0.1], pinsp:["Inspiratory pressure above PEEP", "cmH₂O", 4, 40, 1], ti:["Inspiratory time", "s", 0.4, 3, 0.1], rise:["Rise time", "s", 0.05, 0.4, 0.05],
+  ps:["Pressure support", "cmH₂O", 0, 25, 1], ets:["Cycle-off (ETS)", "% of peak flow", 5, 70, 5], trig:["Flow trigger", "L/min", 0.5, 10, 0.5],
+  phigh:["P high", "cmH₂O", 10, 35, 1], plow:["P low", "cmH₂O", 0, 10, 1], thigh:["T high", "s", 2, 8, 0.5], tlow:["T low", "s", 0.2, 1.5, 0.1],
+  R:["Inspiratory resistance", "cmH₂O/L/s", 3, 60, 1], Rexp:["Expiratory resistance", "cmH₂O/L/s", 3, 60, 1], C:["Compliance", "mL/cmH₂O", 8, 100, 1],
+  amp:["Patient effort (Pmus)", "cmH₂O", 0, 20, 1], rate:["Patient's own rate", "/min", 6, 45, 1], nti:["Patient's inspiratory time", "s", 0.4, 2, 0.1], ht:["Height", "cm", 140, 210, 1]};
+const MODEC = {VC:["vt", "rr", "flow", "pattern", "pause", "peep", "trig"], PC:["pinsp", "ti", "rr", "rise", "peep", "trig"], PRVC:["vt", "ti", "rr", "peep", "trig"],
+  SIMV:["vt", "rr", "flow", "ps", "peep", "trig"], PS:["ps", "peep", "ets", "trig"], CPAP:["peep"], APRV:["phigh", "plow", "thigh", "tlow"]};
+const MODEN = {VC:"AC volume control", PC:"AC pressure control", PRVC:"PRVC / VC+", SIMV:"SIMV (VC) + PS", PS:"Pressure support", CPAP:"CPAP", APRV:"APRV"};
+const SM = Object.assign({mode:"VC", vt:450, rr:16, peep:5, flow:60, pattern:"square", pause:0, pinsp:15, ti:1.0, rise:0.1, ps:10, ets:25, trig:2,
+  phigh:28, plow:0, thigh:4.5, tlow:0.5, pt:"normal", ht:170, sex:"M", mystery:false, reveal:false}, PATIENTS.normal);
+function pbw(ht, sex) { return (sex === "F" ? 45.5 : 50) + 0.91 * (ht - 152.4); }
+function slider(k) {
+  const c = CTRL[k], v = SM[k];
+  return `<div class="sl"><label for="sl-${k}">${c[0]}</label><output id="so-${k}">${v} <span class="muted">${c[1]}</span></output><input type="range" id="sl-${k}" data-sk="${k}" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${v}"></div>`;
+}
+function renderSim() {
+  const hide = SM.mystery && !SM.reveal;
+  $("#vSim").innerHTML = `<div class="vhead"><h2>Ventilator simulator</h2><p>A single-compartment lung (the equation of motion) with optional patient effort. Change the settings or the patient and watch the pressures, flows, loops and alarms respond. Mystery mode hides the patient: work out what's wrong from the screen. Mechanics only: oxygenation and blood gases are not modelled.</p></div>
+  <div class="simg">
+    <div class="panel ctl">
+      <h3>Mode</h3><div class="seg" role="group" aria-label="Mode">${Object.keys(MODEC).map(m => `<button type="button" data-smode="${m}" aria-pressed="${SM.mode === m}">${m}</button>`).join("")}</div>
+      <div class="muted" style="font-size:13px">${MODEN[SM.mode]}</div>
+      <div id="simCtl">${MODEC[SM.mode].map(k => k === "pattern" ? `<div class="sl"><label>Flow pattern</label><span></span><div class="seg" style="grid-column:1/-1" role="group"><button type="button" data-spat="square" aria-pressed="${SM.pattern === "square"}">Square</button><button type="button" data-spat="ramp" aria-pressed="${SM.pattern === "ramp"}">Decelerating</button></div></div>` : slider(k)).join("")}</div>
+      <h3>Patient</h3>
+      <select data-spt aria-label="Patient">${hide ? `<option>Mystery patient</option>` : Object.entries(PATIENTS).map(([k, p]) => `<option value="${k}"${SM.pt === k ? " selected" : ""}>${p.name}</option>`).join("")}</select>
+      <div class="row"><button type="button" class="tbtn" data-smyst>${SM.mystery ? "New mystery patient" : "Mystery patient"}</button>${SM.mystery ? `<button type="button" class="tbtn" data-sreveal>${SM.reveal ? "Hide" : "Reveal"}</button>` : ""}</div>
+      ${hide ? `<p class="muted" style="font-size:13.5px">Patient hidden. Use an inspiratory hold (VC, pause 0.5 s) and the waveforms to diagnose it.</p>` : ["R", "Rexp", "C", "amp", "rate", "nti"].map(slider).join("")}
+      <h3>Size</h3>${slider("ht")}<div class="seg" role="group" aria-label="Sex"><button type="button" data-ssex="M" aria-pressed="${SM.sex === "M"}">Male</button><button type="button" data-ssex="F" aria-pressed="${SM.sex === "F"}">Female</button></div>
+    </div>
+    <div id="simOut"></div>
+  </div>`;
+  drawSim();
+}
+let simQ = false;
+function drawSim() {
+  simQ = false;
+  const o = {mode:SM.mode, vt:SM.vt / 1000, rr:SM.rr, peep:SM.mode === "APRV" ? SM.plow : SM.peep, flow:SM.flow, pattern:SM.pattern, pause:SM.mode === "VC" ? SM.pause : 0,
+    pinsp:SM.pinsp, ti:SM.ti, rise:SM.rise, ps:SM.ps, ets:SM.ets, trig:SM.trig, phigh:SM.phigh, thigh:SM.thigh, tlow:SM.tlow,
+    R:SM.R, Rexp:SM.Rexp, fl:SM.fl || 0, C:SM.C, eff:SM.amp > 0 ? {amp:SM.amp, rate:SM.rate, ti:SM.nti, off:0.4} : null, dur:24};
+  const s = SIM.sim(o), m = SIM.metrics(s), out = $("#simOut"); if (!out) return;
+  const w = pbw(SM.ht, SM.sex), flags = [];
+  if (!m || s.breaths.filter(b => b.start > 8).length < 1) {
+    out.innerHTML = `<ul class="flags"><li><b>Apnea alarm.</b> No breaths: in ${SM.mode} every breath has to be started by the patient, and this patient isn't breathing. Add patient effort or choose a mode with a set rate.</li></ul><figure class="panel dg"><div class="dgw">${SIM.plot([{s, t0:12, t1:24}], {})}</div></figure>`;
+    return;
+  }
+  const kg = m.vt / w, setRate = /^(VC|PC|PRVC|SIMV)$/.test(SM.mode) ? SM.rr : SM.mode === "APRV" ? 60 / (SM.thigh + SM.tlow) : 0;
+  const k = (lab, v, u, cls) => `<div class="panel kpi${cls ? " " + cls : ""}"><div class="k">${lab}</div><div class="v">${v}</div><div class="u">${u}</div></div>`;
+  const r1 = x => Math.round(x * 10) / 10, r0 = x => Math.round(x);
+  if (m.ppeak > 40) flags.push(["", `<b>High peak pressure</b> (${r0(m.ppeak)}). Do an inspiratory hold: is the plateau high too?`]);
+  if (m.pplat > 30) flags.push(["", `<b>Plateau ${r0(m.pplat)} > 30.</b> Over the lung-protective limit: lower V<sub>T</sub> (toward 4–6 mL/kg).`]);
+  if (m.dp > 15) flags.push(["", `<b>Driving pressure ${r0(m.dp)} > 15.</b> Associated with higher mortality in ARDS: smaller V<sub>T</sub>, or try PEEP to see if it falls.`]);
+  if (m.auto >= 2) flags.push(["", `<b>Auto-PEEP ${r1(m.auto)} cmH₂O.</b> Expiratory flow doesn't reach zero: lower the rate or V<sub>T</sub>, shorten T<sub>I</sub>, treat bronchospasm.`]);
+  if (kg > 8.5) flags.push(["w", `<b>V<sub>T</sub> ${r1(kg)} mL/kg PBW.</b> Above the usual 6–8 mL/kg.`]);
+  if (kg < 4) flags.push(["w", `<b>V<sub>T</sub> ${r1(kg)} mL/kg PBW.</b> Very small: watch CO₂ and dead space.`]);
+  if (m.ve < 4) flags.push(["", `<b>Low minute ventilation</b> (${r1(m.ve)} L/min).`]);
+  if (m.ve > 15) flags.push(["w", `<b>High minute ventilation</b> (${r1(m.ve)} L/min): appropriate only if the patient needs it (metabolic acidosis); watch for auto-PEEP.`]);
+  if (m.rate > 35) flags.push(["", `<b>High respiratory rate</b> (${r0(m.rate)}).`]);
+  if (SM.amp > 0 && SM.mode !== "APRV" && SM.mode !== "CPAP" && m.rate < Math.max(setRate, SM.rate) - 3) flags.push(["", `<b>Missed efforts.</b> The patient makes ${SM.rate} efforts a minute but only ${r0(m.rate)} breaths are delivered: ineffective triggering (auto-PEEP, weak effort, insensitive trigger).`]);
+  if (m.rate > Math.max(setRate, SM.amp > 0 ? SM.rate : 0) + 4) flags.push(["", `<b>More breaths (${r0(m.rate)}) than the patient's efforts or the set rate:</b> double triggering or auto-triggering.`]);
+  if (m.mp > 17) flags.push(["w", `<b>Mechanical power ${r1(m.mp)} J/min</b> (> about 17 is associated with harm).`]);
+  if (m.ie < 1 && SM.mode !== "APRV") flags.push(["w", `<b>Inverse I:E</b> (1:${r1(m.ie)}): expiration shorter than inspiration.`]);
+  if (!flags.length) flags.push(["ok", "No alarms. Pressures and volumes are in the lung-protective range."]);
+  let lb = -1; s.breaths.forEach((b, i) => { if (s.breaths[i + 1] && b.start > 8) lb = i; });
+  out.innerHTML = `<div class="kpis">
+    ${k("Ppeak", r0(m.ppeak), "cmH₂O", m.ppeak > 40 ? "bad" : m.ppeak > 35 ? "warn" : "")}
+    ${k("Pplat", r0(m.pplat), "cmH₂O (hold)", m.pplat > 30 ? "bad" : m.pplat > 27 ? "warn" : "")}
+    ${k("Driving P", r0(m.dp), "Pplat − total PEEP", m.dp > 15 ? "bad" : m.dp > 13 ? "warn" : "")}
+    ${k("Total PEEP", r1(m.totalPeep), `auto-PEEP ${r1(m.auto)}`, m.auto >= 2 ? "bad" : m.auto >= 1 ? "warn" : "")}
+    ${k("V<sub>T</sub> exhaled", r0(m.vte), `${r1(kg)} mL/kg PBW`, kg > 8.5 || kg < 4 ? "warn" : "")}
+    ${k("Rate", r0(m.rate), setRate ? `set ${r0(setRate)}` : "all patient", m.rate > 35 ? "bad" : "")}
+    ${k("V̇E", r1(m.ve), "L/min", m.ve < 4 ? "bad" : m.ve > 15 ? "warn" : "")}
+    ${k("I:E", "1:" + r1(m.ie), `T<sub>I</sub> ${r1(m.ti * 10) / 10} s`, m.ie < 1 && SM.mode !== "APRV" ? "warn" : "")}
+    ${k("Cstat", r0(m.cst), "mL/cmH₂O", m.cst < 30 ? "warn" : "")}
+    ${k("Raw", m.raw == null ? "—" : r0(m.raw), m.raw == null ? "VC square flow only" : "cmH₂O/L/s", m.raw > 20 ? "warn" : "")}
+    ${k("τ (R×C)", r1(m.tau * 100) / 100, `s · 3τ = ${r1(3 * m.tau)} s`, "")}
+    ${k("Mech power", r1(m.mp), "J/min", m.mp > 17 ? "warn" : "")}
+  </div>
+  <ul class="flags">${flags.map(f => `<li class="${f[0]}">${f[1]}</li>`).join("")}</ul>
+  <figure class="panel dg"><h4>Waveforms (last 16 s)</h4><div class="dgw">${SIM.plot([{s, t0:8, t1:24, lines:[{ch:"P", v:o.peep, txt:"PEEP"}]}], {})}</div></figure>
+  ${lb >= 0 ? `<figure class="panel dg"><h4>Loops (last full breath)</h4><div class="dgw">${SIM.loop([{s, b:lb, x:"P", y:"V", title:"Pressure–volume"}, {s, b:lb, x:"V", y:"F", title:"Flow–volume (inspiration up)"}])}</div></figure>` : ""}
+  <p class="muted" style="font-size:13.5px">PBW ${r1(w)} kg: 6 mL/kg = ${r0(6 * w)} mL, 8 mL/kg = ${r0(8 * w)} mL. Pplat here is the true end-inspiratory alveolar pressure, which a real ventilator shows only during an inspiratory hold.</p>`;
+}
+function queueSim() { if (!simQ) { simQ = true; requestAnimationFrame(drawSim); } }
+document.addEventListener("input", e => {
+  const r = e.target.closest && e.target.closest("[data-sk]"); if (!r) return;
+  const k = r.dataset.sk, v = +r.value; SM[k] = v;
+  const o = $("#so-" + k); if (o) o.innerHTML = `${v} <span class="muted">${CTRL[k][1]}</span>`;
+  if (["R", "Rexp", "C", "amp", "rate", "nti"].includes(k)) SM.pt = "custom";
+  queueSim();
+});
+document.addEventListener("change", e => {
+  const s = e.target.closest && e.target.closest("[data-spt]"); if (!s || !PATIENTS[s.value]) return;
+  Object.assign(SM, {fl:0}, PATIENTS[s.value], {pt:s.value}); renderSim();
+});
+document.addEventListener("click", e => {
+  const t = e.target; if (!t.closest || !t.closest("#vSim")) return;
+  const md = t.closest("[data-smode]"); if (md) { SM.mode = md.dataset.smode; renderSim(); return; }
+  const pt = t.closest("[data-spat]"); if (pt) { SM.pattern = pt.dataset.spat; renderSim(); return; }
+  const sx = t.closest("[data-ssex]"); if (sx) { SM.sex = sx.dataset.ssex; renderSim(); return; }
+  if (t.closest("[data-smyst]")) { const keys = Object.keys(PATIENTS).filter(k => k !== SM.pt); const k = keys[Math.floor(Math.random() * keys.length)]; Object.assign(SM, {fl:0}, PATIENTS[k], {pt:k, mystery:true, reveal:false}); renderSim(); return; }
+  if (t.closest("[data-sreveal]")) { SM.reveal = !SM.reveal; renderSim(); return; }
+});
+
+/* ---------- Calculators ---------- */
+const N2 = (x, d) => { if (!isFinite(x)) return "—"; const f = Math.pow(10, d == null ? 1 : d); return String(Math.round(x * f) / f); };
+const CALCS = [
+  {id:"pbw", t:"Predicted body weight and tidal volume", s:"ARDSNet formula. Use height, never actual weight.", i:[["ht", "Height (cm)", 170], ["sex", "Sex", "M", ["M", "F"]]],
+    f:v => { const w = pbw(v.ht, v.sex); return `<p>PBW <b>${N2(w)} kg</b></p><p>${[4, 5, 6, 7, 8].map(k => `${k} mL/kg = <b>${Math.round(k * w)}</b>`).join(" · ")} mL</p><p class="muted">Start 6–8 mL/kg; ARDS 6 (4–8 to keep Pplat ≤ 30).</p>`; }},
+  {id:"co2", t:"Fix the PaCO₂ (minute ventilation)", s:"PaCO₂ is inversely proportional to alveolar ventilation.", i:[["rr", "Current rate", 16], ["vt", "Current V<sub>T</sub> (mL)", 450], ["pa", "Current PaCO₂", 55], ["tg", "Target PaCO₂", 40]],
+    f:v => `<p>New rate ≈ <b>${N2(v.rr * v.pa / v.tg, 0)}</b> /min</p><p>or new V<sub>T</sub> ≈ <b>${N2(v.vt * v.pa / v.tg, 0)}</b> mL (only if Pplat and V<sub>T</sub>/kg allow)</p><p class="muted">Estimate: ignores dead space changes. Recheck the gas in 20–30 min. Watch for auto-PEEP at high rates.</p>`},
+  {id:"oxy", t:"Oxygenation: P/F, A–a gradient, FiO₂", s:"Sea level unless you change the barometric pressure.", i:[["fi", "FiO₂ (%)", 60], ["pao", "PaO₂ (mmHg)", 75], ["pac", "PaCO₂ (mmHg)", 40], ["age", "Age", 50], ["pb", "Barometric pressure", 760], ["tg", "Target PaO₂", 70]],
+    f:v => { const F = v.fi / 100, PA = F * (v.pb - 47) - v.pac / 0.8, pf = v.pao / F; const sev = pf > 300 ? "normal-ish (> 300)" : pf > 200 ? "mild ARDS range (200–300)" : pf > 100 ? "moderate ARDS range (100–200)" : "severe ARDS range (≤ 100)";
+      return `<p>P/F <b>${N2(pf, 0)}</b>: ${sev}</p><p>PAO₂ ${N2(PA, 0)} · A–a gradient <b>${N2(PA - v.pao, 0)}</b> (expected ≤ ${N2(v.age / 4 + 4, 0)})</p><p>FiO₂ to reach PaO₂ ${v.tg} ≈ <b>${N2(Math.min(100, v.fi * v.tg / v.pao), 0)}%</b> <span class="muted">(rough: shunt makes FiO₂ less effective)</span></p>`; }},
+  {id:"mech", t:"Compliance, resistance, driving pressure", s:"VC, square flow, passive patient, 0.5 s inspiratory hold.", i:[["vt", "V<sub>T</sub> (mL)", 450], ["pk", "Ppeak", 30], ["pl", "Pplat", 22], ["pe", "Total PEEP (set + auto)", 8], ["fl", "Flow (L/min)", 60]],
+    f:v => { const dp = v.pl - v.pe, cs = v.vt / dp, cd = v.vt / (v.pk - v.pe), raw = (v.pk - v.pl) / (v.fl / 60);
+      return `<p>Driving pressure <b>${N2(dp, 0)}</b> ${dp > 15 ? "<span class=\"chip bad\">> 15</span>" : "<span class=\"chip ok\">≤ 15</span>"} · Pplat ${v.pl > 30 ? "<span class=\"chip bad\">> 30</span>" : "<span class=\"chip ok\">≤ 30</span>"}</p><p>Static compliance <b>${N2(cs, 0)}</b> mL/cmH₂O <span class="muted">(normal 50–100 ventilated)</span></p><p>Dynamic compliance ${N2(cd, 0)} · Resistance <b>${N2(raw, 0)}</b> cmH₂O/L/s <span class="muted">(intubated 5–10; > 15–20 high)</span></p><p>Peak–plateau gap ${N2(v.pk - v.pl, 0)}: ${v.pk - v.pl > 10 ? "high → airway/tube resistance problem" : "normal → if pressures high, it's compliance"}</p>`; }},
+  {id:"mp", t:"Mechanical power", s:"Simplified Gattinoni equation for volume control.", i:[["rr", "Rate", 20], ["vt", "V<sub>T</sub> (mL)", 450], ["pk", "Ppeak", 30], ["pl", "Pplat", 24], ["pe", "PEEP", 10]],
+    f:v => { const mp = 0.098 * v.rr * v.vt / 1000 * (v.pk - (v.pl - v.pe) / 2); return `<p>Mechanical power <b>${N2(mp)}</b> J/min ${mp > 17 ? "<span class=\"chip bad\">> 17</span>" : "<span class=\"chip ok\">≤ 17</span>"}</p><p class="muted">0.098 × RR × V<sub>T</sub>(L) × (Ppeak − ½ ΔP). Thresholds of about 12–17 J/min have been linked with harm (VERIFY).</p>`; }},
+  {id:"rsbi", t:"RSBI (rapid shallow breathing index)", s:"Measured in the first minute of a trial on minimal support (or T-piece).", i:[["rr", "Rate", 24], ["vt", "V<sub>T</sub> (mL)", 350]],
+    f:v => { const r = v.rr / (v.vt / 1000); return `<p>RSBI <b>${N2(r, 0)}</b> breaths/min/L ${r < 105 ? "<span class=\"chip ok\">< 105: likely to succeed</span>" : "<span class=\"chip bad\">≥ 105: likely to fail</span>"}</p>`; }},
+  {id:"oi", t:"Oxygenation index and SpO₂/FiO₂", s:"OI weighs oxygenation against the airway pressure used to get it.", i:[["fi", "FiO₂ (%)", 80], ["map", "Mean airway pressure", 20], ["pao", "PaO₂", 70], ["sp", "SpO₂ (%)", 92]],
+    f:v => `<p>OI <b>${N2(v.fi * v.map / v.pao)}</b> <span class="muted">(> 16 severe; > 25–40 consider ECMO, VERIFY)</span></p><p>OSI ${N2(v.fi * v.map / v.sp)} · S/F <b>${N2(v.sp / (v.fi / 100), 0)}</b> <span class="muted">(S/F ≤ 315 with SpO₂ ≤ 97% fits ARDS in the 2023 global definition)</span></p>`},
+  {id:"win", t:"Is the PaCO₂ appropriate? (Winter's formula)", s:"For a metabolic acidosis: the expected respiratory compensation.", i:[["hco", "HCO₃⁻", 12], ["pac", "Measured PaCO₂", 32]],
+    f:v => { const e = 1.5 * v.hco + 8; return `<p>Expected PaCO₂ <b>${N2(e - 2, 0)}–${N2(e + 2, 0)}</b></p><p>${v.pac > e + 2 ? "Measured is higher: a superimposed <b>respiratory acidosis</b> (on the vent, the minute ventilation is too low)." : v.pac < e - 2 ? "Measured is lower: a superimposed <b>respiratory alkalosis</b>." : "Appropriate compensation. On the vent, keep matching this minute ventilation."}</p>`; }},
+  {id:"vr", t:"Dead space: ventilatory ratio and Vd/Vt", s:"Both rise as more ventilation is wasted (ARDS, PE, low cardiac output, high PEEP).", i:[["ve", "V̇E (L/min)", 10], ["pac", "PaCO₂", 50], ["w", "PBW (kg)", 66], ["pe", "Mixed expired PECO₂ (if known)", 20]],
+    f:v => `<p>Ventilatory ratio <b>${N2(v.ve * 1000 * v.pac / (v.w * 100 * 37.5), 2)}</b> <span class="muted">(normal ≈ 1; > 2 marked dead space)</span></p><p>Vd/Vt (Bohr–Enghoff) <b>${N2((v.pac - v.pe) / v.pac, 2)}</b> <span class="muted">(normal 0.2–0.35; ≥ 0.6 high risk)</span></p>`},
+  {id:"tau", t:"Time constant and expiratory time", s:"Will the lung empty before the next breath?", i:[["r", "Expiratory resistance (cmH₂O/L/s)", 20], ["c", "Compliance (mL/cmH₂O)", 60], ["rr", "Rate", 20], ["ti", "T<sub>I</sub> (s)", 1]],
+    f:v => { const tau = v.r * v.c / 1000, te = 60 / v.rr - v.ti; return `<p>τ = R × C = <b>${N2(tau, 2)}</b> s · 3τ (95% emptied) = ${N2(3 * tau, 1)} s · 5τ = ${N2(5 * tau, 1)} s</p><p>Available T<sub>E</sub> <b>${N2(te, 2)}</b> s (I:E 1:${N2(te / v.ti)}) ${te < 3 * tau ? "<span class=\"chip bad\">< 3τ: expect auto-PEEP</span>" : "<span class=\"chip ok\">≥ 3τ</span>"}</p>`; }},
+  {id:"map", t:"Mean airway pressure (estimate)", s:"The main driver of oxygenation, after FiO₂.", i:[["pk", "Peak / P insp total", 28], ["pe", "PEEP", 10], ["ti", "T<sub>I</sub> (s)", 1], ["rr", "Rate", 20], ["sh", "Waveform", "PC", ["PC", "VC"]]],
+    f:v => { const fr = v.ti / (60 / v.rr), m = v.sh === "PC" ? (v.pk - v.pe) * fr + v.pe : 0.5 * (v.pk - v.pe) * fr + v.pe; return `<p>Mean airway pressure ≈ <b>${N2(m)}</b> cmH₂O <span class="muted">(inspiratory fraction ${N2(fr * 100, 0)}%)</span></p>`; }},
+  {id:"rox", t:"ROX index (high-flow nasal cannula)", s:"Predicts whether HFNC will avoid intubation.", i:[["sp", "SpO₂ (%)", 93], ["fi", "FiO₂ (%)", 50], ["rr", "Rate", 28], ["h", "Hours on HFNC", 12, [2, 6, 12]]],
+    f:v => { const r = (v.sp / (v.fi / 100)) / v.rr, low = {2:2.85, 6:3.47, 12:3.85}[v.h]; return `<p>ROX <b>${N2(r, 2)}</b> ${r >= 4.88 ? "<span class=\"chip ok\">≥ 4.88: low risk of intubation</span>" : r < low ? `<span class="chip bad">&lt; ${low} at ${v.h} h: high risk, consider intubating</span>` : "<span class=\"chip gold\">grey zone: reassess in 1–2 h</span>"}</p>`; }},
+  {id:"do2", t:"Oxygen content and delivery", s:"Most oxygen rides on haemoglobin, not dissolved.", i:[["hb", "Hb (g/dL)", 10], ["sa", "SaO₂ (%)", 92], ["pao", "PaO₂", 65], ["co", "Cardiac output (L/min)", 5]],
+    f:v => { const ca = 1.34 * v.hb * v.sa / 100 + 0.003 * v.pao; return `<p>CaO₂ <b>${N2(ca)}</b> mL/dL <span class="muted">(normal 17–20)</span> · dissolved part only ${N2(0.003 * v.pao, 2)}</p><p>DO₂ <b>${N2(ca * v.co * 10, 0)}</b> mL/min <span class="muted">(normal about 1000)</span></p>`; }},
+  {id:"tank", t:"Oxygen cylinder duration (transport)", s:"Minutes = (psi − 200 safety reserve) × cylinder factor ÷ flow.", i:[["psi", "Gauge pressure (psi)", 2000], ["cyl", "Cylinder", "E", ["D", "E", "H"]], ["fl", "Total O₂ use (L/min)", 10]],
+    f:v => { const fac = {D:0.16, E:0.28, H:3.14}[v.cyl], m = Math.max(0, v.psi - 200) * fac / v.fl; return `<p>About <b>${N2(m, 0)} min</b> of oxygen.</p><p class="muted">A transport ventilator uses roughly V̇E × FiO₂ plus any bias flow and the drive gas (some models consume more): check its manual. Take a spare.</p>`; }}
+];
+function calcVals(c) { const v = {}; c.i.forEach(([k, , d, opts]) => { const el = document.getElementById(`ci-${c.id}-${k}`); const raw = el ? el.value : d; v[k] = opts && typeof d === "string" ? raw : +raw; }); return v; }
+function renderCalc() {
+  if ($("#vCalc").dataset.ready) return;
+  $("#vCalc").dataset.ready = "1";
+  $("#vCalc").innerHTML = `<div class="vhead"><h2>Bedside calculators</h2><p>The formulas from the tiers, ready to use. They give estimates: confirm with a blood gas, the ventilator's own measurements and your team.</p></div>
+  <div class="cgrid">${CALCS.map(c => `<section class="panel calc" data-calc="${c.id}"><h3>${c.t}</h3><p class="cs">${c.s}</p><div class="in">${c.i.map(([k, l, d, opts]) => `<label for="ci-${c.id}-${k}">${l}</label>${opts ? `<select id="ci-${c.id}-${k}">${opts.map(o => `<option${String(o) === String(d) ? " selected" : ""}>${o}</option>`).join("")}</select>` : `<input id="ci-${c.id}-${k}" type="number" inputmode="decimal" step="any" value="${d}">`}`).join("")}</div><div class="res" id="cr-${c.id}"></div></section>`).join("")}</div>`;
+  CALCS.forEach(c => { $("#cr-" + c.id).innerHTML = vfy(c.f(calcVals(c))); });
+}
+document.addEventListener("input", e => {
+  const box = e.target.closest && e.target.closest("[data-calc]"); if (!box) return;
+  const c = CALCS.find(x => x.id === box.dataset.calc); $("#cr-" + c.id).innerHTML = vfy(c.f(calcVals(c)));
+});
+document.addEventListener("change", e => {
+  const box = e.target.closest && e.target.closest("[data-calc]"); if (!box) return;
+  const c = CALCS.find(x => x.id === box.dataset.calc); $("#cr-" + c.id).innerHTML = vfy(c.f(calcVals(c)));
+});
+
+/* ---------- routing ---------- */
+const EMBED = document.documentElement.classList.contains("embed");
+let first = true;
+function setHash(h) { if (EMBED) { history.replaceState(null, "", "#" + h); route(); } else location.hash = h; }
+document.addEventListener("click", e => {
+  if (!EMBED || e.defaultPrevented) return;
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  e.preventDefault(); setHash(a.getAttribute("href").slice(1));
+});
+function showTab(tab) {
+  $$(".view").forEach(v => { v.hidden = v.dataset.view !== tab; });
+  $$("nav.tabs a").forEach(a => { if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+}
+let lastKey = "";
+function route(keepScroll) {
+  const h = decodeURIComponent(location.hash.slice(1)), [id, tab = ""] = h.split("/");
+  if (h !== lastKey) { DK = null; MS = null; if (h !== "bee") beeStop(); } // a new page starts a fresh deck; leaving the Mastery Quiz abandons it
+  if (MBY[id]) { showTab("learn"); renderLevel(id, TABS.some(([k]) => k === tab) ? tab : ""); }
+  else if (h === "review" || h === "review/misses") { showTab("review"); if (h === "review/misses" && (!DK || DK.mode !== "misses")) startDeck("all", "misses"); renderReview(); }
+  else if (h === "bee") { showTab("bee"); if (lastKey !== "bee") { beeStop(); BS = null; } renderBee(); }
+  else if (h === "progress") { showTab("progress"); renderProgress(); }
+  else if (h === "sim") { showTab("sim"); if (!$("#simOut")) renderSim(); }
+  else if (h === "calc") { showTab("calc"); renderCalc(); }
+  else { showTab("path"); renderPath(); }
+  $("#tabLearn").setAttribute("href", "#" + (P.last || "V0"));
+  if (!first && keepScroll !== true && h !== lastKey) { try { $("header.top").scrollIntoView({block:"start"}); } catch (e) {} }
+  lastKey = h; first = false;
+}
+addEventListener("hashchange", () => route());
+route();
+})();
+</script>
+</body>
+</html>

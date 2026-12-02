@@ -18,6 +18,9 @@
      #/neurology/neurophys   Neurophysiology Path — ten levels from membranes to quiz-bee level (EEG, NCS, EMG, evoked
                              potentials, sleep): lessons, Numbers to Know, flashcards with spaced repetition, a practice
                              quiz and a Mastery Quiz that unlocks the next level (loads neurophys-svg.js and neurophys-L*.js)
+     #/neurology/mechvent    Mechanical Ventilation Path — tiers 0 to 10 (physiology, settings, modes, pressures, waveforms,
+                             ABG adjustments, troubleshooting and asynchrony, disease strategies, liberation, advanced
+                             monitoring), a live ventilator simulator and bedside calculators (loads mv-svg.js and mv-L*.js)
      #/neurology/tracts      Tract Atlas — 68 pathways in 14 groups (motor, cranial nerve nuclei, sensory, cerebellar, eye,
                              visual streams, frontal circuits, language, reading and writing, praxis and parietal, …)
      #/neurology/cerebellum  Cerebellar Pathways — traced circuits, lesions and which side is
@@ -90,6 +93,7 @@ export const EEG_SRC = 'js/modules/clinical/eeg-guide.html';
 export const NEUROPHYS_SRC = 'js/modules/clinical/neurophys.html';
 export const NSX_SRC = 'js/modules/clinical/nsx-guide.html';
 export const NONC_SRC = 'js/modules/clinical/nonc-guide.html';
+export const MECHVENT_SRC = 'js/modules/clinical/mechvent.html';
 
 export const atlasPage = framePage({
   src: ATLAS_SRC, title: 'Ocular Motor Atlas',
@@ -124,6 +128,11 @@ export const noncPage = framePage({
 export const neurophysPage = framePage({
   src: NEUROPHYS_SRC, title: 'Neurophysiology Path',
   label: 'Neurophysiology Path: ten levels from membranes to quiz-bee level, with flashcards and mastery quizzes',
+});
+
+export const mechventPage = framePage({
+  src: MECHVENT_SRC, title: 'Mechanical Ventilation',
+  label: 'Mechanical Ventilation Path: tiers 0 to 10 with waveforms, a ventilator simulator, calculators and mastery quizzes',
 });
 
 export const tractsPage = framePage({

@@ -517,6 +517,32 @@ workout (the "Workout saved" message and the finished workout's page).
   (ranks, plan, level slots), `nsx-figs.js` and one file per level (`nsx-l1.js` to `nsx-l5.js`). Progress is saved on
   the device only.
 
+- **Mechanical Ventilation** (0.11.62, `#/neurology/mechvent`): an eleven-tier path, Tier 0 to Tier 10, built on the
+  Neurophysiology Path engine (Path ladder, lessons, Numbers to Know, flashcards with spaced repetition, a practice
+  quiz and a 20-question Mastery Quiz at 80% that unlocks the next tier, Quiz Bee rounds, a Progress tab with export
+  and a VERIFY list).
+  Tier 0 why ventilate (physiology, oxygenation vs ventilation, ABG and compensation rules, indications, NIV first);
+  Tier 1 the machine and the airway (circuit, humidification, ETT size/depth/cuff, the screen, alarm limits,
+  capnography, the first ten minutes); Tier 2 core settings (PBW and V<sub>T</sub>, rate, FiO₂ targets, PEEP, flow, T<sub>I</sub> and
+  I:E, trigger/rise/ETS, initial orders by scenario); Tier 3 modes (trigger/target/cycle, AC-VC, AC-PC, PRVC, SIMV,
+  PS, CPAP, NIV and HFNC with ROX, brand names); Tier 4 pressures and mechanics (equation of motion, peak vs plateau,
+  compliance, resistance, driving pressure, auto-PEEP and time constants, mean airway pressure); Tier 5 waveforms and
+  loops; Tier 6 adjusting to the blood gas (rate formula, ARDSNet pH and plateau rules, PEEP/FiO₂ tables, P/F, S/F,
+  OI, worked examples); Tier 7 alarms and troubleshooting (DOPES, high/low pressure, desaturation, hypotension,
+  tension pneumothorax, every asynchrony with its fix); Tier 8 disease-specific (ARDS bundle and rescue therapies with
+  the trials, asthma/COPD, brain injury and neuromuscular failure, metabolic acidosis, LV/RV failure, obesity,
+  pregnancy, BPF, unilateral disease); Tier 9 liberation (SAT/SBT, RSBI, extubation, cuff leak, post-extubation
+  support, failure to wean, tracheostomy, VAP bundle); Tier 10 advanced (APRV, oesophageal pressure, PEEP
+  titration, P0.1 and Pocc, mechanical power, NAVA/PAV+, ECCO₂R/ECMO, a name-that-waveform gallery, eight cases).
+  Every waveform is computed from a single-compartment lung model (`mv-svg.js`: Paw + Pmus = PEEP + V/C + R × flow,
+  with patient effort, triggering, cycling, leak, flow limitation and oesophageal pressure), so asynchronies and
+  auto-PEEP emerge from the physics rather than being drawn by hand. The **Simulator** tab drives the same model with
+  sliders (7 modes, 12 patient presets, a mystery-patient mode) and shows Ppeak, Pplat, driving pressure, auto-PEEP,
+  V<sub>T</sub>/kg, V̇E, I:E, compliance, resistance, time constant and mechanical power with alarm flags, plus waveforms
+  and P–V/F–V loops. The **Calculators** tab has 14 bedside formulas (PBW, PaCO₂ rate, P/F and A–a, mechanics,
+  mechanical power, RSBI, OI, Winter's, dead space, time constant, mean airway pressure, ROX, O₂ delivery, cylinder
+  duration). `mechvent.html` loads `mv-svg.js` and `mv-L0.js` to `mv-L10.js`. Progress is saved on the device only.
+
 Guidelines and cases sync through the **Guidelines** and **Cases** tabs (sync script version 20), are in
 backups, and show up in search everywhere.
 
