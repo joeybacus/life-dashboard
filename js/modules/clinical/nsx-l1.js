@@ -68,11 +68,17 @@ blocks:[
  {p:"In adults the skull is a rigid box holding brain (about 80% of the volume), blood (about 10%) and CSF (about 10%). If one grows, another must shrink or pressure rises. The first buffers are CSF moving into the spinal sac and venous blood leaving the head; once they are used up, small additions raise the pressure steeply."},
  {fig:"pv"},
  {tbl:{head:["Number","Value","Note"], rows:[
-   ["Normal ICP (adult, lying)","About 5–15 mmHg","Lumbar opening pressure is in cm H₂O: 1 mmHg ≈ 1.36 cm H₂O"],
+   ["Normal ICP (adult, lying)","About 5–15 mmHg","Measured directly (EVD or parenchymal monitor) in mmHg"],
+   ["Lumbar opening pressure (adult, lying on the side, relaxed)","Normal 10–18 cm H₂O (100–180 mm H₂O); raised above 20 cm H₂O (200 mm H₂O)","Adams and Victor. 1 mmHg ≈ 1.36 cm H₂O, so 10–18 cm H₂O is about 7–13 mmHg. Sitting up, straining or a tense patient reads falsely high"],
    ["Treat ICP above","22 mmHg","Brain Trauma Foundation 4th edition (2016), severe TBI"],
-   ["Cerebral perfusion pressure (CPP)","MAP − ICP","Target 60–70 mmHg in severe TBI (BTF 2016)"],
-   ["Normal cerebral blood flow","About 50 mL/100 g/min","Classic physiology value"],
-   ["Ischemia threshold","About 20 mL/100 g/min","Function fails first; infarction follows lower and longer (around 10, time dependent)"]]}},
+   ["Cerebral perfusion pressure (CPP)","MAP − ICP","Target 60–70 mmHg in severe TBI (BTF 2016)"]]}},
+ {tbl:{head:["Cerebral blood flow","mL/100 g/min","Significance"], rows:[
+   ["Normal","55","Normal neuronal function"],
+   ["Critical threshold","23","Functional impairment begins: neurons stop firing but are still alive"],
+   ["Ischemic penumbra","12–23","Dysfunctional but potentially salvageable: the target of reperfusion and of keeping CPP up"],
+   ["Ischemic core (infarction)","Below 10–12","Irreversible injury likely; how fast depends on how low and for how long"],
+   ["Severe ischemia","6–8","Marked ATP depletion, ionic imbalance and cellular acidosis"]],
+   cap:"Thresholds from Adams and Victor."}},
  {key:"CPP = MAP − ICP. A patient with MAP 80 and ICP 25 has a CPP of 55: too low. You can raise CPP by lowering ICP or by raising MAP, and the safest choice depends on whether autoregulation still works."},
  {h:"Autoregulation and CO₂"},
  {fig:"autoreg"},
@@ -238,7 +244,7 @@ verify:[
 ],
 refs:[
   "Greenberg MS. Handbook of Neurosurgery. 10th ed. Thieme; 2023.",
-  "Ropper AH, Samuels MA, Klein JP, Prasad S. Adams and Victor's Principles of Neurology. 12th ed. McGraw Hill; 2023. (Spinal cord blood supply.)",
+  "Ropper AH, Samuels MA, Klein JP, Prasad S. Adams and Victor's Principles of Neurology. 12th ed. McGraw Hill; 2023. (Spinal cord blood supply; normal CSF pressure; cerebral blood flow thresholds.)",
   "Winn HR, ed. Youmans and Winn Neurological Surgery. 8th ed. Elsevier; 2022 [VERIFY: edition year].",
   "Carney N, Totten AM, O'Reilly C, et al. Guidelines for the management of severe traumatic brain injury, fourth edition. Neurosurgery. 2017;80(1):6–15.",
   "Bullock MR, Chesnut R, Ghajar J, et al. Surgical management of traumatic brain injury (guidelines). Neurosurgery. 2006;58(3 Suppl):S2-1–S2-62.",
@@ -254,7 +260,7 @@ refs:[
   "Tunkel AR, Hartman BJ, Kaplan SL, et al. Practice guidelines for the management of bacterial meningitis. Clin Infect Dis. 2004;39(9):1267–1284. (Who needs CT before LP.)"
 ],
 cheat:[
- {h:"Numbers", tbl:{head:["What","Value"], rows:[["Normal ICP (adult)","5–15 mmHg"],["Treat ICP (BTF 2016)","Above 22 mmHg"],["CPP","MAP − ICP; target 60–70"],["SBP floor in TBI","≥100 (age 50–69); ≥110 (15–49, over 70)"],["Normal CBF / ischemia","≈50 / ≈20 mL/100 g/min"],["1 mmHg","≈1.36 cm H₂O"],["Surgical EDH / SDH (BTF 2006)","EDH over 30 mL; SDH over 10 mm or shift over 5 mm"]]}},
+ {h:"Numbers", tbl:{head:["What","Value"], rows:[["Normal ICP (adult)","5–15 mmHg"],["Treat ICP (BTF 2016)","Above 22 mmHg"],["CPP","MAP − ICP; target 60–70"],["SBP floor in TBI","≥100 (age 50–69); ≥110 (15–49, over 70)"],["CBF (Adams)","Normal 55; impaired below 23; penumbra 12–23; core below 10–12 mL/100 g/min"],["LP opening pressure (Adams)","Normal 10–18 cm H₂O; raised above 20"],["1 mmHg","≈1.36 cm H₂O"],["Surgical EDH / SDH (BTF 2006)","EDH over 30 mL; SDH over 10 mm or shift over 5 mm"]]}},
  {h:"GCS", tbl:{head:["","E","V","M"], rows:[["6","","","Obeys"],["5","","Oriented","Localizes"],["4","Spontaneous","Confused","Withdraws"],["3","To sound","Words","Abnormal flexion"],["2","To pressure","Sounds","Extension"],["1","None","None","None"]]}},
  {h:"Herniation at the bedside", ul:["Uncal: ipsilateral big pupil, contralateral weakness (Kernohan: same-side weakness)","Central: drowsy, small pupils → mid-position fixed, Cheyne–Stokes, posturing","Subfalcine: shift, ACA (leg) infarct","Tonsillar: neck pain, apnea, Cushing response; never LP","Upward: posterior fossa mass after rapid ventricular drainage"]},
  {h:"Read the CT: Blood Can Be Very Bad", ul:["Blood: which space, shape, thickness, volume (ABC/2)","Cisterns: open, compressed, absent","Brain: shift at the septum, oedema, contusion","Ventricles: temporal horns, blood, low density around them","Bone: fractures, air, skull base"]}

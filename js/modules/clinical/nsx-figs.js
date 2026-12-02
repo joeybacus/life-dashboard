@@ -112,8 +112,9 @@ F.autoreg = {title:"Cerebral autoregulation",
   <path class="cv r d" d="M90,280 L480,40"/>
   <path class="cv g d" d="M130,262 L220,140 L420,140 L460,72"/>
   <path class="cv" d="M90,262 L160,140 L360,140 L410,60"/>
-  <text class="a mid" x="262" y="130">≈50 mL/100 g/min</text>
-  <text class="m end" x="518" y="252">≈20 mL/100 g/min: ischemia</text>
+  <text class="a mid" x="262" y="130">≈55 mL/100 g/min</text>
+  <text class="m end" x="518" y="230">23 mL/100 g/min: function fails</text>
+  <path class="ln d" d="M60,268 L520,268"/><text class="r end" x="518" y="284">below 10–12: infarction</text>
   <path class="cv" style="stroke-width:3" d="M75,36 L100,36"/><text x="108" y="40">Normal: flat from about 50 to 150 mmHg</text>
   <path class="cv g d" style="stroke-width:3" d="M75,56 L100,56"/><text x="108" y="60">Chronic hypertension: shifted right</text>
   <path class="cv r d" style="stroke-width:3" d="M75,76 L100,76"/><text x="108" y="80">Injured brain: flow follows pressure</text>
