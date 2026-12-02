@@ -92,13 +92,13 @@ blocks:[
  /* ---------------- module 3 ---------------- */
  {mod:"Herniation syndromes"},
  {fig:"hern"},
- {tbl:{head:["Herniation","What moves where","Bedside picture","Hidden danger"], rows:[
-   ["1. Subfalcine (cingulate)","Cingulate gyrus under the falx","Often none; midline shift on CT; leg weakness","Compresses the ACA: frontal (leg) infarct"],
-   ["2. Uncal (lateral transtentorial)","Medial temporal lobe (uncus) over the tentorial edge","Ipsilateral dilated pupil (third nerve), then ptosis and eye down-and-out; contralateral weakness; falling consciousness","Kernohan notch: the opposite peduncle is pushed onto the tentorium, giving weakness on the same side as the lesion. PCA compression: occipital infarct"],
-   ["3. Central (downward transtentorial)","Diencephalon and midbrain down through the notch","Drowsiness first, small reactive pupils, then mid-position fixed pupils; Cheyne–Stokes breathing; flexor then extensor posturing","Stretched perforators: Duret (brainstem) hemorrhages, usually fatal"],
-   ["4. Tonsillar","Cerebellar tonsils through the foramen magnum","Neck pain or stiffness, head tilt, then sudden apnea, hypertension and bradycardia","Can follow LP with a posterior fossa mass or obstructive hydrocephalus"],
-   ["5. External (transcalvarial)","Brain out through a skull defect or craniectomy","Bulging, tense flap","Venous congestion and infarction at the bone edge"],
-   ["6. Upward (ascending transtentorial)","Cerebellum up through the notch","Falling consciousness, down-gaze, small pupils with a posterior fossa mass","Can be triggered by draining the ventricles too fast above a posterior fossa mass"]]}},
+ {tbl:{head:["Herniation","What moves where","What it compresses","Bedside picture","Hidden danger"], rows:[
+   ["1. Subfalcine (cingulate)","Cingulate gyrus under the falx","Anterior cerebral artery (pericallosal branches)","Often none; midline shift on CT; leg weakness","Compresses the ACA: frontal (leg) infarct"],
+   ["2. Uncal (lateral transtentorial)","Medial temporal lobe (uncus) over the tentorial edge","Third nerve, posterior cerebral artery, the midbrain and the opposite cerebral peduncle","Ipsilateral dilated pupil (third nerve), then ptosis and eye down-and-out; contralateral weakness; falling consciousness","Kernohan notch: the opposite peduncle is pushed onto the tentorium, giving weakness on the same side as the lesion. PCA compression: occipital infarct"],
+   ["3. Central (downward transtentorial)","Diencephalon and midbrain down through the notch","Diencephalon, midbrain and their perforating arteries; pituitary stalk (diabetes insipidus)","Drowsiness first, small reactive pupils, then mid-position fixed pupils; Cheyne–Stokes breathing; flexor then extensor posturing","Stretched perforators: Duret (brainstem) hemorrhages, usually fatal"],
+   ["4. Tonsillar","Cerebellar tonsils through the foramen magnum","Medulla (breathing and cardiovascular centres)","Neck pain or stiffness, head tilt, then sudden apnea, hypertension and bradycardia","Can follow LP with a posterior fossa mass or obstructive hydrocephalus"],
+   ["5. External (transcalvarial)","Brain out through a skull defect or craniectomy","Brain and cortical veins at the bone edge","Bulging, tense flap","Venous congestion and infarction at the bone edge"],
+   ["6. Upward (ascending transtentorial)","Cerebellum up through the notch","Midbrain tectum and aqueduct (upgaze palsy, hydrocephalus); superior cerebellar arteries","Falling consciousness, down-gaze, small pupils with a posterior fossa mass","Can be triggered by draining the ventricles too fast above a posterior fossa mass"]]}},
  {pearl:"In uncal herniation the pupil usually dilates first because the pupillary (parasympathetic) fibres run on the outside of the third nerve, where pressure reaches them first. A unilateral dilated, sluggish pupil in a drowsy patient is herniation until proven otherwise."},
  {trap:"Not every big pupil is the third nerve: check for eye trauma, nebulized ipratropium, atropine or mydriatic drops before you act on it. And an awake patient with a dilated pupil is not herniating."},
  {now:{ul:["A new unilateral dilated or sluggish pupil with falling consciousness","GCS falling by 2 or more points (or motor score by 1) between examinations","Cushing response: hypertension with bradycardia and irregular breathing","Posturing (abnormal flexion or extension) that is new","Neck pain, head tilt or breathing changes with a known posterior fossa lesion"]}},
@@ -142,7 +142,11 @@ blocks:[
    "<b>Bone:</b> in bone window, fractures (skull base, depressed, over a sinus or the middle meningeal groove), pneumocephalus, sinus fluid. Check the top of the cervical spine on the scout and last slices."]},
  {tbl:{head:["Tissue","Approximate density (HU)","Looks"], rows:[
    ["Air","−1000","Black"],["Fat","About −100","Black"],["CSF","0–10","Dark grey"],["White matter","About 25–30","Grey"],["Grey matter","About 35–40","Lighter grey"],
-   ["Acute blood","About 50–70 (higher as clot retracts)","Bright"],["Bone, calcium","Several hundred to over 1000","White"]],
+   ["Hyperacute, unclotted blood","40–60","Only a little brighter than brain: active bleeding can look mixed or swirled"],
+   ["Acute clotted blood","60–80","Bright"],
+   ["Retracted, concentrated clot","80–100","Brighter still"],
+   ["Calcification","Often greater than 100","White"],
+   ["Bone","Several hundred to over 1000","White"]],
    cap:"Approximate values; they vary with scanner and settings."}},
  {h:"Blood ages on CT"},
  {tbl:{head:["Age (subdural blood)","Density","What to watch for"], rows:[
@@ -159,6 +163,13 @@ blocks:[
    ["V · Evacuated mass lesion","Any lesion surgically removed"],
    ["VI · Non-evacuated mass lesion","High or mixed density lesion over 25 mL, not removed"]]}},
  {key:"Numbers you will use in Level 2: an epidural hematoma over 30 mL, or a subdural hematoma thicker than 10 mm or with more than 5 mm of midline shift, is a surgical lesion whatever the GCS (Brain Trauma Foundation surgical guidelines, 2006)."},
+ {tbl:{head:["Acute subdural hematoma","Surgical indication"], rows:[
+   ["Hematoma thickness","More than 10 mm, whatever the GCS"],
+   ["Midline shift","More than 5 mm, whatever the GCS"],
+   ["GCS deterioration","A fall of 2 or more points (from injury to admission)"],
+   ["Pupils","Asymmetric, or fixed and dilated"],
+   ["Intracranial pressure","Above 20 mmHg"]],
+   cap:"Brain Trauma Foundation surgical guidelines (2006). The last three apply to comatose patients (GCS below 9) whose hematoma is thinner than 10 mm with less than 5 mm of shift: any one of them is an indication for surgery."}},
  {ph:"Axial CT, brain window: acute right temporal epidural hematoma with midline shift. Add a de-identified image from your own teaching file."},
  {ph:"Axial CT: left convexity acute subdural hematoma with effaced basal cisterns. Add a de-identified image."},
  {setting:{p:"Where CT is not available around the clock or the scanner is far from the ward, the clinical exam carries the decision: hourly GCS (E, V, M) and pupils on a chart, a low threshold to transfer, and a clear note of the time of each change. If you are sending images to a neurosurgeon off site, send the full series (brain and bone windows), not phone photos of single slices, if your system allows it, and state the GCS and pupils at the time of the scan."}}
