@@ -60,7 +60,7 @@ blocks:[
    ["L4–5","L5","Big toe extension, ankle dorsiflexion, hip abduction","None reliable","Dorsum of foot, big toe"],
    ["L5–S1","S1","Plantar flexion","Ankle","Lateral foot, sole"]],
    cap:"Posterolateral disc herniation. A far-lateral lumbar disc hits the root exiting at that level instead (L4–5 far lateral: L4)."}},
- {p:"Dermatome landmarks to remember: C6 thumb, C7 middle finger, C8 little finger, T4 nipple, T10 umbilicus, L1 groin, S1 lateral foot, S2–S4 saddle area. The anterior spinal artery supplies the front two-thirds of the cord; the largest feeder to the lower cord, the artery of Adamkiewicz, usually arises on the left between about T9 and T12 [VERIFY: level range and side vary between sources]."},
+ {p:"Dermatome landmarks to remember: C6 thumb, C7 middle finger, C8 little finger, T4 nipple, T10 umbilicus, L1 groin, S1 lateral foot, S2–S4 saddle area. The anterior spinal artery supplies the front two-thirds of the cord; the largest feeder to the lower cord is the <b>artery of Adamkiewicz</b> (arteria radicularis magna). Adams and Victor describe it as a large anterior radicular artery at about T10 or L1; anatomical studies place its origin most often between T8 and L1, on the left in about 77%. It supplies the thoracolumbar cord, including the lumbar enlargement and often the conus, which is why aortic surgery or dissection can cause a lower-cord infarct."},
 
  /* ---------------- module 2 ---------------- */
  {mod:"ICP physiology"},
@@ -234,11 +234,11 @@ quiz:[
  {q:"A posterolateral L4–5 disc herniation usually compresses which root?", o:["L5","L4","S1","L3"], why:"A posterolateral disc hits the traversing root (L5 at L4–5); a far-lateral disc hits the exiting root (L4)."}
 ],
 verify:[
-  "Artery of Adamkiewicz: usual origin side and the T9–T12 range differ between sources; check Greenberg's spine vascular anatomy section.",
   "Youmans and Winn Neurological Surgery: confirm the year of the 8th edition in the references."
 ],
 refs:[
   "Greenberg MS. Handbook of Neurosurgery. 10th ed. Thieme; 2023.",
+  "Ropper AH, Samuels MA, Klein JP, Prasad S. Adams and Victor's Principles of Neurology. 12th ed. McGraw Hill; 2023. (Spinal cord blood supply.)",
   "Winn HR, ed. Youmans and Winn Neurological Surgery. 8th ed. Elsevier; 2022 [VERIFY: edition year].",
   "Carney N, Totten AM, O'Reilly C, et al. Guidelines for the management of severe traumatic brain injury, fourth edition. Neurosurgery. 2017;80(1):6–15.",
   "Bullock MR, Chesnut R, Ghajar J, et al. Surgical management of traumatic brain injury (guidelines). Neurosurgery. 2006;58(3 Suppl):S2-1–S2-62.",
