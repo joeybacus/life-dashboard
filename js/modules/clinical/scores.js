@@ -328,15 +328,141 @@ const spetzler = {
   },
 };
 
+/* ---------- Fluids and kidneys (0.11.64) ---------- */
+
+/* Total body water fraction of weight: the option's v is the fraction (shown on the button). */
+const TBW_ITEM = { id: 'who', label: 'Patient', hint: 'Sets total body water as a fraction of weight', options: [
+  { v: 0.6, label: 'Adult man' }, { v: 0.5, label: 'Adult woman' },
+  { v: 0.5, label: 'Older man (65 or older)' }, { v: 0.45, label: 'Older woman (65 or older)' }, { v: 0.6, label: 'Child' }] };
+const num = (values, ...keys) => keys.map((k) => (values[k] === '' || values[k] == null ? NaN : Number(values[k])));
+const inRange = (x, lo, hi) => x >= lo && x <= hi;
+const round0 = (n) => Math.round(n);
+const round2 = (n) => Math.round(n * 100) / 100;
+
+const freeWater = {
+  id: 'freewater', name: 'Free water flushing', full: 'Free water deficit and flushes (hypernatraemia)', group: 'fluids',
+  source: 'Adrogué & Madias, N Engl J Med 2000; free water deficit = TBW × (Na ÷ target − 1)',
+  note: 'For chronic hypernatraemia, lower sodium by no more than 10 mmol/L in 24 hours. Ongoing losses (urine, stool, insensible) are not included — add them.',
+  copyLines: true,
+  items: [
+    TBW_ITEM,
+    { id: 'kg', label: 'Weight', kind: 'number', unit: 'kg', min: 1, max: 300, step: 0.5 },
+    { id: 'na', label: 'Current sodium', kind: 'number', unit: 'mmol/L', min: 100, max: 200, step: 1 },
+    { id: 'target', label: 'Target sodium', kind: 'number', unit: 'mmol/L', min: 100, max: 200, step: 1 },
+    { id: 'over', label: 'Correct over', options: [{ v: 48, label: '48 hours' }, { v: 72, label: '72 hours' }] },
+    { id: 'every', label: 'Flush every', options: [{ v: 4, label: 'Every 4 hours (6 a day)' }, { v: 6, label: 'Every 6 hours (4 a day)' }, { v: 8, label: 'Every 8 hours (3 a day)' }] },
+  ],
+  result(values) {
+    const [kg, na, target] = num(values, 'kg', 'na', 'target');
+    if (!inRange(kg, 1, 300) || !inRange(na, 100, 200) || !inRange(target, 100, 200)) return { big: '—', meaning: 'Type weight, current and target sodium', tone: null };
+    if (target >= na) return { big: '—', meaning: 'Target must be below the current sodium', tone: null };
+    const frac = pick(this.items[0], values).v;
+    const tbw = frac * kg;
+    const deficitL = tbw * (na / target - 1);
+    const drop = na - target;
+    let hours = pick(this.items[4], values).v;
+    const safeHours = Math.ceil(drop / 10) * 24; // no faster than 10 mmol/L a day
+    const stretched = safeHours > hours;
+    if (stretched) hours = safeHours;
+    const every = pick(this.items[5], values).v;
+    const perDayMl = (deficitL * 1000) / (hours / 24);
+    const flushMl = round0(perDayMl / (24 / every) / 10) * 10;
+    const perL = round1(na / (tbw + 1)); // Adrogué–Madias: 1 L of D5W lowers Na by Na ÷ (TBW + 1)
+    return {
+      big: String(round1(deficitL)), unit: 'L deficit', tone: drop > 10 ? 'mid' : null,
+      meaning: `${flushMl} mL every ${every} h over ${hours} h`,
+      lines: [
+        `Total body water ${round1(tbw)} L (${frac} × ${kg} kg). Lowering sodium ${drop} mmol/L (${na} → ${target}).`,
+        `Replace ${round0(deficitL * 1000)} mL over ${hours} hours: about ${round0(perDayMl)} mL a day, given as ${flushMl} mL free water every ${every} hours (enteral flush) — plus ongoing losses.${stretched ? ` (Stretched to ${hours} hours to keep the fall at 10 mmol/L a day or less.)` : ''}`,
+        `As IV D5W instead: about ${round0((deficitL * 1000) / hours)} mL/h. Each litre of D5W should lower sodium by about ${perL} mmol/L.`,
+        'Recheck sodium every 4–6 hours at first and adjust. Acute hypernatraemia (under 48 hours) can be corrected faster.',
+      ],
+    };
+  },
+};
+
+const naDeficit = {
+  id: 'nadeficit', name: 'Sodium deficit', full: 'Sodium deficit and 3% saline (hyponatraemia)', group: 'fluids',
+  source: 'Sodium deficit = TBW × (target − current); Adrogué & Madias, N Engl J Med 2000',
+  note: 'Raise sodium by no more than 8–10 mmol/L in 24 hours (8 if at high risk of osmotic demyelination: Na ≤ 105, alcohol, malnutrition, low potassium, liver disease).',
+  copyLines: true,
+  items: [
+    TBW_ITEM,
+    { id: 'kg', label: 'Weight', kind: 'number', unit: 'kg', min: 1, max: 300, step: 0.5 },
+    { id: 'na', label: 'Current sodium', kind: 'number', unit: 'mmol/L', min: 90, max: 160, step: 1 },
+    { id: 'target', label: 'Target sodium', hint: 'Usually current + 6 to 8 in the first 24 hours', kind: 'number', unit: 'mmol/L', min: 90, max: 160, step: 1 },
+  ],
+  result(values) {
+    const [kg, na, target] = num(values, 'kg', 'na', 'target');
+    if (!inRange(kg, 1, 300) || !inRange(na, 90, 160) || !inRange(target, 90, 160)) return { big: '—', meaning: 'Type weight, current and target sodium', tone: null };
+    if (target <= na) return { big: '—', meaning: 'Target must be above the current sodium', tone: null };
+    const frac = pick(this.items[0], values).v;
+    const tbw = frac * kg;
+    const rise = target - na;
+    const mmol = tbw * rise;
+    const ml3 = (mmol / 513) * 1000; // 3% NaCl = 513 mmol/L
+    const ml09 = (mmol / 154) * 1000;
+    const perL3 = round1((513 - na) / (tbw + 1));
+    const tooFast = rise > 10;
+    return {
+      big: String(round0(mmol)), unit: 'mmol', tone: tooFast ? 'bad' : null,
+      meaning: tooFast ? `Rise of ${rise} mmol/L — over the 24-hour limit` : `About ${round0(ml3)} mL of 3% saline`,
+      lines: [
+        `Total body water ${round1(tbw)} L (${frac} × ${kg} kg). Raising sodium ${rise} mmol/L (${na} → ${target}).`,
+        `Sodium deficit ${round0(mmol)} mmol = about ${round0(ml3)} mL of 3% NaCl (513 mmol/L), or ${round0(ml09)} mL of 0.9% NaCl if appropriate.`,
+        `Adrogué–Madias: each litre of 3% saline should raise sodium by about ${perL3} mmol/L, so ${round0((rise / perL3) * 1000)} mL for this rise.`,
+        'Severe symptoms: 100–150 mL 3% saline bolus over 10–20 minutes, repeat up to 2–3 times aiming for a 4–6 mmol/L rise. Recheck sodium every 2–4 hours; watch for brisk water diuresis, which can overcorrect.',
+        ...(tooFast ? ['This rise is above 10 mmol/L in 24 hours — lower the target.'] : []),
+      ],
+    };
+  },
+};
+
+/* Creatinine: values above 20 are read as µmol/L, otherwise mg/dL. */
+const creatMg = (cr) => (cr > 20 ? cr / 88.4 : cr);
+
+const egfr = {
+  id: 'egfr', name: 'eGFR', full: 'eGFR (CKD-EPI 2021) and creatinine clearance', group: 'fluids',
+  source: 'Inker et al., N Engl J Med 2021 (CKD-EPI 2021, race-free); Cockcroft & Gault, Nephron 1976',
+  note: 'Type creatinine in mg/dL or µmol/L — values above 20 are read as µmol/L. Only valid at a stable creatinine (not in AKI).',
+  copyLines: true,
+  items: [
+    { id: 'sex', label: 'Sex', options: [{ v: 0, label: 'Male', un: 'M' }, { v: 1, label: 'Female', un: 'F' }] },
+    { id: 'age', label: 'Age', kind: 'number', unit: 'years', min: 18, max: 120, step: 1 },
+    { id: 'cr', label: 'Creatinine', kind: 'number', unit: 'mg/dL · µmol/L', min: 0.1, max: 2000, step: 0.01 },
+    { id: 'kg', label: 'Weight (optional, for Cockcroft–Gault)', kind: 'number', unit: 'kg', min: 20, max: 300, step: 0.5, optional: () => true },
+  ],
+  result(values) {
+    const [age, cr, kg] = num(values, 'age', 'cr', 'kg');
+    if (!inRange(age, 18, 120) || !(cr > 0)) return { big: '—', meaning: 'Type age (18 or older) and creatinine', tone: null };
+    const female = pick(this.items[0], values).v === 1;
+    const scr = creatMg(cr);
+    const k = female ? 0.7 : 0.9;
+    const a = female ? -0.241 : -0.302;
+    const gfr = 142 * Math.min(scr / k, 1) ** a * Math.max(scr / k, 1) ** -1.2 * 0.9938 ** age * (female ? 1.012 : 1);
+    const g = round0(gfr);
+    const [, stage, tone] = band(g, [[14, 'G5 — kidney failure', 'bad'], [29, 'G4 — severely decreased', 'bad'], [44, 'G3b — moderately to severely decreased', 'mid'],
+      [59, 'G3a — mildly to moderately decreased', 'mid'], [89, 'G2 — mildly decreased', 'good'], [Infinity, 'G1 — normal or high', 'good']]);
+    const lines = [`Creatinine read as ${round2(scr)} mg/dL (${round0(scr * 88.4)} µmol/L).`];
+    if (inRange(kg, 20, 300)) {
+      const crcl = round0(((140 - age) * kg * (female ? 0.85 : 1)) / (72 * scr));
+      lines.push(`Cockcroft–Gault creatinine clearance: ${crcl} mL/min (actual body weight ${kg} kg) — used for many drug-dosing tables.`);
+    }
+    lines.push('G1–G2 need markers of kidney damage (albuminuria, structural change) to count as CKD.');
+    return { big: String(g), unit: 'mL/min/1.73 m²', meaning: `Stage ${stage}`, tone, lines };
+  },
+};
+
 export const GROUPS = [
   { id: 'stroke', name: 'Stroke' },
   { id: 'bleed', name: 'Bleeds and aneurysms' },
   { id: 'coma', name: 'Consciousness and outcome' },
   { id: 'af', name: 'Atrial fibrillation' },
   { id: 'avm', name: 'Vascular malformations' },
+  { id: 'fluids', name: 'Fluids and kidneys' },
 ];
 
-export const CALCULATORS = [nihss, aspects, abcd2, lysis, ich, abc2, huntHess, wfns, mfisher, gcs, mrs, chads, hasbled, spetzler];
+export const CALCULATORS = [nihss, aspects, abcd2, lysis, ich, abc2, huntHess, wfns, mfisher, gcs, mrs, chads, hasbled, spetzler, freeWater, naDeficit, egfr];
 
 export const calculator = (id) => CALCULATORS.find((c) => c.id === id) ?? null;
 
@@ -357,5 +483,5 @@ export function resultText(calc, values) {
     detail = calc.items.map((it) => `${it.label.split(' — ')[0]} ${values[it.id]} ${it.unit}`).join(', ');
   }
   const head = `${calc.name}${r.big === '—' ? '' : ` ${r.big}${unit}`} — ${r.meaning}${detail ? ` (${detail})` : ''}`;
-  return calc.id === 'lysis' ? [head, ...r.lines].join('\n') : head;
+  return (calc.id === 'lysis' || calc.copyLines) && r.lines ? [head, ...r.lines].join('\n') : head;
 }

@@ -543,6 +543,12 @@ workout (the "Workout saved" message and the finished workout's page).
   mechanical power, RSBI, OI, Winter's, dead space, time constant, mean airway pressure, ROX, O₂ delivery, cylinder
   duration). `mechvent.html` loads `mv-svg.js` and `mv-L0.js` to `mv-L10.js`. Progress is saved on the device only.
 
+- **Fluids and kidneys calculators** (0.11.64, `#/neurology/scores`): **Free water flushing** (free water deficit
+  for hypernatraemia, split into enteral flushes every 4, 6 or 8 hours over 48–72 hours, kept to 10 mmol/L a day, with
+  the D5W rate), **Sodium deficit** (mmol and mL of 3% or 0.9% saline, Adrogué–Madias rise per litre, 8–10 mmol/L
+  limit) and **eGFR** (CKD-EPI 2021 with stage, plus Cockcroft–Gault clearance when a weight is given; creatinine in
+  mg/dL or µmol/L).
+
 - **NIHSS Tutorial** (0.11.63, `#/neurology/nihss`): how to score each NIH Stroke Scale item and the cases the score
   card leaves out. **Items** (each item's method, scale and hard-case rulings), **What if…** (30 filterable questions:
   nystagmus, gaze preference with and without doll's eyes, coma, non-following motor testing, 3 vs 4, mute, aphasia
