@@ -350,7 +350,7 @@ const freeWater = {
     { id: 'na', label: 'Current sodium', kind: 'number', unit: 'mmol/L', min: 100, max: 200, step: 1 },
     { id: 'target', label: 'Target sodium', kind: 'number', unit: 'mmol/L', min: 100, max: 200, step: 1 },
     { id: 'over', label: 'Correct over', options: [{ v: 48, label: '48 hours' }, { v: 72, label: '72 hours' }] },
-    { id: 'every', label: 'Flush every', options: [{ v: 4, label: 'Every 4 hours (6 a day)' }, { v: 6, label: 'Every 6 hours (4 a day)' }, { v: 8, label: 'Every 8 hours (3 a day)' }] },
+    { id: 'every', label: 'Flush every', options: [{ v: 1, label: 'Every 1 hour (24 a day)' }, { v: 2, label: 'Every 2 hours (12 a day)' }, { v: 4, label: 'Every 4 hours (6 a day)' }, { v: 6, label: 'Every 6 hours (4 a day)' }, { v: 8, label: 'Every 8 hours (3 a day)' }] },
   ],
   result(values) {
     const [kg, na, target] = num(values, 'kg', 'na', 'target');
@@ -373,7 +373,7 @@ const freeWater = {
       meaning: `${flushMl} mL every ${every} h over ${hours} h`,
       lines: [
         `Total body water ${round1(tbw)} L (${frac} × ${kg} kg). Lowering sodium ${drop} mmol/L (${na} → ${target}).`,
-        `Replace ${round0(deficitL * 1000)} mL over ${hours} hours: about ${round0(perDayMl)} mL a day, given as ${flushMl} mL free water every ${every} hours (enteral flush) — plus ongoing losses.${stretched ? ` (Stretched to ${hours} hours to keep the fall at 10 mmol/L a day or less.)` : ''}`,
+        `Replace ${round0(deficitL * 1000)} mL over ${hours} hours: about ${round0(perDayMl)} mL a day, given as ${flushMl} mL free water every ${every === 1 ? "hour" : `${every} hours`} (enteral flush) — plus ongoing losses.${stretched ? ` (Stretched to ${hours} hours to keep the fall at 10 mmol/L a day or less.)` : ''}`,
         `As IV D5W instead: about ${round0((deficitL * 1000) / hours)} mL/h. Each litre of D5W should lower sodium by about ${perL} mmol/L.`,
         'Recheck sodium every 4–6 hours at first and adjust. Acute hypernatraemia (under 48 hours) can be corrected faster.',
       ],
