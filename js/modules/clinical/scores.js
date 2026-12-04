@@ -453,6 +453,73 @@ const egfr = {
   },
 };
 
+/* ---------- Sleep (0.11.65) ---------- */
+
+/* "HH:MM" → minutes after midnight (NaN when empty). */
+const clock = (t) => (/^\d{1,2}:\d{2}/.test(t ?? '') ? Number(t.slice(0, t.indexOf(':'))) * 60 + Number(t.slice(t.indexOf(':') + 1, t.indexOf(':') + 3)) : NaN);
+const hm = (min) => { const m = Math.round(min); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; };
+const optNum = (v) => (v === '' || v == null ? NaN : Number(v));
+const sometimes = () => true;
+
+const sleepTime = {
+  id: 'sleeptime', name: 'Sleep time', full: 'Total sleep time and sleep efficiency (sleep study)', group: 'sleep',
+  source: 'AASM Manual for the Scoring of Sleep and Associated Events; adult norms after Carskadon & Dement',
+  note: 'Times can cross midnight. Give sleep onset and WASO, or the minutes scored in each stage — or both, to cross-check.',
+  copyLines: true,
+  items: [
+    { id: 'off', label: 'Lights off', kind: 'time' },
+    { id: 'on', label: 'Lights on', kind: 'time' },
+    { id: 'onset', label: 'Sleep onset (optional)', hint: 'First epoch of any sleep stage', kind: 'time', optional: sometimes },
+    { id: 'final', label: 'Final awakening (optional)', hint: 'Leave empty if the patient slept until lights on', kind: 'time', optional: sometimes },
+    { id: 'waso', label: 'Wake after sleep onset (WASO, optional)', kind: 'number', unit: 'min', min: 0, max: 1440, step: 0.5, optional: sometimes },
+    { id: 'n1', label: 'N1 (optional)', kind: 'number', unit: 'min', min: 0, max: 1440, step: 0.5, optional: sometimes },
+    { id: 'n2', label: 'N2 (optional)', kind: 'number', unit: 'min', min: 0, max: 1440, step: 0.5, optional: sometimes },
+    { id: 'n3', label: 'N3 (optional)', kind: 'number', unit: 'min', min: 0, max: 1440, step: 0.5, optional: sometimes },
+    { id: 'rem', label: 'REM (optional)', kind: 'number', unit: 'min', min: 0, max: 1440, step: 0.5, optional: sometimes },
+    { id: 'remAt', label: 'First REM epoch (optional)', hint: 'For REM latency', kind: 'time', optional: sometimes },
+  ],
+  result(values) {
+    const off = clock(values.off);
+    const on = clock(values.on);
+    if (Number.isNaN(off) || Number.isNaN(on)) return { big: '—', meaning: 'Type lights off and lights on', tone: null };
+    const rel = (t) => (t - off + 1440) % 1440; // minutes after lights off, across midnight
+    const tib = rel(on);
+    if (tib === 0) return { big: '—', meaning: 'Lights on must differ from lights off', tone: null };
+    const onsetT = clock(values.onset);
+    const finalT = Number.isNaN(clock(values.final)) ? on : clock(values.final);
+    const sol = Number.isNaN(onsetT) ? NaN : rel(onsetT);
+    const finalRel = rel(finalT);
+    if (sol > tib || finalRel > tib || sol > finalRel) return { big: '—', meaning: 'Check the order: lights off → sleep onset → final awakening → lights on', tone: null };
+    const spt = Number.isNaN(sol) ? NaN : finalRel - sol; // sleep period time
+    const waso = optNum(values.waso);
+    const stages = ['n1', 'n2', 'n3', 'rem'].map((k) => optNum(values[k]));
+    const haveStages = stages.every((x) => x >= 0);
+    const tstStages = haveStages ? stages.reduce((a, b) => a + b, 0) : NaN;
+    const tstClock = spt >= 0 && waso >= 0 ? spt - waso : NaN;
+    const tst = haveStages ? tstStages : tstClock;
+    if (Number.isNaN(tst)) return { big: '—', meaning: 'Add sleep onset and WASO, or the minutes in N1, N2, N3 and REM', tone: null };
+    if (tst < 0 || tst > tib) return { big: '—', meaning: tst < 0 ? 'WASO is longer than the sleep period' : 'Sleep time is longer than time in bed — check the numbers', tone: null };
+    const se = (tst / tib) * 100;
+    const tone = se >= 85 ? 'good' : se >= 75 ? 'mid' : 'bad';
+    const lines = [`Time in bed (lights off ${values.off} → lights on ${values.on}): ${hm(tib)} (${round1(tib)} min).`,
+      `Total sleep time: ${hm(tst)} (${round1(tst)} min)${haveStages ? ' — sum of N1 + N2 + N3 + REM' : ' — sleep period minus WASO'}. Sleep efficiency ${round1(se)}% (normal 85% or more).`];
+    if (sol >= 0) lines.push(`Sleep onset latency: ${round1(sol)} min${sol > 30 ? ' — prolonged (over 30 min)' : ''}. Sleep period time: ${hm(spt)} (${round1(spt)} min).`);
+    const wasoShown = waso >= 0 ? waso : spt >= 0 && haveStages ? spt - tstStages : NaN;
+    if (wasoShown >= 0) lines.push(`WASO: ${round1(wasoShown)} min${waso >= 0 ? '' : ' (sleep period minus staged sleep)'}${wasoShown > 30 ? ' — more than 30 min' : ''}.`);
+    if (on !== finalT) lines.push(`Awake after final awakening: ${round1(tib - finalRel)} min.`);
+    if (haveStages && tst > 0) {
+      lines.push(`Stages (% of TST): N1 ${round1((stages[0] / tst) * 100)}%, N2 ${round1((stages[1] / tst) * 100)}%, N3 ${round1((stages[2] / tst) * 100)}%, REM ${round1((stages[3] / tst) * 100)}% (adult norms about N1 2–5%, N2 45–55%, N3 13–23%, REM 20–25%).`);
+      if (tstClock >= 0 && Math.abs(tstClock - tstStages) >= 1) lines.push(`Cross-check: sleep period minus WASO gives ${round1(tstClock)} min — ${round1(Math.abs(tstClock - tstStages))} min ${tstClock > tstStages ? 'more' : 'less'} than the staged total.`);
+    }
+    const remT = clock(values.remAt);
+    if (!Number.isNaN(remT) && sol >= 0) {
+      const rl = rel(remT) - sol;
+      if (rl >= 0) lines.push(`REM latency (from sleep onset): ${round1(rl)} min${rl <= 15 ? ' — sleep-onset REM period (15 min or less)' : rl < 70 ? ' — short' : rl > 120 ? ' — long' : ''} (usual 70–120 min).`);
+    }
+    return { big: hm(tst), unit: 'total sleep', meaning: `Sleep efficiency ${round1(se)}%`, tone, lines };
+  },
+};
+
 export const GROUPS = [
   { id: 'stroke', name: 'Stroke' },
   { id: 'bleed', name: 'Bleeds and aneurysms' },
@@ -460,9 +527,10 @@ export const GROUPS = [
   { id: 'af', name: 'Atrial fibrillation' },
   { id: 'avm', name: 'Vascular malformations' },
   { id: 'fluids', name: 'Fluids and kidneys' },
+  { id: 'sleep', name: 'Sleep' },
 ];
 
-export const CALCULATORS = [nihss, aspects, abcd2, lysis, ich, abc2, huntHess, wfns, mfisher, gcs, mrs, chads, hasbled, spetzler, freeWater, naDeficit, egfr];
+export const CALCULATORS = [nihss, aspects, abcd2, lysis, ich, abc2, huntHess, wfns, mfisher, gcs, mrs, chads, hasbled, spetzler, freeWater, naDeficit, egfr, sleepTime];
 
 export const calculator = (id) => CALCULATORS.find((c) => c.id === id) ?? null;
 

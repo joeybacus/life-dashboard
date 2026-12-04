@@ -66,7 +66,14 @@ function itemMarkup(it, values) {
   }
   if (it.kind === 'number') {
     return html`<label class="sc-item sc-num"><span class="sc-item__label">${it.label}</span>
+      ${it.hint ? html`<span class="sc-item__hint">${it.hint}</span>` : ''}
       <span class="sc-num__box"><input class="input sc-num__input" type="number" inputmode="decimal" min="${it.min}" max="${it.max}" step="${it.step}" value="${values[it.id] ?? ''}" data-scnum="${it.id}" aria-label="${it.label} in ${it.unit}"><span class="sc-num__unit">${it.unit}</span></span>
+    </label>`;
+  }
+  if (it.kind === 'time') {
+    return html`<label class="sc-item sc-num"><span class="sc-item__label">${it.label}</span>
+      ${it.hint ? html`<span class="sc-item__hint">${it.hint}</span>` : ''}
+      <span class="sc-num__box"><input class="input sc-num__input" type="time" value="${values[it.id] ?? ''}" data-scnum="${it.id}" aria-label="${it.label}"></span>
     </label>`;
   }
   const skipped = it.optional?.(values);
@@ -88,7 +95,7 @@ function resultMarkup() {
   if (!isComplete(calc, values)) {
     const left = calc.items.filter((it) => it.kind !== 'check' && !it.optional?.(values) && (values[it.id] == null || values[it.id] === '')).length;
     return html`<div class="sc-result__score is-empty"><span class="sc-result__big">—</span></div>
-      <div class="sc-result__text"><p class="sc-result__meaning">${calc.items.every((it) => it.kind === 'number') ? 'Type the numbers above' : `Answer ${left} more ${left === 1 ? 'item' : 'items'} to see the result`}</p></div>`;
+      <div class="sc-result__text"><p class="sc-result__meaning">${calc.items.every((it) => it.kind === 'number' || it.kind === 'time') ? 'Fill in the boxes above' : `Answer ${left} more ${left === 1 ? 'item' : 'items'} to see the result`}</p></div>`;
   }
   const r = calc.result(values);
   return html`<div class="sc-result__score${r.tone ? ` is-${r.tone}` : ''}"><span class="sc-result__big">${r.big}</span>${r.unit ? html`<span class="sc-result__unit">${r.unit}</span>` : ''}</div>

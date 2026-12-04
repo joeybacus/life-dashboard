@@ -543,6 +543,10 @@ workout (the "Workout saved" message and the finished workout's page).
   mechanical power, RSBI, OI, Winter's, dead space, time constant, mean airway pressure, ROX, O₂ delivery, cylinder
   duration). `mechvent.html` loads `mv-svg.js` and `mv-L0.js` to `mv-L10.js`. Progress is saved on the device only.
 
+- **Sleep time calculator** (0.11.65, `#/neurology/scores/sleeptime`): for sleep studies — total sleep time from
+  lights off/on, sleep onset, final awakening and WASO, or from the minutes in N1, N2, N3 and REM (both to cross-check),
+  with sleep efficiency, sleep onset latency, stage percentages and REM latency. Times can cross midnight.
+
 - **Fluids and kidneys calculators** (0.11.64, `#/neurology/scores`): **Free water flushing** (free water deficit
   for hypernatraemia, split into enteral flushes every 4, 6 or 8 hours over 48–72 hours, kept to 10 mmol/L a day, with
   the D5W rate), **Sodium deficit** (mmol and mL of 3% or 0.9% saline, Adrogué–Madias rise per litre, 8–10 mmol/L
