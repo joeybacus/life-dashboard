@@ -497,7 +497,11 @@ const sleepTime = {
     const tstStages = haveStages ? stages.reduce((a, b) => a + b, 0) : NaN;
     const tstClock = spt >= 0 && waso >= 0 ? spt - waso : NaN;
     const tst = haveStages ? tstStages : tstClock;
-    if (Number.isNaN(tst)) return { big: '—', meaning: 'Add sleep onset and WASO, or the minutes in N1, N2, N3 and REM', tone: null };
+    if (Number.isNaN(tst)) {
+      return { big: hm(tib), unit: 'time in bed', meaning: 'For total sleep, add sleep onset and WASO, or the minutes in each stage', tone: null,
+        lines: [`Time in bed (lights off ${values.off} → lights on ${values.on}): ${hm(tib)} (${round1(tib)} min).`,
+          ...(sol >= 0 ? [`Sleep onset latency: ${round1(sol)} min${sol > 30 ? ' — prolonged (over 30 min)' : ''}. Sleep period time: ${hm(spt)} (${round1(spt)} min).`] : [])] };
+    }
     if (tst < 0 || tst > tib) return { big: '—', meaning: tst < 0 ? 'WASO is longer than the sleep period' : 'Sleep time is longer than time in bed — check the numbers', tone: null };
     const se = (tst / tib) * 100;
     const tone = se >= 85 ? 'good' : se >= 75 ? 'mid' : 'bad';
