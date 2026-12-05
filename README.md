@@ -543,6 +543,13 @@ workout (the "Workout saved" message and the finished workout's page).
   mechanical power, RSBI, OI, Winter's, dead space, time constant, mean airway pressure, ROX, O₂ delivery, cylinder
   duration). `mechvent.html` loads `mv-svg.js` and `mv-L0.js` to `mv-L10.js`. Progress is saved on the device only.
 
+- **Standard section views** (0.11.70, `#/neurology/tracts`, **3D model** tab): a "Standard views" panel cuts the
+  model with a clipping plane at the classic teaching planes: the diencephalon in **midsagittal**, the thalamic nuclei
+  in **axial** and **coronal**, and the hypothalamic nuclei in **sagittal** and **coronal**. Each view shows only the
+  structures that matter for it, frames them, and labels every nucleus the cut passes through. A slider moves the
+  slice in 1 mm steps (shown as mm from the midline, MNI z, or mm behind the anterior commissure), and a short note
+  says what to look for. The cut faces are painted solid. Picking a pathway or "Back to free 3D" leaves the section.
+
 - **Thalamus from a histology atlas** (0.11.69, `#/neurology/tracts`, **3D model** tab): the thalamus is now built
   from the Julich-Brain Cytoarchitectonic Atlas v3.1 (post-mortem histology, CC BY-NC-SA 4.0) instead of the
   diffusion-MRI clustering, so the nuclei match the textbook: anterior, mediodorsal, midline, lateral dorsal, lateral

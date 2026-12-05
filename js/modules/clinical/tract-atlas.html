@@ -397,6 +397,18 @@ body{margin:0}
 .d3item:hover{background:var(--panel-2)}
 .d3item[aria-current="true"]{background:var(--accent-weak);color:var(--accent)}
 .d3item.off{opacity:.45}
+.d3sec{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:7px}
+.d3k2{font-family:var(--f-label);font-weight:600;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:0}
+.d3secrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.d3secrow span{flex:1 1 120px;font-size:13.5px;color:var(--fg)}
+.d3sec button[data-sec]{font-family:var(--f-label);font-weight:600;font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);cursor:pointer}
+.d3sec button[data-sec][aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.d3secctl{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:9px;margin-top:2px}
+.d3secctl[hidden]{display:none}
+.d3secnote{margin:0;font-size:13.5px;line-height:1.45}
+.d3secbtm{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.d3free{all:unset;cursor:pointer;font-family:var(--f-label);font-weight:600;font-size:13px;color:var(--accent)}
+.d3free:hover{text-decoration:underline}
 .d3src{color:var(--muted);font-size:12.5px;margin:16px 0 0;line-height:1.5}
 .d3lbls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .d3lbls span{position:absolute;left:0;top:0;font-family:var(--f-label);font-size:11.5px;font-weight:600;color:#ececf0;background:rgba(10,10,14,.72);padding:1px 6px;border-radius:4px;white-space:nowrap;will-change:transform}
@@ -444,7 +456,7 @@ body{margin:0}
     </div>
   </section>
   <section class="view" data-view="3d" hidden>
-    <div class="vhead"><h2>Thalamus and hypothalamus in 3D</h2><p>Real shapes in their true positions inside the brain: the thalamic nuclei from a histology atlas of post-mortem brains (Julich-Brain), the hypothalamus from high-resolution MRI. The reticular nucleus is drawn see-through so the ventral nuclei show beneath it. Pick a pathway to trace it in 3D from where it starts to where it ends; the moving dots show the direction. Turn the model, hide the brain outline or one side, and spread the nuclei apart to see how they fit together. Tap a structure to name it.</p></div>
+    <div class="vhead"><h2>Thalamus and hypothalamus in 3D</h2><p>Real shapes in their true positions inside the brain: the thalamic nuclei from a histology atlas of post-mortem brains (Julich-Brain), the hypothalamus from high-resolution MRI. The reticular nucleus is drawn see-through so the ventral nuclei show beneath it. Use the standard views to cut it like a textbook section (midsagittal, axial, coronal, sagittal). Pick a pathway to trace it in 3D from where it starts to where it ends; the moving dots show the direction. Turn the model, hide the brain outline or one side, and spread the nuclei apart to see how they fit together. Tap a structure to name it.</p></div>
     <div id="d3root"></div>
     <p class="d3src" id="d3src"></p>
   </section>

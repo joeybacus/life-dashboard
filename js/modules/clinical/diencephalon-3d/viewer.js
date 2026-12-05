@@ -30,6 +30,22 @@ const colorOf = s => COL[s.abbr] || COL[s.key.replace(/-[LRB]$/, '')] || '#999';
 const groupOf = s => s.key === 'ctx-brain' ? 'brain' : s.key === 'ctx-vent' ? 'vent' : s.group;
 const VIEWS = { front: [0, 0, -1], left: [-1, 0, 0], right: [1, 0, 0], top: [0, 1, -0.001], back: [0, 0, 1], below: [0, -1, -0.001] };   // anterior is -z
 const CENTER = new THREE.Vector3(0, -2, 12);   // between the thalami and the hypothalamus, in drawing coordinates
+// standard teaching sections (0.11.70): a clipping plane at an MNI level; keep = which side of the plane stays (+1 above / right / in front)
+const SECS = {
+  mid: { lab: 'Diencephalon · midsagittal', axis: 'x', keep: 1, pos: 1, min: 0, max: 16, cam: 'left', groups: ['thal', 'hypo', 'tract', 'vent', 'brain'], tgt: [3, -12, 2], zoom: 0.7,
+    note: 'The right half, cut in the midline and seen from the left; front is to the left. The thalamus fills the upper wall of the third ventricle, the hypothalamus the lower wall and floor. The fornix arches down to the mammillary body, and the mammillothalamic tract climbs from there to the anterior nucleus.' },
+  thAx: { lab: 'Thalamic nuclei · axial', axis: 'z', keep: -1, pos: 8, min: -12, max: 20, cam: 'top', groups: ['thal', 'vent'], tgt: [0, -18, 4], zoom: 0.55,
+    note: 'Seen from above, front at the top. Anterior nuclei in front; MD beside the third ventricle; VA, then VL, then VPL and VPM along the lateral side; the pulvinar at the back. The reticular nucleus is the thin outer shell. Lower the slice to reach VPM, the centromedian nucleus and the geniculate bodies.' },
+  thCor: { lab: 'Thalamic nuclei · coronal', axis: 'y', keep: -1, pos: -18, min: -36, max: 2, cam: 'front', groups: ['thal', 'vent'], tgt: [0, -18, 4], zoom: 0.55,
+    note: 'Seen from the front. The intralaminar nuclei, inside the internal medullary lamina, separate MD (medial) from the lateral nuclei; the ventral tier (VL, VPL, VPM) lies below and lateral, wrapped by the reticular nucleus. Move forward for the anterior nuclei and VA, back for the pulvinar and geniculates.' },
+  hySag: { lab: 'Hypothalamic nuclei · sagittal', axis: 'x', keep: 1, pos: 2, min: 0, max: 14, cam: 'left', groups: ['hypo', 'tract', 'vent'], tgt: [4, -3, -10], zoom: 0.42,
+    note: 'The right hypothalamus seen from the midline, front to the left. Preoptic, suprachiasmatic and supraoptic nuclei in front; paraventricular, ventromedial, dorsomedial and arcuate nuclei in the tuberal middle; the mammillary body and posterior nucleus behind. Move the slice outward to reach the lateral hypothalamus.' },
+  hyCor: { lab: 'Hypothalamic nuclei · coronal', axis: 'y', keep: -1, pos: -3, min: -14, max: 8, cam: 'front', groups: ['hypo', 'tract', 'vent'], tgt: [0, -3, -10], zoom: 0.42,
+    note: 'Seen from the front. The fornix column divides the medial zone (paraventricular, ventromedial, dorsomedial and arcuate nuclei around the third ventricle) from the lateral hypothalamus. Move forward for the preoptic and suprachiasmatic nuclei, back for the mammillary bodies.' },
+};
+const mni = ([x, y, z]) => new THREE.Vector3(x, z, -y);
+// where a section cuts a nucleus we look at the inside of its surface: paint those back faces a flat colour so the cut reads as solid
+const capped = m => { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  if (!gl_FrontFacing) gl_FragColor.rgb = diffuseColor.rgb * 0.92 + totalEmissiveRadiance;'); }; return m; };
 
 export async function mount(root, { open, focus, tracts = [] } = {}) {
   const TR = Object.fromEntries(tracts.map(t => [t.id, t]));
@@ -44,9 +60,21 @@ export async function mount(root, { open, focus, tracts = [] } = {}) {
         ${[['front', 'Front'], ['left', 'Left'], ['top', 'Top'], ['right', 'Right'], ['back', 'Back'], ['below', 'Below']].map(([k, l]) => `<button type="button" data-view="${k}">${l}</button>`).join('')}
       </div>
       <div class="d3lbls" aria-hidden="true"></div>
+      <div class="d3lbls" data-seclbls aria-hidden="true"></div>
       <div class="d3axes" aria-hidden="true"></div>
     </div>
     <div class="d3side">
+      <div class="d3sec">
+        <p class="d3k2">Standard views</p>
+        <div class="d3secrow"><span>Diencephalon</span><button type="button" data-sec="mid">Midsagittal</button></div>
+        <div class="d3secrow"><span>Thalamic nuclei</span><button type="button" data-sec="thAx">Axial</button><button type="button" data-sec="thCor">Coronal</button></div>
+        <div class="d3secrow"><span>Hypothalamic nuclei</span><button type="button" data-sec="hySag">Sagittal</button><button type="button" data-sec="hyCor">Coronal</button></div>
+        <div class="d3secctl" hidden>
+          <label class="d3sl"><span data-seclbl></span><input type="range" step="1" data-slice></label>
+          <p class="d3secnote"></p>
+          <div class="d3secbtm"><label class="d3all"><input type="checkbox" data-seclabels checked> Labels</label><button type="button" class="d3free">Back to free 3D</button></div>
+        </div>
+      </div>
       <div class="d3pathbox">
         <label class="d3path"><span>Trace a pathway</span><select data-path><option value="">None</option>${pathOpts('th-', 'Thalamus')}${pathOpts('hy-', 'Hypothalamus')}</select></label>
         <label class="d3all"><input type="checkbox" data-allpaths> Show all pathways at once</label>
@@ -73,7 +101,8 @@ export async function mount(root, { open, focus, tracts = [] } = {}) {
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false }); }
   catch (e) { $('.d3load').textContent = 'This device cannot show 3D graphics (WebGL is off).'; return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-  renderer.setClearColor(0x050507, 1);
+  renderer.setClearColor(0x050507, 1); renderer.localClippingEnabled = true;
+  const clip = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 1, 2000);
   const controls = new OrbitControls(camera, canvas);
@@ -94,7 +123,7 @@ export async function mount(root, { open, focus, tracts = [] } = {}) {
       ? new THREE.MeshStandardMaterial({ color: 0x9aa0b4, transparent: true, opacity: 0.07, depthWrite: false, roughness: 1, side: THREE.FrontSide })
       : g === 'vent'
         ? new THREE.MeshStandardMaterial({ color: 0x5b8fd6, transparent: true, opacity: 0.2, depthWrite: false, roughness: 0.6 })
-        : new THREE.MeshStandardMaterial({ color: colorOf(s), roughness: 0.55, metalness: 0.05 });
+        : capped(new THREE.MeshStandardMaterial({ color: colorOf(s), roughness: 0.55, metalness: 0.05 }));
     const mesh = new THREE.Mesh(geo, mat);
     if (ctx) mesh.renderOrder = g === 'brain' ? 3 : 2;
     const c = new THREE.Vector3(s.c[0], s.c[2], -s.c[1]);
@@ -109,7 +138,7 @@ export async function mount(root, { open, focus, tracts = [] } = {}) {
   items.forEach(m => { const { g, s, c } = m.userData; if (m.userData.ctx) return; const k = g + s.side; (centres[k] ||= { v: new THREE.Vector3(), n: 0 }); centres[k].v.add(c); centres[k].n++; });
   Object.values(centres).forEach(o => o.v.divideScalar(o.n));
 
-  const state = { groups: Object.fromEntries(GROUPS.map(([k, , on]) => [k, on])), side: 'B', spread: 0, sel: null, focus: null, tract: null, allPaths: false };
+  const state = { sec: null, secLabels: true, groups: Object.fromEntries(GROUPS.map(([k, , on]) => [k, on])), side: 'B', spread: 0, sel: null, focus: null, tract: null, allPaths: false };
   const visible = m => state.groups[m.userData.g] && (state.side === 'B' || m.userData.s.side === state.side || m.userData.s.side === 'B');
   function apply() {
     items.forEach(m => {
@@ -129,6 +158,7 @@ export async function mount(root, { open, focus, tracts = [] } = {}) {
       }
     });
     if (state.spread !== builtSpread && (state.tract || state.allPaths)) buildTracts();
+    secLabelsBuild();
     $$('.d3item').forEach(b => {
       const m = items[+b.dataset.i];
       b.setAttribute('aria-current', String(state.sel === m));
@@ -229,6 +259,7 @@ export async function mount(root, { open, focus, tracts = [] } = {}) {
     controls.target.copy(c); camera.position.copy(c).addScaledVector(dir, d); controls.update(); need();
   }
   function showTract(id) {
+    if (id && ROUTES[id] && state.sec) setSection(null);
     state.tract = id && ROUTES[id] ? id : null; state.sel = null; state.focus = null;
     $('[data-path]').value = state.tract || '';
     if (state.tract) { ['thal', 'hypo', 'tract'].forEach(g => { state.groups[g] = true; $(`.d3chip[data-g="${g}"]`).setAttribute('aria-pressed', 'true'); }); tinfo(state.tract); fit([state.tract]); }
@@ -288,12 +319,69 @@ export async function mount(root, { open, focus, tracts = [] } = {}) {
   });
   canvas.addEventListener('pointerleave', () => { tip.hidden = true; });
 
+  // ---- standard sections: clip every structure at one level and label what the cut passes through
+  const secBox = $('[data-seclbls]'); let secLabels = [];
+  const along = (S, p) => S.axis === 'x' ? p.x : S.axis === 'z' ? p.y : -p.z;   // drawing coords back to the MNI axis
+  function secPlane() {
+    const S = SECS[state.sec];
+    const n = S.axis === 'x' ? [S.keep, 0, 0] : S.axis === 'z' ? [0, S.keep, 0] : [0, 0, -S.keep];
+    clip.normal.set(...n); clip.constant = -S.keep * S.pos;
+  }
+  function secLabelsBuild() {
+    secLabels = []; secBox.innerHTML = '';
+    if (!state.sec || !state.secLabels) return;
+    const S = SECS[state.sec], seen = new Set(), v = new THREE.Vector3();
+    items.forEach(m => {
+      if (m.userData.ctx || !m.visible) return;
+      const a = m.geometry.attributes.position.array, ds = [];
+      let lo = Infinity, hi = -Infinity;
+      for (let k = 0; k < a.length; k += 3) { v.set(a[k], a[k + 1], a[k + 2]).add(m.position); const d = S.keep * (along(S, v) - S.pos); ds.push(d); lo = Math.min(lo, d); hi = Math.max(hi, d); }
+      if (hi <= 0 || lo > 3) return;   // cut by the plane, or its face lies within 3 mm behind it
+      const from = Math.max(lo, 0), c = new THREE.Vector3(); let n = 0;
+      for (let k = 0, j = 0; k < a.length; k += 3, j++) if (ds[j] >= from && ds[j] <= from + 1.5) { c.add(v.set(a[k], a[k + 1], a[k + 2]).add(m.position)); n++; }
+      if (!n) return;
+      c.divideScalar(n);
+      const s = m.userData.s, text = s.abbr || s.name, keyTxt = text + s.side;
+      if (seen.has(keyTxt)) return; seen.add(keyTxt);
+      const el = document.createElement('span'); el.textContent = text; el.className = 'n'; secBox.appendChild(el);
+      secLabels.push({ v: c, el });
+    });
+  }
+  function secText() {
+    const S = SECS[state.sec], p = S.pos;
+    $('[data-seclbl]').textContent = S.axis === 'x' ? `Sagittal slice: ${p} mm right of the midline`
+      : S.axis === 'z' ? `Axial slice: ${p > 0 ? '+' : ''}${p} mm (MNI z)` : `Coronal slice: ${Math.abs(p)} mm ${p <= 0 ? 'behind' : 'in front of'} the anterior commissure`;
+  }
+  function setSection(k) {
+    if (k && state.tract) showTract(null);
+    if (k && state.allPaths) { state.allPaths = false; $('[data-allpaths]').checked = false; buildTracts(); }
+    state.sec = k || null; state.sel = null; state.focus = null;
+    items.forEach(m => {
+      m.material.clippingPlanes = state.sec ? [clip] : [];
+      m.material.side = state.sec ? THREE.DoubleSide : THREE.FrontSide;   // the inside of a cut nucleus shows its own colour
+      m.material.needsUpdate = true;
+    });
+    $$('[data-sec]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sec === state.sec)));
+    $('.d3secctl').hidden = !state.sec;
+    if (!state.sec) { secLabelsBuild(); info(null); view('front'); apply(); return; }
+    const S = SECS[state.sec];
+    GROUPS.forEach(([g]) => { state.groups[g] = S.groups.includes(g); $(`.d3chip[data-g="${g}"]`).setAttribute('aria-pressed', String(state.groups[g])); });
+    state.side = 'B'; $$('[data-side]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.side === 'B')));
+    state.spread = 0; $('[data-spread]').value = 0;
+    const sl = $('[data-slice]'); sl.min = S.min; sl.max = S.max; sl.value = S.pos;
+    $('.d3secnote').textContent = S.note; secText(); secPlane();
+    info(null); view(S.cam, mni(S.tgt), dist * S.zoom); apply();
+  }
+  $('.d3sec').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (b) setSection(b.dataset.sec === state.sec ? null : b.dataset.sec); else if (e.target.closest('.d3free')) setSection(null); });
+  $('[data-slice]').addEventListener('input', e => { SECS[state.sec].pos = +e.target.value; secText(); secPlane(); apply(); });
+  $('[data-seclabels]').addEventListener('change', e => { state.secLabels = e.target.checked; apply(); });
+
   // ---- camera
   let dist = 150;
-  function view(k) {
+  function view(k, at, far) {
     const d = VIEWS[k]; const dir = new THREE.Vector3(...d).normalize();
-    const keep = state.tract || state.allPaths;   // a traced pathway stays framed
-    const tgt = keep ? controls.target.clone() : CENTER.clone(), dd = keep ? camera.position.distanceTo(controls.target) : dist;
+    const keep = !at && (state.tract || state.allPaths || state.sec);   // a traced pathway or a section stays framed
+    const tgt = at || (keep ? controls.target.clone() : CENTER.clone()), dd = far || (keep ? camera.position.distanceTo(controls.target) : dist);
     camera.position.copy(tgt).addScaledVector(dir, dd);
     camera.up.set(0, 1, 0); if (k === 'top') camera.up.set(0, 0, -1); if (k === 'below') camera.up.set(0, 0, 1);
     controls.target.copy(tgt); controls.update(); need();
@@ -318,10 +406,10 @@ export async function mount(root, { open, focus, tracts = [] } = {}) {
     flows.forEach(f => f.dots.forEach((d, k) => { const u = RM ? k / f.dots.length : (k / f.dots.length + t * 14 / f.len) % 1; d.position.copy(f.curve.getPointAt(u)); }));
     tractGroup.children.forEach(o => { if (o.userData.face) o.lookAt(camera.position); });
     renderer.render(scene, camera); drawAxes();
-    if (labels.length) {
+    if (labels.length || secLabels.length) {
       const w = stage.clientWidth, h = stage.clientHeight, v = new THREE.Vector3();
       const placed = [];   // nudge a label down (then up) until it clears the ones already placed
-      labels.forEach(l => {
+      labels.concat(secLabels).forEach(l => {
         v.copy(l.v).project(camera); const off = v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05;
         l.el.style.display = off ? 'none' : ''; if (off) return;
         const x = (v.x + 1) / 2 * w + 8, y0 = (1 - v.y) / 2 * h - 8, lw = (l.w ||= l.el.offsetWidth || l.el.textContent.length * 7);
