@@ -567,6 +567,9 @@ button.wbadge { cursor: pointer; }
 .ptb { display: flex; flex-direction: column; gap: 14px; }
 .ptb__top { display: flex; flex-wrap: wrap; gap: 14px; }
 .ptb__top > .ptt { flex: 1 1 320px; min-width: 0; }
+/* Diagnosis, lifted above the labs while they're in Grid: the full width, like them */
+.ptb__top > .ptb__lift { flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; }
+.ptb__lift > .ptt { flex: 1; }
 .ptb__cols, .ptb__col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 @media (min-width: 760px) {
   .ptb__cols { display: grid; align-items: start; gap: 14px; }

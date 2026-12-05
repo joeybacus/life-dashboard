@@ -543,6 +543,11 @@ workout (the "Workout saved" message and the finished workout's page).
   mechanical power, RSBI, OI, Winter's, dead space, time constant, mean airway pressure, ROX, O₂ delivery, cylinder
   duration). `mechvent.html` loads `mv-svg.js` and `mv-L0.js` to `mv-L10.js`. Progress is saved on the device only.
 
+- **Ward list shortcuts** (0.11.71, `#/neurology/list/<id>`): on a ward list, three small buttons sit above the
+  chime clock in the lower right corner, one tap each to **Score calculators**, **Neuro Pad** and **Cases**. Back
+  returns to the list. Also: while the labs are in **Grid**, the Diagnosis tile moves up to sit just above them at the
+  same full width (only while viewing; Customize shows it in its own column).
+
 - **Standard section views** (0.11.70, `#/neurology/tracts`, **3D model** tab): a "Standard views" panel cuts the
   model with a clipping plane at the classic teaching planes: the diencephalon in **midsagittal**, the thalamic nuclei
   in **axial** and **coronal**, and the hypothalamic nuclei in **sagittal** and **coronal**. Each view shows only the

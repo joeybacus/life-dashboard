@@ -848,11 +848,19 @@ function detailBody(p, v, { editing = false } = {}) {
   }
   const byCol = new Map(v.columns.map((c) => [c.col, c]));
   const board = boardOf(v.board, v.columns);
+  // Labs in Grid fill the top row and push Diagnosis far down: lift Diagnosis to just above them, as wide
+  // (only on screen, not in the saved layout; Customize shows the tiles where they really are)
+  const gridOn = !editing && board.zones[0].some((t) => !t.hidden && t.grid);
+  const lift = gridOn ? board.zones.slice(1).flat().find((t) => !t.hidden && /diagnos/i.test(byCol.get(t.col)?.label ?? '')) : null;
   const zone = (z) => {
-    const shown = board.zones[z].filter((t) => !t.hidden);
+    const shown = board.zones[z].filter((t) => !t.hidden && t !== lift);
     return shown.map((t, i) => boardTile(p, v, byCol.get(t.col), t, { z, i, count: shown.length }, board, editing));
   };
   const top = zone(0);
+  if (lift) {
+    const firstGrid = board.zones[0].filter((t) => !t.hidden).findIndex((t) => t.grid);
+    top.splice(firstGrid, 0, html`<div class="ptb__lift">${boardTile(p, v, byCol.get(lift.col), lift, { z: 0, i: firstGrid, count: top.length + 1 }, board, editing)}</div>`);
+  }
   const loading = v.phase === 'loading';
   return html`<header class="ptb__bar">
       <div class="ptb__who">

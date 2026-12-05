@@ -12,8 +12,10 @@
    workout logging screen.
 
    A tab can put its own button there instead (Neurology: the chime clock):
-     registerFab(tab, { icon, label, accent, action, paint(fab) })  paint() runs on
-       every refreshFab() — for a live label like a countdown */
+     registerFab(tab, { icon, label, accent, action, paint(fab), shortcuts(sub) })
+       paint() runs on every refreshFab() — for a live label like a countdown;
+       shortcuts(sub) lists small buttons stacked above it on some pages of the tab:
+       [{ icon, label, sub }] — each opens that page of the tab (Ward list: Scores, Pad, Cases) */
 import { html, setHTML } from './html.js';
 import { icon } from './icons.js';
 import { registerAction } from './actions.js';
@@ -30,6 +32,8 @@ export function registerQuickAdd(item) {
 }
 
 let fab = null;
+let minis = null;
+let minisKey = '';
 const tabFabs = new Map();
 
 export function registerFab(tab, def) {
@@ -51,12 +55,28 @@ export function refreshFab() {
     setHTML(fab, icon(own?.icon ?? 'plus'));
   }
   own?.paint?.(fab);
+  paintShortcuts(own);
+}
+
+function paintShortcuts(own) {
+  const tab = currentRoute();
+  const list = (!fab.hidden && own?.shortcuts?.(currentSubRoute())) || [];
+  const key = `${tab}|${list.map((s) => s.sub).join(',')}`;
+  if (key === minisKey) return;
+  minisKey = key;
+  minis.hidden = !list.length;
+  document.documentElement.classList.toggle('has-fab-minis', list.length > 0);
+  setHTML(minis, html`${list.map((s) => html`<a class="fab-mini accent-${own.accent ?? 'brand'}" href="#/${tab}/${s.sub}" data-action="nav" data-route="${tab}" data-sub="${s.sub}" aria-label="${s.label}" title="${s.label}">${icon(s.icon)}</a>`)}`);
 }
 
 export function initQuickAdd() {
   fab = document.createElement('button');
   fab.type = 'button';
-  document.body.append(fab);
+  minis = document.createElement('nav');
+  minis.className = 'fab-minis';
+  minis.setAttribute('aria-label', 'Shortcuts');
+  minis.hidden = true;
+  document.body.append(minis, fab);
 
   const place = (tab, prev, sub) => {
     const hidden = HIDDEN_ON.some(([t, s]) => t === tab && s === sub);

@@ -199,12 +199,44 @@
 .fab--clock-on .icon { display: none; }
 .fab__time { position: relative; font-family: var(--font-rounded); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 
+/* Small shortcut buttons stacked above it (Neurology ward list: Scores, Pad, Cases) */
+.fab-minis {
+  position: fixed;
+  z-index: 49;
+  right: calc(max(14px, calc(env(safe-area-inset-right) + 8px)) + 6px);
+  bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 14px + 66px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: opacity var(--t-fast) var(--ease), visibility var(--t-fast), bottom var(--t) var(--ease);
+}
+.fab-minis[hidden] { display: none; }
+.fab-mini {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface-solid));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform var(--t) var(--ease-spring);
+}
+.fab-mini .icon { width: 21px; height: 21px; stroke-width: 2.2; }
+.fab-mini:active { transform: scale(.9); }
+@media (hover: hover) { .fab-mini:hover { filter: brightness(1.08); } }
+
 /* Out of the way while a sheet is open (the sheet dims everything behind it anyway) */
-html.has-dialog .fab { opacity: 0; visibility: hidden; }
+html.has-dialog .fab, html.has-dialog .fab-minis { opacity: 0; visibility: hidden; }
 /* Above the workout bar while a workout is on */
 html.has-wbar .fab { bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 76px); }
+html.has-wbar .fab-minis { bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 76px + 66px); }
 /* Room for it under the last thing on each screen */
 html.has-fab .views { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 96px); }
+html.has-fab-minis .views { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 260px); }
 /* iPhone: messages ("Added: …  Undo") sit above it instead of under it */
 @media (max-width: 699px) {
   html.has-fab .toasts { bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 82px); }
@@ -212,7 +244,9 @@ html.has-fab .views { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-gap) +
 }
 @media (min-width: 1024px) {
   .fab, html.has-wbar .fab { right: max(32px, calc(env(safe-area-inset-right) + 24px)); bottom: 28px; }
+  .fab-minis, html.has-wbar .fab-minis { right: calc(max(32px, calc(env(safe-area-inset-right) + 24px)) + 6px); bottom: calc(28px + 66px); }
   html.has-fab .views { padding-bottom: 96px; }
+  html.has-fab-minis .views { padding-bottom: 260px; }
 }
 
 /* ---- Boot / splash ---- */
