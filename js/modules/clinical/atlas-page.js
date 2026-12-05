@@ -23,8 +23,8 @@
                              monitoring), a live ventilator simulator and bedside calculators (loads mv-svg.js and mv-L*.js)
      #/neurology/nihss       NIHSS Tutorial — item by item with the edge cases (coma, gaze and doll's eyes, field cuts,
                              aphasia severity, mute, non-following, plegic sensory), visual field diagrams, practice cases
-     #/neurology/tracts      Tract Atlas — 68 pathways in 14 groups (motor, cranial nerve nuclei, sensory, cerebellar, eye,
-                             visual streams, frontal circuits, language, reading and writing, praxis and parietal, …)
+     #/neurology/tracts      Tract Atlas — 101 pathways in 17 groups (motor, cranial nerve nuclei, sensory, cerebellar, eye,
+                             visual streams, frontal circuits, language, reading and writing, praxis and parietal, thalamus, hypothalamus, …)
      #/neurology/cerebellum  Cerebellar Pathways — traced circuits, lesions and which side is
                              affected, anatomy, bedside exam, quiz
    Each atlas is one HTML file next to this one, saved for offline use by the service worker.

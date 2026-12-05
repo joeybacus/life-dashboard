@@ -543,6 +543,38 @@ workout (the "Workout saved" message and the finished workout's page).
   mechanical power, RSBI, OI, Winter's, dead space, time constant, mean airway pressure, ROX, O₂ delivery, cylinder
   duration). `mechvent.html` loads `mv-svg.js` and `mv-L0.js` to `mv-L10.js`. Progress is saved on the device only.
 
+- **Thalamus from a histology atlas** (0.11.69, `#/neurology/tracts`, **3D model** tab): the thalamus is now built
+  from the Julich-Brain Cytoarchitectonic Atlas v3.1 (post-mortem histology, CC BY-NC-SA 4.0) instead of the
+  diffusion-MRI clustering, so the nuclei match the textbook: anterior, mediodorsal, midline, lateral dorsal, lateral
+  posterior, pulvinar, VA, VL, VPL, VPM, centromedian, intralaminar, posterior complex, reticular (see-through), and the
+  lateral and medial geniculate bodies. The 31 Julich subnuclei are grouped into these 16 by winner-take-all on their
+  probability maps. Pathway routes now stop at the matching nucleus (LGN, MGN, VPM, CM, reticular included). The
+  hypothalamus stays on the Neudorfer MRI atlas. Rebuild with `tools/build-diencephalon-meshes.py`.
+
+- **Pathways in 3D** (0.11.68, `#/neurology/tracts`, **3D model** tab): all 23 thalamic and hypothalamic pathways
+  are traced through the model as tubes, from source to target, on the left side (cerebellar and trigeminal inputs
+  start on the right and cross; crossings are red rings). Moving dots show the direction, thin tubes are the
+  secondary connections, and labels name each station. Pick one from "Trace a pathway", or show all at once; the
+  camera frames the whole route. "See it in 3D" on any thalamus or hypothalamus tract opens it traced. Routes are in
+  `diencephalon-3d/routes.js` (MNI coordinates, schematic courses through the real structures).
+
+- **3D thalamus and hypothalamus** (0.11.67, `#/neurology/tracts`, **3D model** tab): a model you can turn, with
+  the 7 thalamic subparts per side, 13 hypothalamic nuclei, the mammillary bodies, fornix, mammillothalamic tract,
+  anterior commissure and nearby nuclei (STN, SN, red nucleus, BNST, nucleus basalis), inside a faint brain outline
+  with the ventricles. Camera presets, show/hide groups, one side only, a slider to spread the nuclei apart; tap a
+  structure to name it and jump to its pathway. Each thalamus/hypothalamus tract has a "See it in 3D" link. Meshes
+  were made from MRI atlases in MNI space: thalamic nuclei (Najdenovska et al. 2018, CC BY-SA 4.0), hypothalamic
+  region (Neudorfer et al. 2020, CC BY 4.0), brain and ventricles (MNI ICBM152 2009a). three.js r160 is vendored in
+  `js/vendor/three/` (MIT) so it works offline.
+
+- **Tract Atlas: thalamus and hypothalamus** (0.11.66, `#/neurology/tracts`): two new groups, each on its own
+  drawing. **Thalamus** (12): anterior (mammillothalamic tract), mediodorsal, lateral dorsal, VA (ansa and lenticular
+  fasciculus), VL (cerebellothalamic), VPL, VPM (taste), MGN (auditory radiation), LGN (optic radiation), pulvinar and
+  LP, intralaminar (CM–Pf) and the reticular nucleus — inputs, cortical targets and lesion syndromes. **Hypothalamus**
+  (11): fornix, mammillothalamic and mammillotegmental tracts, stria terminalis, medial forebrain bundle, dorsal
+  longitudinal fasciculus, hypothalamospinal tract, supraopticohypophyseal and tuberoinfundibular tracts,
+  retinohypothalamic tract, orexin projections and the VLPO sleep pathway. 101 pathways in 17 groups.
+
 - **Sleep time calculator** (0.11.65, `#/neurology/scores/sleeptime`): for sleep studies — total sleep time from
   lights off/on, sleep onset, final awakening and WASO, or from the minutes in N1, N2, N3 and REM (both to cross-check),
   with sleep efficiency, sleep onset latency, stage percentages and REM latency. Times can cross midnight.

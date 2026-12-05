@@ -346,11 +346,73 @@ td.grp{font-family:var(--f-label);font-size:12px;color:var(--muted);white-space:
 .arbor{fill:none;stroke:var(--tissue);stroke-width:5;stroke-linecap:round}
 .calc2{fill:none;stroke:#0b0b0d;stroke-width:2}
 .v1s{fill:none;stroke:var(--gm);stroke-width:12;stroke-linecap:round}
+.thal{fill:var(--tissue);stroke:var(--tract-line);stroke-width:1.2}
+.trn{fill:none;stroke:var(--nuc);stroke-width:7;stroke-linecap:round;opacity:.85}
+.lam{fill:none;stroke:var(--csf);stroke-width:2.5;stroke-linecap:round;opacity:.8}
 </style>
 <style>
 body{margin:0}
 .embed .kicker,.embed h1,.embed .lede{display:none}
 .embed header.top .wrap{padding-block:10px 0}
+</style>
+<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js"}}</script>
+<style>
+/* 3D model tab (0.11.67) */
+.d3{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.d3stage{position:relative;height:clamp(380px,62vw,700px);border-radius:10px;overflow:hidden;background:#050507;border:1px solid #1d1e23;touch-action:none}
+.d3c{display:block;width:100%;height:100%;cursor:grab}
+.d3load{position:absolute;inset:0;display:grid;place-items:center;color:#a3a4ab;font-family:var(--f-label);font-size:13px}
+.d3tip{position:absolute;pointer-events:none;background:rgba(20,20,24,.92);color:#ececf0;border:1px solid #2c2d33;border-radius:6px;padding:3px 8px;font-family:var(--f-label);font-size:12.5px;white-space:nowrap}
+.d3views{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 90px)}
+.d3views button{font-family:var(--f-label);font-weight:600;font-size:11.5px;letter-spacing:.04em;padding:4px 9px;border-radius:999px;border:1px solid #2c2d33;background:rgba(20,20,24,.85);color:#c9cad2;cursor:pointer}
+.d3views button[aria-pressed="true"]{background:#ececf0;color:#050507;border-color:#ececf0}
+.d3axes{position:absolute;right:8px;bottom:8px;width:68px;height:68px;pointer-events:none}
+.d3axes svg{width:100%;height:100%}
+.d3axes line{stroke:#6c6d75;stroke-width:1.5}
+.d3axes text{fill:#c9cad2;font-family:var(--f-label);font-size:10px;font-weight:600;text-anchor:middle}
+.d3side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.d3ctl{display:grid;gap:10px}
+.d3row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.d3chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-label);font-weight:600;font-size:12.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.d3chip[aria-pressed="true"]{color:var(--fg);border-color:var(--fg)}
+.d3chip i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.d3chip[aria-pressed="true"] i[data-g="thal"]{background:#e9c84a}.d3chip[aria-pressed="true"] i[data-g="hypo"]{background:#00e5c0}.d3chip[aria-pressed="true"] i[data-g="tract"]{background:#f3f0e0;box-shadow:0 0 0 1px var(--line)}
+.d3chip[aria-pressed="true"] i[data-g="near"]{background:#8f86c9}.d3chip[aria-pressed="true"] i[data-g="vent"]{background:#5b8fd6}.d3chip[aria-pressed="true"] i[data-g="brain"]{background:#9aa0b4}
+.d3row.seg{display:inline-flex;width:max-content}
+.d3sl{display:grid;gap:2px;font-family:var(--f-label);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.d3sl input{width:100%;accent-color:var(--accent)}
+.d3info{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:84px}
+.d3info h3{font-family:var(--f-display);font-weight:500;font-size:21px;margin:0 0 4px;line-height:1.15}
+.d3info h3 small{font-family:var(--f-label);font-size:12.5px;color:var(--muted);font-weight:600}
+.d3info p{margin:0 0 8px;font-size:14px}
+.d3info .d3k{font-family:var(--f-label);font-weight:600;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--lesion);margin:0 0 2px}
+.d3info .d3hint{color:var(--muted);font-size:13.5px;margin:0}
+.d3open{all:unset;cursor:pointer;font-family:var(--f-label);font-weight:600;font-size:13px;color:var(--accent)}
+.d3open:hover{text-decoration:underline}
+.d3list{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:4px 6px 8px}
+.d3list h4{font-family:var(--f-label);font-weight:600;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:10px 6px 4px}
+.d3item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:5px 6px;font:inherit;font-size:13.5px;line-height:1.25;color:var(--fg);cursor:pointer}
+.d3item i{flex:none;width:10px;height:10px;border-radius:50%}
+.d3item b{font-family:var(--f-label);font-size:12px;color:var(--muted);font-weight:600}
+.d3item:hover{background:var(--panel-2)}
+.d3item[aria-current="true"]{background:var(--accent-weak);color:var(--accent)}
+.d3item.off{opacity:.45}
+.d3src{color:var(--muted);font-size:12.5px;margin:16px 0 0;line-height:1.5}
+.d3lbls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.d3lbls span{position:absolute;left:0;top:0;font-family:var(--f-label);font-size:11.5px;font-weight:600;color:#ececf0;background:rgba(10,10,14,.72);padding:1px 6px;border-radius:4px;white-space:nowrap;will-change:transform}
+.d3lbls span.n{color:#ffe9a8}
+.d3pathbox{display:grid;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.d3path{display:grid;gap:4px;font-family:var(--f-label);font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.d3path select{font:inherit;font-family:var(--f-body);font-size:14px;text-transform:none;letter-spacing:0;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 8px;width:100%}
+.d3all{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--fg)}
+.d3steps{margin:4px 0 8px;padding-left:20px;font-size:13.5px}
+.d3steps li{margin:2px 0}
+.d3leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-family:var(--f-label);font-size:12px;color:var(--muted)}
+.d3leg i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:-6px}
+.d3leg i.d{height:2px;opacity:.6}
+.d3leg i.x{width:10px;height:10px;border-radius:50%;border:2px solid #ff4d6d;background:none}
+.d3go{display:inline-block;margin-top:10px;font-family:var(--f-label);font-weight:600;font-size:13px;text-decoration:none}
+@media (max-width:960px){ .d3{grid-template-columns:minmax(0,1fr)} .d3list{max-height:none} }
 </style>
 </head>
 <body>
@@ -362,6 +424,7 @@ body{margin:0}
     <p class="lede">Every major pathway of the nervous system, traced on one drawing per region: where it starts, the route it takes, where it crosses, and what a lesion along it does. Pick a group, then a tract.</p>
     <nav class="tabs" aria-label="Sections">
       <a href="#atlas" data-tab="atlas">Atlas</a>
+      <a href="#3d" data-tab="3d">3D model</a>
       <a href="#table" data-tab="table">All tracts</a>
       <a href="#aphasia" data-tab="aphasia">Aphasias</a>
       <a href="#signs" data-tab="signs">Cortical signs</a>
@@ -379,6 +442,11 @@ body{margin:0}
         <div class="panel pwdet" id="det"></div>
       </div>
     </div>
+  </section>
+  <section class="view" data-view="3d" hidden>
+    <div class="vhead"><h2>Thalamus and hypothalamus in 3D</h2><p>Real shapes in their true positions inside the brain: the thalamic nuclei from a histology atlas of post-mortem brains (Julich-Brain), the hypothalamus from high-resolution MRI. The reticular nucleus is drawn see-through so the ventral nuclei show beneath it. Pick a pathway to trace it in 3D from where it starts to where it ends; the moving dots show the direction. Turn the model, hide the brain outline or one side, and spread the nuclei apart to see how they fit together. Tap a structure to name it.</p></div>
+    <div id="d3root"></div>
+    <p class="d3src" id="d3src"></p>
   </section>
   <section class="view" data-view="table" hidden>
     <div class="vhead"><h2>All tracts</h2><p>Every pathway in the atlas with its route, crossing and the effect of a lesion. Open one to trace it.</p></div>
@@ -1396,6 +1464,199 @@ if (hg) { hg.steps[0].t = "Frontal eye field (area 8): voluntary saccades to the
 })();
 (() => { const b = T.find(t => t.id === "bladder"); if (b) { b.steps.splice(5, 0, S(null, "Sympathetic storage limb", "T11–L2 via the hypogastric nerves: relaxes the detrusor and contracts the internal sphincter during filling; the pudendal nerve (S2–S4, Onuf nucleus) contracts the external sphincter")); b.steps[2].t = "Pontine micturition centre (Barrington nucleus) in the dorsomedial pontine tegmentum: switches from storage to voiding, relaxing the sphincter as the detrusor contracts"; } })();
 
+/* ================= Thalamus and hypothalamus (0.11.66) =================
+   Two schematic views: the left thalamus seen from the side with every nucleus group, its inputs below and the
+   cortex it projects to above; and a midline view of the hypothalamus with the pituitary, its nuclei and the brainstem. */
+const BOX = (A, key, x, y, w, lines) => {
+  A[key] = [x, y]; A[key + "T"] = [x, y - 23]; A[key + "B"] = [x, y + 23]; A[key + "L"] = [x - w / 2, y]; A[key + "R"] = [x + w / 2, y];
+  return `<rect class="box" x="${x - w / 2}" y="${y - 23}" width="${w}" height="46" rx="8"/><text class="boxt" x="${x}" y="${y - (lines.length - 1) * 6.5 + 4}">${lines.map((l, k) => `<tspan x="${x}" dy="${k ? 13 : 0}">${esc(l)}</tspan>`).join("")}</text>`;
+};
+
+/* ---- thalamus view ---- */
+const TH = {AN:[215,262], MD:[318,262], LD:[412,248], LP:[482,258], PUL:[580,300], VA:[240,330], VL:[318,340], VPL:[410,348], VPM:[478,352], CM:[392,298],
+  MGN:[520,424], LGN:[590,418], TRN:[184,356], mtt:[150,430], alic:[190,170], atr:[282,170], ansa:[204,470], scpx:[322,500], pic:[480,200], picF:[530,190],
+  bic:[600,468], orad:[634,350], arad:[600,240], ml:[430,470], tl:[530,470], tfas:[226,420], cing:[110,130], ctc:[176,200]};
+const THBOX = [["cCing",68,56,112,["Cingulate gyrus"]], ["cPFC",192,56,112,["Prefrontal cortex"]], ["cPM",316,56,112,["Premotor, SMA"]], ["cM1",440,56,112,["Motor cortex"]],
+  ["cS1",564,56,112,["Somatosensory", "cortex, insula"]], ["cAssoc",688,56,112,["Parietal, temporal,", "occipital association"]],
+  ["lHipp",62,190,108,["Hippocampus", "(subiculum)"]], ["lAmyg",62,290,108,["Amygdala,", "olfactory cortex"]], ["lStr",62,390,108,["Striatum"]], ["lRF",62,480,108,["Reticular", "formation"]],
+  ["rAud",700,160,100,["Auditory cortex", "(Heschl gyrus)"]], ["rV1",700,260,100,["Visual cortex", "(V1)"]], ["rSC",700,360,100,["Superior", "colliculus"]], ["rIC",700,460,100,["Inferior", "colliculus"]],
+  ["bMB",68,592,112,["Mammillary body"]], ["bGP",192,592,112,["GPi, SNr", "(basal ganglia)"]], ["bCb",316,592,112,["Opposite dentate", "(cerebellum)"]], ["bML",440,592,112,["Medial lemniscus,", "spinothalamic"]],
+  ["bTrig",564,592,112,["Trigeminal lemnisci,", "taste (NTS)"]], ["bRet",688,592,112,["Retina", "(optic tract)"]]];
+let THBOXES = "";
+THBOX.forEach(b => { THBOXES += BOX(TH, ...b); });
+function thalBase() {
+  const nuc = [["AN",34,22], ["MD",56,26], ["LD",32,16], ["LP",36,20], ["PUL",52,56], ["VA",34,24], ["VL",40,28], ["VPL",40,28], ["VPM",26,22], ["MGN",20,14], ["LGN",24,14]]
+    .map(([k, rx, ry]) => `<ellipse class="gm" cx="${TH[k][0]}" cy="${TH[k][1]}" rx="${rx}" ry="${ry}"/>`).join("");
+  return `${THBOXES}
+<path class="trn" d="M206,222 C176,248 166,330 184,370 C198,398 236,404 270,402"/>
+<path class="thal" d="M188,300 C184,238 240,212 330,212 C430,212 520,222 590,240 C640,254 652,330 630,362 C608,394 560,398 500,394 C420,388 320,390 250,384 C206,378 190,344 188,300 Z"/>
+${nuc}
+<path class="lam" d="M610,300 C520,302 430,302 340,300 C292,298 262,294 244,288 M266,296 C256,236 214,230 196,250"/>
+<ellipse class="gm2" cx="392" cy="298" rx="22" ry="11"/>`;
+}
+const THLAB = [["AN",215,266,"middle","b"], ["MD",318,262,"middle","b"], ["LD",412,252,"middle","b"], ["LP",482,262,"middle","b"], ["Pulvinar",580,304,"middle","b"],
+  ["VA",240,334,"middle","b"], ["VL",318,344,"middle","b"], ["VPL",410,352,"middle","b"], ["VPM",478,356,"middle","b"], ["CM",392,302,"middle","sm"],
+  ["MGN",520,450,"middle","sm"], ["LGN",590,446,"middle","sm"], ["TRN",166,404,"middle","sm"], ["Internal medullary lamina",470,316,"middle","sm it"],
+  ["ANTERIOR",250,200,"middle","lvl"], ["POSTERIOR",600,226,"middle","lvl"], ["Left thalamus, side view",380,548,"middle","sm it"]];
+VIEWS.thal = {w:760, h:620, A:TH, base:thalBase, lab:THLAB, norl:true,
+  cap:"The left thalamus seen from the side, front on the left, with its nuclei spread out to be visible (schematic, not to scale). Inputs are below and to the sides; the cortex each nucleus projects to is above. Every relay nucleus also receives a large return projection from the same cortex, and all of them send collaterals to the reticular nucleus (TRN), which wraps the lateral surface."};
+
+/* ---- hypothalamus view ---- */
+const HY = {POA:[244,300], SCN:[262,410], SON:[298,410], PVN:[318,270], DMH:[392,290], VMH:[392,340], ARC:[372,394], LHA:[452,250], TMN:[474,352], MB:[506,400],
+  thAN:[360,140], ac:[222,214], chiasm:[244,432], me:[372,430], stalk:[376,468], aPit:[340,515], pPit:[410,512], bnst:[236,244],
+  vta:[548,296], pag:[574,320], teg:[560,370], lc:[572,404], raphe:[560,452], medA:[574,510], ltg:[548,560], pineal:[606,222],
+  fxB:[470,84], fxC:[262,182], fxP:[304,232]};
+const HYBOX = [["sep",90,56,128,["Septal area,", "orbitofrontal cortex"]], ["ctx",250,56,128,["Cerebral cortex", "(diffuse)"]], ["hipp",690,56,120,["Hippocampus", "(subiculum)"]],
+  ["amyg",80,190,120,["Amygdala"]], ["ret",80,440,120,["Retina", "(melanopsin cells)"]], ["iml",690,560,120,["Spinal cord IML", "(T1–L2, S2–S4)"]]];
+let HYBOXES = "";
+HYBOX.forEach(b => { HYBOXES += BOX(HY, ...b); });
+function hypoBase() {
+  const nuc = [["POA",20,28], ["PVN",18,22], ["DMH",18,14], ["VMH",22,17], ["ARC",18,9], ["SON",14,8], ["SCN",9,8], ["TMN",13,13]]
+    .map(([k, rx, ry]) => `<ellipse class="gm" cx="${HY[k][0]}" cy="${HY[k][1]}" rx="${rx}" ry="${ry}"/>`).join("");
+  const stemN = ["vta", "pag", "lc", "raphe", "medA"].map(k => `<circle class="nuc" cx="${HY[k][0]}" cy="${HY[k][1]}" r="5"/>`).join("");
+  return `${HYBOXES}
+<ellipse class="gm" cx="450" cy="150" rx="120" ry="50"/><ellipse class="gm2" cx="360" cy="140" rx="22" ry="14"/>
+<path class="stem" d="M528,236 C560,230 586,254 592,290 L606,600 L546,600 L536,430 C530,370 520,300 528,236 Z"/>
+<path class="thal" d="M216,236 C260,214 380,210 520,226 C548,250 540,330 522,384 C510,410 470,420 420,420 L380,424 C340,430 280,430 250,420 C224,404 210,330 216,236 Z"/>
+<ellipse class="proj" cx="452" cy="262" rx="44" ry="26"/>
+${nuc}
+<circle class="nuc" cx="506" cy="400" r="16"/><circle class="gm2" cx="222" cy="214" r="9"/><ellipse class="nuc" cx="606" cy="222" rx="12" ry="8"/>
+<ellipse class="nuc" cx="246" cy="434" rx="28" ry="10"/>
+<path class="thal" d="M348,420 C352,450 358,470 362,490 L384,490 C386,470 392,446 400,420 Z"/>
+<ellipse class="organ" cx="340" cy="515" rx="38" ry="28"/><ellipse class="gm" cx="410" cy="512" rx="26" ry="24"/>
+${stemN}`;
+}
+const HYLAB = [["POA",244,304,"middle","b"], ["PVN",318,274,"middle","b"], ["DMH",392,294,"middle","b"], ["VMH",392,344,"middle","b"], ["Arc",372,398,"middle","sm"],
+  ["SON",298,396,"middle","sm"], ["SCN",262,396,"end","sm"], ["TMN",474,374,"middle","sm"], ["LHA",452,236,"middle","b"], ["Mammillary body",526,404,"start","sm"],
+  ["Thalamus",470,150,"middle","sm"], ["AN",360,122,"middle","sm"], ["AC",222,200,"middle","sm"], ["Optic chiasm",246,460,"middle","sm"],
+  ["Anterior pituitary",326,560,"middle","sm"], ["Posterior pituitary",430,550,"start","sm"], ["Pineal",622,214,"start","sm"],
+  ["VTA",600,300,"start","sm"], ["PAG",600,324,"start","sm"], ["Locus coeruleus",600,408,"start","sm"], ["Raphe",600,456,"start","sm"], ["NTS, DMNX",600,514,"start","sm"],
+  ["Brainstem",536,590,"end","sm it"], ["ANTERIOR",40,590,"start","lvl"]];
+VIEWS.hypo = {w:760, h:620, A:HY, base:hypoBase, lab:HYLAB, norl:true,
+  cap:"Midline (sagittal) view of the hypothalamus, front on the left, with the pituitary below and the brainstem behind. Nuclei that lie lateral to the midline (supraoptic, lateral hypothalamic area, dashed) are projected onto this plane. Schematic, not to scale."};
+
+CATS.push(["thal", "Thalamus", "Each thalamic nucleus: what it receives, where it projects, and what a lesion does"],
+  ["hypo", "Hypothalamus", "Hypothalamic nuclei, their fiber tracts and the pituitary, autonomic and sleep–wake outputs"]);
+
+/* ---- thalamic nuclei ---- */
+add("thal", "thal", {id:"th-an", name:"Anterior nucleus: mammillothalamic tract", kind:"Limbic relay",
+  routes:[["bMBT", "mtt", "AN"], ["AN", "alic", "cing", "cCingB"]], dash:[["lHippR", [150,220], "AN"]],
+  steps:[S("bMBT", "Mammillary body", "Medial mammillary nucleus, fed by the fornix"), S("mtt", "Mammillothalamic tract", "Tract of Vicq d’Azyr, ascends through the hypothalamus"), S("AN", "Anterior nucleus", "Between the two limbs of the internal medullary lamina; also direct fornix input from the subiculum (dashed)"), S("alic", "Anterior limb of the internal capsule", "Anterior thalamic radiation"), S("cCingB", "Cingulate gyrus", "Anterior and posterior cingulate and retrosplenial cortex; the cingulum carries the loop back to the hippocampus")],
+  cross:"Uncrossed", carries:"Episodic memory (Papez circuit) and head-direction signals",
+  lesion:"Tuberothalamic (polar) artery infarct: anterograde amnesia, apathy, perseveration and personality change; left-sided lesions add verbal memory loss and language problems. Mammillothalamic tract damage is the best predictor of amnesia after thalamic stroke; Wernicke–Korsakoff hits the same circuit."});
+add("thal", "thal", {id:"th-md", name:"Mediodorsal nucleus", kind:"Prefrontal relay",
+  routes:[["lAmygR", [200,280], "MD"], ["MD", "atr", "cPFCB"]], dash:[["bGPT", [250,470], [280,320], "MD"]],
+  steps:[S("lAmygR", "Amygdala, olfactory cortex", "Ventral amygdalofugal pathway (magnocellular part); also piriform cortex and ventral pallidum"), S("MD", "Mediodorsal nucleus", "Medial to the internal medullary lamina; magnocellular (medial), parvocellular and paralaminar parts"), S("atr", "Anterior thalamic radiation", "Through the anterior limb of the internal capsule"), S("cPFCB", "Prefrontal cortex", "Orbitofrontal (magnocellular), dorsolateral (parvocellular) and frontal eye field (paralaminar); also anterior cingulate"), S("bGPT", "Basal ganglia", "Receives GPi and SNr output as the thalamic node of the prefrontal, orbitofrontal and limbic loops (dashed)")],
+  cross:"Uncrossed", carries:"Working memory, executive function, motivation and emotional behaviour; olfactory discrimination",
+  lesion:"Paramedian (thalamoperforating) infarct, often bilateral with an artery of Percheron occlusion: hypersomnolence or coma, vertical gaze palsy, then amnesia, apathy and abulia (‘thalamic dementia’). Degenerates in Korsakoff syndrome and fatal familial insomnia."});
+add("thal", "thal", {id:"th-ld", name:"Lateral dorsal nucleus", kind:"Limbic relay",
+  routes:[["lHippR", [260,206], "LD"], ["LD", "ctc", "cing", "cCingB"]],
+  steps:[S("lHippR", "Hippocampus, pretectum", "Subiculum via the fornix; also the pretectum and superior colliculus"), S("LD", "Lateral dorsal nucleus", "Dorsal tier, just behind the anterior nucleus; works with it"), S("cCingB", "Cingulate and precuneus", "Posterior cingulate, retrosplenial cortex and precuneus")],
+  cross:"Uncrossed", carries:"Spatial memory and navigation, with the anterior nucleus",
+  lesion:"Rarely isolated; contributes to amnesia in posterior choroidal infarcts and to memory loss in Alzheimer disease, where it degenerates early."});
+add("thal", "thal", {id:"th-va", name:"Ventral anterior nucleus: pallidothalamic tracts", kind:"Motor relay",
+  routes:[["bGPT", "ansa", "tfas", "VA"], ["VA", [280,190], "cPMB"]], dash:[["VA", [214,200], "cPFCB"]],
+  steps:[S("bGPT", "GPi and SNr", "Inhibitory (GABA) basal ganglia output"), S("ansa", "Ansa and lenticular fasciculus", "The ansa lenticularis loops under the internal capsule; the lenticular fasciculus (field H2) crosses through it; they join in field H of Forel"), S("tfas", "Thalamic fasciculus", "Field H1, entering the ventral thalamus with the dentatothalamic fibers"), S("VA", "Ventral anterior nucleus", "Front of the ventral tier; magnocellular part gets SNr, principal part gets GPi"), S("cPMB", "Premotor cortex, SMA", "Planning and initiating movement; also the prefrontal cortex (dashed)")],
+  cross:"Uncrossed", carries:"Basal ganglia output for planning and starting movement and behaviour",
+  lesion:"Thalamic lesions here or in VL give opposite dystonia, chorea or asterixis. Pallidotomy and GPi DBS act on this pathway in Parkinson disease and dystonia."});
+add("thal", "thal", {id:"th-vl", name:"Ventral lateral nucleus: cerebellothalamic tract", kind:"Motor relay",
+  routes:[["bCbT", "scpx", "VL"], ["VL", [380,200], "cM1B"]], dash:[["bGPT", "ansa", "tfas", "VL"]], x:["scpx"],
+  steps:[S("bCbT", "Dentate nucleus", "Opposite cerebellar hemisphere, through the superior cerebellar peduncle"), S("scpx", "SCP decussation", "Crosses in the caudal midbrain, passes through or around the red nucleus, then joins the thalamic fasciculus"), S("VL", "Ventral lateral nucleus", "Posterior part (VLp, Vim) gets cerebellum; anterior part (VLa) gets GPi (dashed)"), S("cM1B", "Motor cortex", "Through the posterior limb of the internal capsule; anterior part also to SMA")],
+  cross:"Cerebellar input crosses at the SCP decussation; the cortex then controls the opposite limbs, so the cerebellum ends up acting on its own side", carries:"Cerebellar timing and coordination of movement; basal ganglia motor output",
+  lesion:"Opposite ataxia and action or rubral (Holmes) tremor; with VPL, ataxic hemiparesis or the hemiataxia–hypesthesia syndrome (thalamogeniculate infarct). Vim is the deep brain stimulation and focused ultrasound target for essential tremor."});
+add("thal", "thal", {id:"th-vpl", name:"Ventral posterolateral nucleus", kind:"Body sensory relay",
+  routes:[["bMLT", "ml", "VPL"], ["VPL", [500,190], "cS1B"]],
+  steps:[S("bMLT", "Medial lemniscus, spinothalamic tract", "Crossed fibers from the opposite half of the body"), S("ml", "Enter the ventral thalamus", "Lemniscal and spinothalamic fibers end in a body map: leg lateral, arm medial"), S("VPL", "VPL", "Third-order neurons"), S("cS1B", "Somatosensory cortex", "Through the posterior limb of the internal capsule (superior thalamic radiation) to the postcentral gyrus (areas 3, 1, 2)")],
+  cross:"Already crossed below (sensory decussation and anterior commissure of the cord)", carries:"Touch, vibration, position, pain and temperature from the opposite body",
+  lesion:"Thalamogeniculate (inferolateral) infarct: opposite hemisensory loss of all modalities; a lacune gives pure sensory stroke, often face–hand–foot. Weeks later, Dejerine–Roussy syndrome: burning central pain and allodynia on the numb side."});
+add("thal", "thal", {id:"th-vpm", name:"Ventral posteromedial nucleus", kind:"Face and taste relay",
+  routes:[["bTrigT", "tl", "VPM"], ["VPM", "picF", "cS1B"]],
+  steps:[S("bTrigT", "Trigeminal lemnisci, NTS", "Ventral (crossed) and dorsal (mostly uncrossed) trigeminothalamic tracts; taste from the rostral solitary nucleus"), S("tl", "Enter the ventral thalamus", "Medial to the VPL"), S("VPM", "VPM", "Face, mouth and teeth; its parvocellular part (VPMpc) is the taste relay"), S("cS1B", "Face cortex, insula", "Lateral postcentral gyrus; taste to the frontal operculum and anterior insula")],
+  cross:"Spinal trigeminal projection crosses in the medulla; main sensory nucleus projects to both sides; taste is mainly uncrossed", carries:"Touch, pain and temperature of the face and mouth; taste",
+  lesion:"With a VPL lesion: opposite face and body sensory loss (cheiro-oral pattern when small: hand and corner of the mouth). Same-side taste loss with medial VPM lesions."});
+add("thal", "thal", {id:"th-mgn", name:"Medial geniculate nucleus: auditory radiation", kind:"Hearing relay",
+  routes:[["rICL", "bic", "MGN"], ["MGN", [560,380], "arad", "rAudL"]],
+  steps:[S("rICL", "Inferior colliculus", "Lateral lemniscus has already relayed here, mostly crossed"), S("bic", "Brachium of the inferior colliculus", "Runs up the side of the midbrain"), S("MGN", "Medial geniculate nucleus", "Metathalamus, under the pulvinar; tonotopic ventral part"), S("arad", "Auditory radiation", "Sublenticular part of the internal capsule"), S("rAudL", "Heschl gyrus", "Primary auditory cortex (areas 41, 42), transverse temporal gyrus")],
+  cross:"Mixed: each ear reaches both sides above the cochlear nuclei", carries:"Hearing, sound localisation and the auditory startle and fear pathway to the amygdala",
+  lesion:"One-sided lesions do not cause deafness because each ear is represented on both sides; bilateral lesions (or bilateral temporal strokes) cause cortical deafness or auditory agnosia."});
+add("thal", "thal", {id:"th-lgn", name:"Lateral geniculate nucleus: optic radiation", kind:"Vision relay",
+  routes:[["bRetT", [650,500], "LGN"], ["LGN", "orad", "rV1L"]],
+  steps:[S("bRetT", "Optic tract", "Temporal fibers of the same eye and nasal fibers of the opposite eye, crossed at the chiasm"), S("LGN", "Lateral geniculate nucleus", "Six layers: 1 and 2 magnocellular (motion), 3–6 parvocellular (detail, colour); crossed fibers in layers 1, 4, 6"), S("orad", "Optic radiation", "Upper fibers through the parietal lobe; lower fibers sweep round the temporal horn (Meyer loop)"), S("rV1L", "Primary visual cortex", "Calcarine fissure (area 17)")],
+  cross:"Half the fibers at the optic chiasm (nasal retina)", carries:"The opposite visual hemifield",
+  lesion:"LGN infarct (anterior or lateral posterior choroidal artery): opposite homonymous hemianopia, sometimes a wedge (sectoranopia) or its mirror image (sparing a horizontal wedge). Optic radiation lesions: quadrantanopias."});
+add("thal", "thal", {id:"th-pul", name:"Pulvinar and lateral posterior nucleus", kind:"Association relay",
+  routes:[["rSCL", "PUL"], ["PUL", "pic", [640,150], "cAssocB"], ["LP", "picF", "cAssocB"]], dash:[["rV1L", "PUL"]],
+  steps:[S("rSCL", "Superior colliculus, pretectum", "Visual input that bypasses the LGN (the route for blindsight); also back-projections from visual cortex (dashed)"), S("PUL", "Pulvinar", "The largest thalamic nucleus, the posterior bulge; inferior, lateral and medial parts"), S("LP", "Lateral posterior nucleus", "Dorsal tier, in front of the pulvinar; superior parietal lobule"), S("cAssocB", "Association cortex", "Parietal, temporal and occipital association areas; the medial pulvinar also reaches prefrontal and cingulate cortex")],
+  cross:"Uncrossed", carries:"Visual attention, salience and linking cortical areas (cortico-thalamo-cortical relay)",
+  lesion:"Opposite visual neglect and inattention, poor filtering of distractors; thalamic aphasia with left-sided lesions. MRI pulvinar sign (bright pulvinar) in variant CJD; also Wernicke encephalopathy and Fabry disease."});
+add("thal", "thal", {id:"th-il", name:"Intralaminar nuclei (centromedian–parafascicular)", kind:"Arousal, nonspecific",
+  routes:[["lRFR", [250,470], [360,380], "CM"], ["CM", [300,410], "lStrR"]], dash:[["CM", [400,200], "cPMB"], ["bGPT", [240,430], "CM"]],
+  steps:[S("lRFR", "Reticular formation", "Ascending reticular activating system (cholinergic, glutamatergic), and spinothalamic collaterals (paleospinothalamic pain)"), S("CM", "Centromedian–parafascicular", "Inside the internal medullary lamina; also GPi input (dashed)"), S("lStrR", "Striatum", "The main target: putamen (CM) and caudate (Pf)"), S("cPMB", "Cortex, diffusely", "Widespread cortical activation (dashed)")],
+  cross:"Mostly uncrossed; pain input is bilateral", carries:"Arousal and consciousness, attention, the emotional and arousing part of pain",
+  lesion:"Bilateral paramedian infarct (artery of Percheron) or tumour: coma or hypersomnolence, with vertical gaze palsy when the rostral midbrain is involved. A target of deep brain stimulation for Tourette syndrome and of trials for disorders of consciousness."});
+add("thal", "thal", {id:"th-trn", name:"Thalamic reticular nucleus", kind:"Inhibitory gate",
+  routes:[["cPMB", [230,150], "TRN"], ["TRN", [250,410], "VL"]], dash:[["TRN", [240,290], "MD"]],
+  steps:[S("cPMB", "Corticothalamic fibers", "Layer 6 cortex, giving off collaterals as they pass through the TRN"), S("TRN", "Reticular nucleus", "A thin shell of GABA neurons over the lateral thalamus, between the external medullary lamina and the internal capsule; thalamocortical axons also give it collaterals"), S("VL", "Back to the relay nuclei", "Inhibits the same nucleus it hears from (dashed: every other nucleus); it never projects to cortex")],
+  cross:"Uncrossed", carries:"Gating and attention; generates sleep spindles in stage N2",
+  lesion:"Its rhythm with the relay nuclei drives the 3 Hz spike-and-wave of absence epilepsy (T-type calcium channels, the target of ethosuximide). Loss of spindles in fatal familial insomnia."});
+
+/* ---- hypothalamus ---- */
+add("hypo", "hypo", {id:"hy-fornix", name:"Fornix", kind:"Hippocampal output",
+  routes:[["hippB", [640,120], "fxB", [330,92], "fxC", "fxP", [440,330], "MB"]], dash:[["fxC", [200,120], "sepR"]],
+  steps:[S("hippB", "Hippocampus", "Subiculum and CA1, through the fimbria and the crura"), S("fxB", "Body of the fornix", "Arches forward under the corpus callosum; the hippocampal commissure joins the two sides"), S("fxC", "Columns", "Turn down in front of the thalamus, behind the anterior commissure"), S("fxP", "Postcommissural fornix", "Through the hypothalamus"), S("MB", "Mammillary body", "Medial mammillary nucleus; the precommissural fibers go to the septal nuclei (dashed)")],
+  cross:"Uncrossed; the hippocampal commissure links the two sides", carries:"Memory: the hippocampal output limb of the Papez circuit",
+  lesion:"Bilateral damage (colloid cyst surgery, tumour, trauma, Marchiafava–Bignami) causes anterograde amnesia. Stretched around enlarged ventricles in hydrocephalus."});
+add("hypo", "hypo", {id:"hy-mtt", name:"Mammillothalamic and mammillotegmental tracts", kind:"Mammillary output",
+  routes:[["MB", [470,270], [400,190], "thAN"]], dash:[["MB", [536,360], "teg"]],
+  steps:[S("MB", "Mammillary body", "Medial and lateral mammillary nuclei"), S("thAN", "Anterior thalamus", "Mammillothalamic tract (Vicq d’Azyr), then on to the cingulate gyrus"), S("teg", "Midbrain tegmentum", "Mammillotegmental tract to the dorsal and ventral tegmental nuclei (dashed)")],
+  cross:"Uncrossed", carries:"Memory and head-direction signals",
+  lesion:"Wernicke–Korsakoff (thiamine deficiency): mammillary bodies shrink and enhance; confabulating amnesia. Mammillothalamic tract damage in thalamic stroke predicts amnesia."});
+add("hypo", "hypo", {id:"hy-amyg", name:"Stria terminalis and ventral amygdalofugal pathway", kind:"Amygdala input",
+  routes:[["amygR", [190,140], [252,170], "bnst", "VMH"]], dash:[["amygR", [190,290], [330,330], "LHA"]],
+  steps:[S("amygR", "Amygdala", "Corticomedial nuclei (stria terminalis); central and basolateral nuclei (ventral pathway)"), S("bnst", "Stria terminalis", "Arches along the caudate to the bed nucleus beside the anterior commissure"), S("VMH", "Ventromedial hypothalamus", "Also the preoptic area; the ventral amygdalofugal pathway runs under the lentiform nucleus to the lateral hypothalamus and brainstem (dashed)")],
+  cross:"Uncrossed", carries:"Fear, stress and defensive behaviour; autonomic and hormonal responses to emotion",
+  lesion:"Bilateral amygdala damage (HSV encephalitis, temporal lobectomy): Klüver–Bucy syndrome with placidity, hyperorality and hypersexuality; loss of fear (Urbach–Wiethe)."});
+add("hypo", "hypo", {id:"hy-mfb", name:"Medial forebrain bundle", kind:"Two-way highway",
+  routes:[["sepB", [190,150], "POA", "LHA", "vta"]], dash:[["vta", [520,210], "LHA"]],
+  steps:[S("sepB", "Septal area, orbitofrontal cortex", "Basal forebrain and olfactory areas"), S("POA", "Preoptic area", "Runs back through the lateral hypothalamus"), S("LHA", "Lateral hypothalamic area", "The bundle’s bed nucleus: feeding, arousal (orexin)"), S("vta", "Midbrain tegmentum", "VTA and the raphe; ascending dopamine, noradrenaline and serotonin fibers run the other way (dashed)")],
+  cross:"Uncrossed", carries:"Reward and motivation, feeding and drinking; the main route for monoamine fibers to the forebrain",
+  lesion:"Lateral hypothalamic lesions cause aphagia, weight loss and apathy. Deep brain stimulation of the medial forebrain bundle is under study for refractory depression."});
+add("hypo", "hypo", {id:"hy-dlf", name:"Dorsal longitudinal fasciculus (of Schütz)", kind:"Periventricular",
+  routes:[["PVN", [430,232], [530,262], "pag", [584,440], "medA"]],
+  steps:[S("PVN", "Periventricular hypothalamus", "Paraventricular and posterior hypothalamus, next to the third ventricle"), S("pag", "Periaqueductal grey", "Runs in the periventricular and periaqueductal grey"), S("medA", "Brainstem autonomic nuclei", "Dorsal motor nucleus of X, solitary nucleus, salivatory nuclei; fibers also run up")],
+  cross:"Uncrossed", carries:"Two-way link between the hypothalamus and visceral brainstem: salivation, swallowing, heart rate, gut",
+  lesion:"Rarely isolated; periventricular lesions (Wernicke encephalopathy, NMO, tumours) disturb autonomic control."});
+add("hypo", "hypo", {id:"hy-spinal", name:"Hypothalamospinal tract", kind:"Central autonomic",
+  routes:[["PVN", [440,300], "TMN", [540,440], "ltg", "imlL"]],
+  steps:[S("PVN", "Paraventricular nucleus", "Parvocellular neurons; also lateral and posterior hypothalamus"), S("TMN", "Posterior hypothalamus", "Descends uncrossed"), S("ltg", "Lateral brainstem tegmentum", "Lateral midbrain, pons and medulla, beside the rostral ventrolateral medulla"), S("imlL", "Intermediolateral column", "Sympathetic preganglionic neurons T1–L2 (C8–T2 for the eye) and sacral parasympathetic S2–S4")],
+  cross:"Uncrossed", carries:"Central drive of sympathetic and parasympathetic outflow: pupil, sweating, blood pressure, bladder",
+  lesion:"First-order (central) Horner syndrome on the same side: hypothalamic lesions, lateral medullary (Wallenberg) syndrome, cervical cord lesions. Cord injury above T6 cuts this tract: autonomic dysreflexia and neurogenic shock."});
+add("hypo", "hypo", {id:"hy-posthyp", name:"Supraopticohypophyseal tract", kind:"Posterior pituitary",
+  routes:[["SON", [350,432], "stalk", "pPit"], ["PVN", [340,350], [366,420], "stalk"]],
+  steps:[S("SON", "Supraoptic nucleus", "Magnocellular neurons above the optic chiasm: mainly ADH (vasopressin)"), S("PVN", "Paraventricular nucleus", "Magnocellular neurons: mainly oxytocin"), S("stalk", "Pituitary stalk", "Axons run down the infundibulum"), S("pPit", "Posterior pituitary", "Hormone released straight into the blood from the axon terminals (bright spot on T1 MRI)")],
+  cross:"Uncrossed", carries:"ADH (water balance, triggered by osmolality from the OVLT) and oxytocin (milk ejection, labour)",
+  lesion:"Central diabetes insipidus (AVP deficiency): pituitary surgery, trauma, craniopharyngioma, germinoma, Langerhans cell histiocytosis, sarcoid; the posterior bright spot is lost. Triphasic response after pituitary surgery (DI, SIADH, DI). Inappropriate ADH (SIADH) after SAH, meningitis and head injury."});
+add("hypo", "hypo", {id:"hy-tubero", name:"Tuberoinfundibular tract and portal system", kind:"Anterior pituitary",
+  routes:[["ARC", "me", "stalk", "aPit"]], dash:[["PVN", [340,320], [352,400], "me"]],
+  steps:[S("ARC", "Arcuate nucleus", "Dopamine (inhibits prolactin), GnRH, GHRH; parvocellular PVN adds CRH and TRH (dashed)"), S("me", "Median eminence", "Releasing hormones enter the primary capillary plexus, outside the blood–brain barrier"), S("stalk", "Hypophyseal portal veins", "Run down the stalk"), S("aPit", "Anterior pituitary", "ACTH, TSH, GH, LH, FSH and prolactin cells")],
+  cross:"Uncrossed", carries:"Control of the anterior pituitary: stress, thyroid, growth, reproduction, lactation",
+  lesion:"Stalk compression (non-functioning macroadenoma, craniopharyngioma, hypophysitis): hypopituitarism with mild hyperprolactinaemia (stalk effect, loss of dopamine). Dopamine-blocking drugs raise prolactin the same way."});
+add("hypo", "hypo", {id:"hy-rht", name:"Retinohypothalamic tract", kind:"Circadian",
+  routes:[["retR", "chiasm", "SCN", [290,330], "PVN"]], dash:[["PVN", [500,330], "ltg", "imlT", [700,380], "pineal"]],
+  steps:[S("retR", "Melanopsin retinal ganglion cells", "Intrinsically photosensitive, signal light intensity"), S("chiasm", "Optic chiasm", "Leave the optic nerve at the chiasm, both sides"), S("SCN", "Suprachiasmatic nucleus", "The master clock"), S("PVN", "Paraventricular nucleus", "Clock output to hormones and autonomic centres; also the dorsomedial nucleus and sleep–wake centres"), S("pineal", "Pineal gland", "PVN → IML → superior cervical ganglion → pineal (dashed): melatonin at night, stopped by light")],
+  cross:"Both sides, at the chiasm", carries:"Light entrainment of circadian rhythms: sleep timing, cortisol, temperature, melatonin",
+  lesion:"Suprachiasmatic or anterior hypothalamic lesions (tumour, surgery) disrupt the sleep–wake rhythm. Totally blind people without light perception often have non-24-hour rhythm disorder; cervical cord injury abolishes melatonin release."});
+add("hypo", "hypo", {id:"hy-orexin", name:"Orexin (hypocretin) projections", kind:"Wakefulness",
+  routes:[["LHA", [420,210], [300,110], "ctxB"], ["LHA", [530,330], "lc"], ["LHA", "TMN"]], dash:[["LHA", [520,320], "raphe"]],
+  steps:[S("LHA", "Lateral and perifornical hypothalamus", "About 70,000 orexin neurons"), S("ctxB", "Cerebral cortex", "Directly, and through the basal forebrain"), S("TMN", "Tuberomammillary nucleus", "Histamine (blocked by sedating antihistamines)"), S("lc", "Locus coeruleus", "Noradrenaline; also the raphe (serotonin, dashed), VTA and laterodorsal tegmentum")],
+  cross:"Bilateral", carries:"Keeps wakefulness stable and holds REM sleep back; drives feeding and reward",
+  lesion:"Loss of orexin neurons: narcolepsy type 1 with cataplexy, low CSF hypocretin, sleep-onset REM on the MSLT. Secondary narcolepsy from hypothalamic tumours, sarcoid, NMO and anti-Ma2 encephalitis. Orexin antagonists (suvorexant, lemborexant) treat insomnia."});
+add("hypo", "hypo", {id:"hy-vlpo", name:"Ventrolateral preoptic sleep pathway", kind:"Sleep switch",
+  routes:[["POA", [330,370], [440,380], "TMN"], ["TMN", [520,420], "lc"]], dash:[["POA", [340,250], "LHA"], ["lc", "raphe"]],
+  steps:[S("POA", "VLPO and median preoptic nucleus", "GABA and galanin sleep-active neurons in the anterior hypothalamus"), S("TMN", "Tuberomammillary nucleus", "Inhibited, with the orexin neurons (dashed)"), S("lc", "Locus coeruleus, raphe", "Inhibited; the arousal centres inhibit the VLPO back, a flip-flop switch")],
+  cross:"Bilateral", carries:"Starting and maintaining sleep; the flip-flop between sleep and waking",
+  lesion:"Anterior hypothalamic damage gives severe insomnia; posterior hypothalamic damage gives hypersomnolence (von Economo’s two forms of encephalitis lethargica). VLPO neurons are lost with age, fragmenting sleep."});
+
 const TBY = Object.fromEntries(T.map(t => [t.id, t]));
 const CBY = Object.fromEntries(CATS.map(c => [c[0], c]));
 const COLORS = ["var(--p1)", "var(--p2)", "var(--p3)", "var(--p4)", "var(--p5)", "var(--p6)"];
@@ -1598,7 +1859,7 @@ function renderDet() {
   }
   $("#det").innerHTML = `<h3>${esc(t.name)}</h3><p class="meta">${esc(c[1])} · ${esc(t.kind)}${t.ped ? " · via the " + esc(t.ped.toLowerCase()) + " peduncle" : ""}</p>
     <ol class="route">${t.steps.map((s, i) => `<li data-n="${i + 1}"${s.a ? ' class="hasb"' : ""}>${s.l ? `<b>${esc(s.l)}.</b> ` : ""}${esc(s.t)}</li>`).join("")}</ol>
-    <dl class="kv"><dt>Crosses</dt><dd>${esc(t.cross)}</dd><dt>Carries</dt><dd>${esc(t.carries)}</dd><dt>Lesion</dt><dd>${esc(t.lesion)}</dd></dl>`;
+    <dl class="kv"><dt>Crosses</dt><dd>${esc(t.cross)}</dd><dt>Carries</dt><dd>${esc(t.carries)}</dd><dt>Lesion</dt><dd>${esc(t.lesion)}</dd></dl>${D3LINKS.has(t.id) || t.cat === "thal" || t.cat === "hypo" ? `<a class="d3go" href="#3d-${t.id}">See it in 3D →</a>` : ""}`;
 }
 function render() { renderCats(); renderList(); renderDia(); renderDet(); }
 function pick(id) {
@@ -1636,7 +1897,20 @@ $("#aphTable").innerHTML = `<thead><tr><th>Type</th><th>Fluency</th><th>Comprehe
 $("#signTable").innerHTML = `<thead><tr><th>Sign</th><th>What fails</th><th>Lesion</th><th>Pathway</th></tr></thead><tbody>${SIGNS.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${lk(r[3])}</td></tr>`).join("")}</tbody>`;
 
 /* ================= Routing ================= */
-const TABS = ["atlas", "table", "aphasia", "signs"];
+const TABS = ["atlas", "3d", "table", "aphasia", "signs"];
+/* 3D model: loaded the first time the tab opens */
+const D3LINKS = new Set(["cb-dentato", "hy-amyg", "hy-dlf", "hy-fornix", "hy-mtt", "hy-orexin", "hy-posthyp", "hy-rht", "hy-spinal", "hy-tubero", "hy-vlpo", "indirect", "nigro", "th-an", "th-il", "th-ld", "th-lgn", "th-md", "th-mgn", "th-pul", "th-trn", "th-va", "th-vl", "th-vpl", "th-vpm"]);
+let d3 = null;
+function open3d(tractId) {
+  if (!d3) {
+    $("#d3root").innerHTML = `<div class="d3stage" style="display:grid;place-items:center;color:#a3a4ab">Loading 3D model…</div>`;
+    d3 = import("./diencephalon-3d/viewer.js").then(m => {
+      $("#d3src").innerHTML = "Sources: " + m.SOURCES.map(s => `<b>${esc(s[0])}</b>: ${esc(s[1])} (<a href="${s[2]}" target="_blank" rel="noopener">data</a>, ${esc(s[3])})`).join(". ") + ". Converted to smoothed surfaces. The Julich-Brain maps are probabilities across brains; each voxel is given to its most likely nucleus, and the 31 mapped subnuclei are grouped into 16 textbook nuclei. three.js (MIT).";
+      return m.mount($("#d3root"), {open: id => setHash(id), tracts: T.filter(t => t.cat === "thal" || t.cat === "hypo").map(t => ({id:t.id, name:t.name, kind:t.kind, carries:t.carries, steps:t.steps.map(x => x.l)}))});
+    }).catch(e => { console.warn(e); $("#d3root").innerHTML = `<p class="d3src">The 3D model could not be loaded. Check the connection and try again.</p>`; d3 = null; });
+  }
+  if (d3) d3.then(api => api && api.focus(tractId || null));
+}
 const EMBED = document.documentElement.classList.contains("embed");
 function setHash(h) { if (EMBED) { history.replaceState(null, "", "#" + h); route(); } else if (location.hash.slice(1) === h) route(); else location.hash = h; }
 document.addEventListener("click", e => {
@@ -1652,6 +1926,7 @@ function showTab(tab) {
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h === "table" || h === "aphasia" || h === "signs") { showTab(h); return; }
+  if (h === "3d" || h.startsWith("3d-")) { showTab("3d"); open3d(h.slice(3)); return; }
   if (TBY[h]) { pick(h); showTab("atlas"); return; }
   const c = CATS.find(x => x[0] === h); if (c) { pick(inCat(h)[0].id); showTab("atlas"); return; }
   showTab("atlas"); render();

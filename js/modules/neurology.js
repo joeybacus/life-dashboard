@@ -89,7 +89,7 @@ const CLINICAL_TOOLS = [
   { sub: 'mechvent', name: 'Mechanical Ventilation', icon: 'pulse', line: () => 'Tiers 0–10 · settings, waveforms, troubleshooting · live simulator' },
   { sub: 'neurosurgery', name: 'Neurosurgery Essentials', icon: 'stethoscope', line: () => '5 levels for the neurology resident · when to call, what to do' },
   { sub: 'neuro-onc', name: 'Neuro-Oncology Study Guide', icon: 'brain', line: () => '5 levels · 20 tumour profiles · 14 imaging comparisons · 15 cases' },
-  { sub: 'tracts', name: 'Tract Atlas', icon: 'layers', line: () => '78 pathways · cranial nerve exits · aphasias, apraxias' },
+  { sub: 'tracts', name: 'Tract Atlas', icon: 'layers', line: () => '101 pathways · 3D thalamus and hypothalamus · aphasias' },
   { sub: 'eyes', name: 'Ocular Motor Atlas', icon: 'eye', line: () => '45 lesions · eye movements, pupils, visual fields' },
 ];
 

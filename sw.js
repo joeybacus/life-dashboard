@@ -2,7 +2,7 @@
    Strategy: always try the network first (so you get updates right away),
    and fall back to the saved copy when offline or the network is too slow.
    When adding files in a later phase, add them to SHELL and bump CACHE_VERSION. */
-const CACHE_VERSION = 'v0.11.65';
+const CACHE_VERSION = 'v0.11.69';
 const CACHE = `life-dashboard-${CACHE_VERSION}`;
 const NETWORK_TIMEOUT_MS = 3500;
 
@@ -195,6 +195,12 @@ const SHELL = [
   'js/modules/clinical/nonc-l5.js',
   'js/modules/clinical/nonc-q5.js',
   'js/modules/clinical/tract-atlas.html',
+  'js/modules/clinical/diencephalon-3d/viewer.js',
+  'js/modules/clinical/diencephalon-3d/routes.js',
+  'js/modules/clinical/diencephalon-3d/meshes.json',
+  'js/modules/clinical/diencephalon-3d/meshes.bin',
+  'js/vendor/three/three.module.min.js',
+  'js/vendor/three/OrbitControls.js',
   'js/modules/clinical/localizer-slices.js',
   'js/modules/clinical/localizer-cerebrum.js',
   'js/modules/clinical/localizer-brainstem.js',
