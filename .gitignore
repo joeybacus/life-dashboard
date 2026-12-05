@@ -8,3 +8,6 @@ Referrals.md
 # Local development settings and macOS clutter
 .claude/
 .DS_Store
+
+# Kardex Browser is its own repository (github.com/joeybacus/kardex)
+tools/kardex/
