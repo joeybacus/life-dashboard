@@ -539,8 +539,8 @@ export function summaryText(reports, { days = 1, earlier = new Map() } = {}) {
   return reports.map((r) => `${summaryBlock(r, { days, earlier: earlier.get(r.id) ?? null })}\n\n${SEPARATOR}`).join('\n');
 }
 
-/** One patient's detailed referral, in the style of the updates you send. */
-export function referralText(r, setup, { days = 1, earlier = null } = {}) {
+/** One patient's detailed referral, in the style of the updates you send. hx: { history, pe } for a refer back. */
+export function referralText(r, setup, { days = 1, earlier = null, hx = null } = {}) {
   const head = [
     setup.open?.trim(),
     r.name,
@@ -550,6 +550,9 @@ export function referralText(r, setup, { days = 1, earlier = null } = {}) {
   ].filter(Boolean);
   const parts = [head.join('\n')];
   if (tidy(r.text.dx)) parts.push(`Case of\n${tidy(r.text.dx)}`);
+  // Refer back: the history and the admitting PE, under the diagnosis
+  if (hx && tidy(hx.history)) parts.push(`History:\n${tidy(hx.history)}`);
+  if (hx && tidy(hx.pe)) parts.push(`Physical Examination:\n${tidy(hx.pe)}`);
   const cc = [r.events ? eventsText(r, { earlier, when: sinceWords(days), full: true }) : '', tidy(r.text.services)].filter((t) => t && t !== 'None written.');
   if (cc.length) parts.push(`CC:\n${cc.join('\n\n')}`);
   if (tidy(r.text.labs)) parts.push(tidy(r.text.labs));

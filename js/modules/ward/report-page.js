@@ -98,6 +98,9 @@ export const openReport = (listId) => reportWindow(listId, null);
 /** One patient's detailed referral. */
 export const openReferral = (listId, patientId) => reportWindow(listId, patientId);
 
+/** Referral kind, kept while the app is open: 'back' (refer back: with history and PE) or 'new'. */
+let referralKind = 'back';
+
 async function reportWindow(listId, patientId) {
   const list = wardList(listId);
   if (!list) return;
@@ -121,7 +124,9 @@ async function reportWindow(listId, patientId) {
       const p = v.patients.find((x) => x.id === patientId);
       if (!p) return { v, seen: now.seen, gone: true, reports: [], text: '' };
       const r = patientReport(p, setup, opts);
-      return { v, seen: now.seen, reports: [r], text: referralText(r, setup, { days: state.days, earlier: state.earlier.get(r.id) ?? null }) };
+      // Refer back: the History & admitting PE box (columns P and Q) goes under the diagnosis
+      const hx = referralKind === 'back' ? { history: p.hx?.history?.text ?? '', pe: p.hx?.pe?.text ?? '' } : null;
+      return { v, seen: now.seen, reports: [r], text: referralText(r, setup, { days: state.days, earlier: state.earlier.get(r.id) ?? null, hx }) };
     }
     const order = reportOrder(v);
     if (!state.chosen) state.chosen = new Set(order.filter((p) => v.hidden.rounded || p.rounded).map((p) => p.id));
@@ -192,7 +197,7 @@ async function reportWindow(listId, patientId) {
         : focused?.dataset.rpick ? `[data-rpick="${focused.dataset.rpick}"]` : null;
     setHTML(parts.opts, single ? referralOptions(last) : summaryOptions(last));
     if (again) parts.opts.querySelector(again)?.focus({ preventScroll: true });
-    parts.days.forEach((input) => { input.checked = Number(input.value) === state.days; });
+    parts.days.forEach((input) => { input.checked = single ? input.value === referralKind : Number(input.value) === state.days; });
     const r = last.reports[0];
     parts.sub.textContent = single
       ? `${r ? r.name : 'Patient'} · ${wardDay(last.v.date)}`
@@ -271,13 +276,19 @@ async function reportWindow(listId, patientId) {
         </div>
       </header>
       <div class="ptb__main rpt">
-        <div class="ward-arrange-by rpt__days">
+        ${single ? html`<div class="ward-arrange-by rpt__days">
+          <span class="ward-arrange-by__label" id="rpt-days-label">Kind</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="rpt-days-label">
+            <label class="segmented__opt"><input type="radio" name="rpt-kind" value="back"${raw(referralKind === 'back' ? ' checked' : '')}><span>Refer back</span></label>
+            <label class="segmented__opt"><input type="radio" name="rpt-kind" value="new"${raw(referralKind === 'new' ? ' checked' : '')}><span>New referral</span></label>
+          </div>
+        </div>` : html`<div class="ward-arrange-by rpt__days">
           <span class="ward-arrange-by__label" id="rpt-days-label">What’s new from</span>
           <div class="segmented" role="radiogroup" aria-labelledby="rpt-days-label">
             <label class="segmented__opt"><input type="radio" name="rpt-days" value="1" checked><span>Today</span></label>
             <label class="segmented__opt"><input type="radio" name="rpt-days" value="2"><span>Today + yesterday</span></label>
           </div>
-        </div>
+        </div>`}
         <div class="rpt__opts" data-rpt-opts></div>
         <label class="field rpt__field"><span class="field__label">${single ? 'Referral' : 'Report'} — change anything before you copy it</span>
           <textarea class="input textarea rpt__text" data-rpt-text rows="16" autocapitalize="sentences"></textarea></label>
@@ -296,7 +307,7 @@ async function reportWindow(listId, patientId) {
         text: dlg.querySelector('[data-rpt-text]'),
         sub: dlg.querySelector('[data-rpt-sub]'),
         status: dlg.querySelector('[data-rpt-status]'),
-        days: [...dlg.querySelectorAll('input[name="rpt-days"]')],
+        days: [...dlg.querySelectorAll('input[name="rpt-days"], input[name="rpt-kind"]')],
       };
       rebuild();
       setTimeout(() => dlg.querySelector('[data-ract="copy"]')?.focus({ preventScroll: true }), 80);
@@ -307,6 +318,7 @@ async function reportWindow(listId, patientId) {
       dlg.addEventListener('change', (event) => {
         const input = event.target;
         if (input.name === 'rpt-days') apply(() => { state.days = Number(input.value) === 2 ? 2 : 1; });
+        else if (input.name === 'rpt-kind') apply(() => { referralKind = input.value === 'new' ? 'new' : 'back'; });
         else if (input.dataset.pick) {
           const { pick } = input.dataset;
           const on = input.checked;
