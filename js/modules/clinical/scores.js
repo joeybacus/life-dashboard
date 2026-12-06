@@ -2,7 +2,7 @@
 
    Each calculator:
      { id, name, full, group, source, note?, items, result(values) }
-   items: [{ id, label, short?, hint?, kind: 'choice' (default) | 'check' | 'number', options, optional?(values),
+   items: [{ id, label, short?, hint?, kind: 'choice' (default) | 'check' | 'number' | 'time' | 'date', options, optional?(values),
              unit?, min?, max?, step? }]
      choice options: [{ v: points, label, un? (not testable: counts 0, shown as UN / NT / T) }]
      check: ticked = points (ASPECTS counts down, so its points are -1)
@@ -11,6 +11,8 @@
 
    A quick aid only: every scale says where it comes from, and the page reminds
    you to check against the original and your hospital's protocol. */
+
+import { todayKey, daysFrom, addDays } from '../../core/manila.js';
 
 const pick = (item, values) => (values[item.id] == null ? null : item.options?.[values[item.id]] ?? null);
 const answered = (calc, values) => calc.items.every((it) => it.kind === 'check' || it.optional?.(values) || values[it.id] != null && values[it.id] !== '');
@@ -524,6 +526,36 @@ const sleepTime = {
   },
 };
 
+/* ---------- Ward (0.11.72) ---------- */
+
+/* "2026-12-02" → "Wed, Dec 2, 2026" */
+const dayLabel = (key) => new Date(`${key}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+const isDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v ?? '');
+
+const hospitalDay = {
+  id: 'hospday', name: 'Hospital day', full: 'Hospital day from the date of admission', group: 'ward',
+  source: 'Counted the usual way: the day of admission is hospital day 1',
+  note: 'Leave “As of” empty to count to today (Manila time).',
+  items: [
+    { id: 'admit', label: 'Date of admission', kind: 'date' },
+    { id: 'asOf', label: 'As of (optional)', hint: 'Empty: today', kind: 'date', optional: sometimes },
+  ],
+  result(values) {
+    if (!isDay(values.admit)) return { big: '—', meaning: 'Pick the date of admission', tone: null };
+    const to = isDay(values.asOf) ? values.asOf : todayKey();
+    const days = daysFrom(values.admit, to);
+    if (days < 0) return { big: '—', meaning: `Admission is after ${isDay(values.asOf) ? 'the “As of” date' : 'today'}`, tone: null };
+    const hd = days + 1;
+    const lines = [
+      `Admitted ${dayLabel(values.admit)} — hospital day ${hd} ${isDay(values.asOf) ? `on ${dayLabel(to)}` : `today (${dayLabel(to)})`}.`,
+      `${days === 1 ? '1 day' : `${days} days`} since admission${days >= 7 ? ` (${Math.floor(days / 7)} wk${days % 7 ? ` ${days % 7} d` : ''})` : ''}.`,
+    ];
+    const next = [7, 14, 21, 30].filter((d) => d > hd).slice(0, 2);
+    if (next.length) lines.push(next.map((d) => `Hospital day ${d}: ${dayLabel(addDays(values.admit, d - 1))}`).join(' · ') + '.');
+    return { big: `HD ${hd}`, meaning: `Admitted ${dayLabel(values.admit)}`, tone: null, lines };
+  },
+};
+
 export const GROUPS = [
   { id: 'stroke', name: 'Stroke' },
   { id: 'bleed', name: 'Bleeds and aneurysms' },
@@ -532,9 +564,10 @@ export const GROUPS = [
   { id: 'avm', name: 'Vascular malformations' },
   { id: 'fluids', name: 'Fluids and kidneys' },
   { id: 'sleep', name: 'Sleep' },
+  { id: 'ward', name: 'Ward' },
 ];
 
-export const CALCULATORS = [nihss, aspects, abcd2, lysis, ich, abc2, huntHess, wfns, mfisher, gcs, mrs, chads, hasbled, spetzler, freeWater, naDeficit, egfr, sleepTime];
+export const CALCULATORS = [nihss, aspects, abcd2, lysis, ich, abc2, huntHess, wfns, mfisher, gcs, mrs, chads, hasbled, spetzler, freeWater, naDeficit, egfr, sleepTime, hospitalDay];
 
 export const calculator = (id) => CALCULATORS.find((c) => c.id === id) ?? null;
 

@@ -543,6 +543,10 @@ workout (the "Workout saved" message and the finished workout's page).
   mechanical power, RSBI, OI, Winter's, dead space, time constant, mean airway pressure, ROX, O₂ delivery, cylinder
   duration). `mechvent.html` loads `mv-svg.js` and `mv-L0.js` to `mv-L10.js`. Progress is saved on the device only.
 
+- **Hospital day** (0.11.72, `#/neurology/scores/hospday`, Score calculators → Ward): pick the date of admission and
+  it shows today's hospital day (admission day is HD 1), days since admission, and when the next of HD 7, 14, 21 and
+  30 falls. An optional "As of" date counts to another day instead of today. Copy gives "Hospital day HD n — Admitted …".
+
 - **Ward list shortcuts** (0.11.71, `#/neurology/list/<id>`): on a ward list, three small buttons sit above the
   chime clock in the lower right corner, one tap each to **Score calculators**, **Neuro Pad** and **Cases**. Back
   returns to the list. Also: while the labs are in **Grid**, the Diagnosis tile moves up to sit just above them at the
