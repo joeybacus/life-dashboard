@@ -543,6 +543,12 @@ workout (the "Workout saved" message and the finished workout's page).
   mechanical power, RSBI, OI, Winter's, dead space, time constant, mean airway pressure, ROX, O₂ delivery, cylinder
   duration). `mechvent.html` loads `mv-svg.js` and `mv-L0.js` to `mv-L10.js`. Progress is saved on the device only.
 
+- **Date of admission on the patient page** (0.11.73, Ward Patients → a patient): beside the name, a **DOA** date box
+  and the **hospital day** (HD 1 is the day of admission). The date is read from a `DOA: 09/26/2026` line
+  (month/day/year) in the patient's boxes, Diagnosis first. Picking a date rewrites that line in the logsheet, or adds
+  `DOA: …` at the top of Diagnosis if there isn't one, so it shows on every device and to the team. It saves once the
+  date has settled (or when you leave the box). Hidden while customizing, and for rows without a hospital number.
+
 - **Hospital day** (0.11.72, `#/neurology/scores/hospday`, Score calculators → Ward): pick the date of admission and
   it shows today's hospital day (admission day is HD 1), days since admission, and when the next of HD 7, 14, 21 and
   30 falls. An optional "As of" date counts to another day instead of today. Copy gives "Hospital day HD n — Admitted …".

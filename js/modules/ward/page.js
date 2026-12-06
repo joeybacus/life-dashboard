@@ -12,6 +12,7 @@ import { registerAction, runAction } from '../../core/actions.js';
 import { on } from '../../core/events.js';
 import { liveElapsed, subHead } from '../../core/components.js';
 import { formatClock } from '../../core/dates.js';
+import { daysFrom, todayKey } from '../../core/manila.js';
 import { actionSheet, announce, confirmDialog, openDialog, toast } from '../../core/ui.js';
 import { openPage, replacePage } from '../../core/router.js';
 import { LATEST_SCRIPT_VERSION, syncScriptVersion, syncSnapshot } from '../../services/sync.js';
@@ -806,6 +807,60 @@ function patientPicker(v) {
   </nav>`;
 }
 
+/* ---------- Date of admission and hospital day (0.11.73) ----------
+   The date lives in the logsheet, as a "DOA: 09/26/2026" line (month/day/year) in one of the patient's
+   boxes — Diagnosis first — so every device and the whole team sees it. The box beside the name reads
+   that line; changing the date rewrites it (or adds "DOA: …" at the top of Diagnosis). */
+const DOA_RE = /\bDOA\b[\s:.-]*(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})\b/i;
+const pad2 = (n) => String(n).padStart(2, '0');
+
+/** Where the patient's DOA is: { col, key ("YYYY-MM-DD" or ''), at (the match) } — or where it would go. */
+function doaOf(p, v) {
+  const cols = v.columns.filter((c) => c.readable && c.type !== 'check');
+  const diag = cols.find((c) => /diagnos/i.test(c.label));
+  for (const c of [diag, ...cols].filter(Boolean)) {
+    const m = DOA_RE.exec(p.cells[c.col] ?? '');
+    if (!m) continue;
+    const [mo, d] = [Number(m[1]), Number(m[2])];
+    const y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+    const key = `${y}-${pad2(mo)}-${pad2(d)}`;
+    const ok = mo >= 1 && mo <= 12 && d >= 1 && d <= 31 && !Number.isNaN(Date.parse(`${key}T00:00:00Z`));
+    return { col: c.col, key: ok ? key : '', at: m };
+  }
+  return diag ? { col: diag.col, key: '', at: null } : null;
+}
+
+/** "HD 72" for a "YYYY-MM-DD" admission (the day of admission is hospital day 1). */
+function hospitalDay(key) {
+  if (!key) return '';
+  const days = daysFrom(key, todayKey());
+  return days < 0 ? 'Not yet' : `HD ${days + 1}`;
+}
+
+function doaBox(p, v) {
+  const doa = p.tickable ? doaOf(p, v) : null;
+  if (!doa) return '';
+  const hd = hospitalDay(doa.key);
+  return html`<div class="ptb__doa">
+    <label class="ptb__doa-field"><span class="ptb__doa-label">DOA</span>
+      <input class="input ptb__doa-input" type="date" value="${doa.key}" max="${todayKey()}" data-doa data-focus="b-doa" aria-label="Date of admission"></label>
+    <span class="ptb__hd${hd ? '' : ' is-empty'}" data-hd title="Hospital day (the day of admission is day 1)">${hd || 'HD —'}</span>
+  </div>`;
+}
+
+/** The patient's box with its DOA set to key ("YYYY-MM-DD"). */
+function withDoa(p, doa, key) {
+  const [y, mo, d] = key.split('-');
+  const date = `${mo}/${d}/${y}`;
+  const text = p.cells[doa.col] ?? '';
+  if (doa.at) {
+    const m = doa.at;
+    const start = m.index + m[0].length - (m[1].length + m[2].length + m[3].length + 2);
+    return text.slice(0, start) + date + text.slice(m.index + m[0].length);
+  }
+  return text.trim() ? `DOA: ${date}\n\n${text}` : `DOA: ${date}`;
+}
+
 /** Previous / next, then a row of boxes, one per patient by location, their surname above it; this patient's box is lit. */
 function patientNav(p, v) {
   const order = locationOrder(v);
@@ -867,6 +922,7 @@ function detailBody(p, v, { editing = false } = {}) {
         <div class="ptb__name-row">
           <h2 class="ptb__name" id="ptb-title">${p.name}</h2>
           ${p.tickable && !editing ? html`<button type="button" class="btn btn--sm btn--ghost ptb__rename" data-dact="rename" data-focus="b-rename" aria-label="Edit name">${icon('edit')}Edit</button>` : ''}
+          ${editing ? '' : doaBox(p, v)}
         </div>
         <p class="ptd__meta">${p.hn ? html`<span class="pt__label">${hnLabel(v)}</span> ${p.hn}` : 'No hospital number'} · row ${p.row} of the logsheet${
           loading ? ' · updating…' : v.cache ? ` · updated ${wardStamp(v.cache.fetchedAt)}` : ''}</p>
@@ -1018,6 +1074,30 @@ async function openPatient(openId) {
       mountCxr(dlg.querySelector('.dlg__body'), { hn: p.hn });
       watchBar();
       // Show edits on the patient page (the same choice as the list page's bar)
+      // Date of admission: the hospital day follows as you pick; the logsheet is written once the date settles
+      let doaTimer = null;
+      const saveDoa = (input) => {
+        clearTimeout(doaTimer);
+        doaTimer = null;
+        const now = findPatient(id);
+        const list = current();
+        if (!now || !list || !/^(19|20)\d\d-\d\d-\d\d$/.test(input.value)) return;
+        const doa = doaOf(now, list.view());
+        if (!doa || doa.key === input.value) return;
+        saveCell(list, now, doa.col, withDoa(now, doa, input.value));
+      };
+      dlg.addEventListener('input', (event) => {
+        if (!event.target.matches('[data-doa]')) return;
+        const input = event.target;
+        const hd = hospitalDay(/^(19|20)\d\d-/.test(input.value) ? input.value : '');
+        const out = input.closest('.ptb__doa')?.querySelector('[data-hd]');
+        if (out) { out.textContent = hd || 'HD —'; out.classList.toggle('is-empty', !hd); }
+        clearTimeout(doaTimer);
+        doaTimer = setTimeout(() => saveDoa(input), 1500);
+      });
+      dlg.addEventListener('focusout', (event) => {
+        if (event.target.matches?.('[data-doa]') && doaTimer) saveDoa(event.target);
+      });
       dlg.addEventListener('change', (event) => {
         if (event.target.name !== 'ward-edits') return;
         toggleEditsDay(event.target);

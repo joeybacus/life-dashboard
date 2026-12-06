@@ -402,6 +402,14 @@ button.wbadge { cursor: pointer; }
 .ptb__name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
 .ptb__name-row .ptb__name { min-width: 0; }
 .ptb__rename { flex-shrink: 0; }
+/* Date of admission and the hospital day, beside the name */
+.ptb__doa { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.ptb__doa-field { display: inline-flex; align-items: center; gap: 6px; }
+.ptb__doa-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--text-3); }
+.ptb__doa-input { width: auto; min-height: 34px; padding: 4px 10px; font-size: 14px; }
+.ptb__hd { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; font-weight: 800; font-variant-numeric: tabular-nums;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.ptb__hd.is-empty { color: var(--text-3); background: transparent; border-color: var(--border); font-weight: 600; }
 .ptb__who > .note { margin: 2px 0 0; }
 .ptb__loc { display: flex; align-items: flex-start; gap: 6px; font-size: var(--fs-md); font-weight: 600; color: var(--accent-ink); line-height: 1.35; overflow-wrap: anywhere; }
 .ptb__loc .icon { flex-shrink: 0; width: 1rem; height: 1rem; margin-top: 2px; }
