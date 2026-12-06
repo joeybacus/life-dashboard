@@ -20,6 +20,7 @@ const DAY_MS = 864e5;
 
 export const REPORT_SECTIONS = [
   { id: 'dx', label: 'Diagnosis' },
+  { id: 'endorse', label: 'Endorsement (referral S>)' },
   { id: 'events', label: 'Events (and exam)' },
   { id: 'services', label: 'Services ordered' },
   { id: 'labs', label: 'Labs' },
@@ -29,6 +30,7 @@ export const REPORT_SECTIONS = [
 
 // Headings that suggest each part, tried in this order (the more particular first)
 const GUESS = [
+  ['endorse', /endors/i],
   ['labs', /\blab/i],
   ['imaging', /imag|radiol|\bct\b|\bmri\b|scan|x-?ray/i],
   ['services', /servic|referr|co-?manag|consult/i],
@@ -41,6 +43,12 @@ export const DEFAULT_OPENING = 'Respectfully giving updates for patient';
 export const DEFAULT_CLOSING = 'Thank you po';
 export const SEPARATOR = '---------------';
 export const MAX_LINE = 120; // characters in the referral's first or last line
+
+/** A column whose heading suggests a part, among those not taken. */
+function guessCol(id, usable, taken) {
+  const re = GUESS.find(([g]) => g === id)?.[1];
+  return (re && usable.find((x) => !taken.has(x.col) && (re.test(x.label ?? '') || re.test(x.heading ?? '')))?.col) || '';
+}
 
 /** Columns a report can use: the list's own, except the location and tick-box ones. */
 export const reportColumns = (columns) => columns.filter((c) => !c.location && c.type !== 'check');
@@ -55,7 +63,10 @@ export function reportSetup(saved, columns) {
   const letters = new Set(usable.map((c) => c.col));
   if (saved && typeof saved === 'object' && saved.cols && typeof saved.cols === 'object') {
     return {
-      cols: Object.fromEntries(REPORT_SECTIONS.map(({ id }) => [id, letters.has(saved.cols[id]) ? saved.cols[id] : ''])),
+      // A part added since the setup was saved (Endorsement, 0.11.74) is guessed from the headings until you choose
+      cols: Object.fromEntries(REPORT_SECTIONS.map(({ id }) => [id, id in saved.cols
+        ? (letters.has(saved.cols[id]) ? saved.cols[id] : '')
+        : guessCol(id, usable, new Set(Object.values(saved.cols)))])),
       open: typeof saved.open === 'string' ? saved.open : DEFAULT_OPENING,
       close: typeof saved.close === 'string' ? saved.close : DEFAULT_CLOSING,
       saved: true,
@@ -552,9 +563,10 @@ export function referralText(r, setup, { days = 1, earlier = null, hx = null } =
   if (tidy(r.text.dx)) parts.push(`Case of\n${tidy(r.text.dx)}`);
   // Refer back: the history and the admitting PE, under the diagnosis
   if (hx && tidy(hx.history)) parts.push(`History:\n${tidy(hx.history)}`);
-  if (hx && tidy(hx.pe)) parts.push(`Physical Examination:\n${tidy(hx.pe)}`);
+  if (hx && tidy(hx.pe)) parts.push(`Baseline PE during Admission:\n${tidy(hx.pe)}`);
   const cc = [r.events ? eventsText(r, { earlier, when: sinceWords(days), full: true }) : '', tidy(r.text.services)].filter((t) => t && t !== 'None written.');
-  if (cc.length) parts.push(`CC:\n${cc.join('\n\n')}`);
+  if (tidy(r.text.endorse)) parts.push(`S>\n${tidy(r.text.endorse)}`);
+  if (cc.length) parts.push(`O>\n${cc.join('\n\n')}`);
   if (tidy(r.text.labs)) parts.push(tidy(r.text.labs));
   if (tidy(r.text.imaging)) parts.push(tidy(r.text.imaging));
   if (tidy(r.text.plans)) parts.push(`P>\n${tidy(r.text.plans)}`);

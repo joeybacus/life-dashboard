@@ -545,8 +545,10 @@ workout (the "Workout saved" message and the finished workout's page).
 
 - **Refer back / New referral** (0.11.74, a patient's page → **Referral**): the Today / Today + yesterday choice is
   gone from the Referral (the Rounds report keeps it). Instead pick **Refer back** or **New referral**. Refer back adds
-  the patient's **History** and **Physical Examination** (the History & admitting PE box, columns P and Q) under the
-  diagnosis; New referral is the referral as before. The choice is remembered while the app is open.
+  the patient's **History** and **Baseline PE during Admission** (the History & admitting PE box, columns P and Q) under the
+  diagnosis; New referral is the referral as before. In both, the **Endorsement** column comes under **S>** and the events
+  (and services) under **O>** — choose the Endorsement column in Report setup (a column headed "Endorsement" is found by
+  itself). The choice is remembered while the app is open.
 
 - **Date of admission on the patient page** (0.11.73, Ward Patients → a patient): beside the name, a **DOA** date box
   and the **hospital day** (HD 1 is the day of admission). The date is read from a `DOA: 09/26/2026` line
