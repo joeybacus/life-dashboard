@@ -1489,5 +1489,14 @@ a.tool--open:active { transform: scale(.98); }
 .cxr-big .cxr-pane__hide { display: none; }
 .cxr-big [data-cxr="big"] { color: #fff; background: color-mix(in srgb, var(--accent) 35%, #000); border-color: var(--accent); }
 
-/* Room under the last tile for the chime clock and its shortcuts in the corner */
-.dlg--full.ward-detail .dlg__body { padding-bottom: 250px; }
+/* The chime clock and its shortcuts sit in the lower right corner of a patient's page.
+   On a phone: room under the last tile. Wider: the tiles stop short of the buttons. */
+@media (max-width: 699px) {
+  .dlg--full.ward-detail .dlg__body { padding-bottom: 250px; }
+}
+@media (min-width: 700px) {
+  .dlg--full.ward-detail .ptb__main { padding-right: max(86px, calc(env(safe-area-inset-right) + 78px)); }
+}
+@media (min-width: 1024px) {
+  .dlg--full.ward-detail .ptb__main { padding-right: max(104px, calc(env(safe-area-inset-right) + 96px)); }
+}
