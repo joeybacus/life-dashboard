@@ -543,7 +543,7 @@ workout (the "Workout saved" message and the finished workout's page).
   mechanical power, RSBI, OI, Winter's, dead space, time constant, mean airway pressure, ROX, O₂ delivery, cylinder
   duration). `mechvent.html` loads `mv-svg.js` and `mv-L0.js` to `mv-L10.js`. Progress is saved on the device only.
 
-- **Lab normal values** (0.11.75, the ruler button in the floating menu on a ward list or a patient's page): the normal range of each lab test by group (CBC, electrolytes, ABG, CSF…), with a search box. It opens on top of the patient's page. **Edit** lets you change, add or delete tests and groups; it saves as you type and syncs as one record in the settings store (`lab-normals`), with no sync script update. Defaults are common adult ranges in SI units.
+- **Lab normal values** (0.11.75, the ruler button in the floating menu on a ward list or a patient's page): the normal range of each lab test by group (CBC, electrolytes, ABG, CSF…), with a search box (the ABG group includes the P/F ratio). It opens on top of the patient's page. **Edit** lets you change, add or delete tests and groups; it saves as you type and syncs as one record in the settings store (`lab-normals`), with no sync script update. Defaults are common adult ranges in SI units.
 - **Refer back / New referral** (0.11.74, a patient's page → **Referral**): the Today / Today + yesterday choice is
   gone from the Referral (the Rounds report keeps it). Instead pick **Refer back** or **New referral**. Refer back adds
   the patient's **History** and **Baseline PE during Admission** (the History & admitting PE box, columns P and Q) under the

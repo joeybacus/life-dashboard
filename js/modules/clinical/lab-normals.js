@@ -7,7 +7,7 @@
 
    Synced between your devices with no sync script update: the whole table is one
    record in the settings store ({ id: 'lab-normals', rows: [{ id, group, test,
-   range, unit, note }], updatedAt }), like My links, and it is in backup files.
+   range, unit, note }], defaults, updatedAt }), like My links, and it is in backup files.
    Until you change something, nothing is saved and the defaults below show:
    common adult ranges in SI units (as the logsheet's labs are written). */
 import { html, setHTML } from '../../core/html.js';
@@ -81,6 +81,7 @@ const DEFAULTS = [
   ['ABG', 'HCO3', '22 – 26', 'mmol/L', ''],
   ['ABG', 'Base excess', '−2 – +2', 'mmol/L', ''],
   ['ABG', 'SaO2', '95 – 100', '%', ''],
+  ['ABG', 'P/F ratio (PaO2/FiO2)', '400 – 500', 'mmHg', 'ARDS: 200–300 mild · 100–200 moderate · ≤ 100 severe'],
   ['ABG', 'Lactate', '0.5 – 2.2', 'mmol/L', ''],
   ['Thyroid', 'TSH', '0.27 – 4.2', 'mIU/L', ''],
   ['Thyroid', 'FT4', '12 – 22', 'pmol/L', ''],
@@ -93,7 +94,26 @@ const DEFAULTS = [
   ['Vitamins', 'Folate', '> 10', 'nmol/L', ''],
 ];
 
-const defaultRows = () => DEFAULTS.map(([group, test, range, unit, note]) => ({ id: uid(), group, test, range, unit, note }));
+// Tests added to the defaults later: [defaults version, test]. A table you already saved gets
+// them once (after the last test of their group), unless it has a test of that name.
+const DEFAULTS_VERSION = 2;
+const ADDED = [[2, 'P/F ratio (PaO2/FiO2)']];
+
+const toRow = ([group, test, range, unit, note]) => ({ id: uid(), group, test, range, unit, note });
+const defaultRows = () => DEFAULTS.map(toRow);
+
+/** Add the tests that came after this table was saved. Returns true if any were added. */
+function addNewDefaults(list, version) {
+  let added = false;
+  ADDED.filter(([v]) => v > version).forEach(([, test]) => {
+    const def = DEFAULTS.find((d) => d[1] === test);
+    if (!def || list.some((r) => fold(r.test) === fold(test))) return;
+    const last = list.map((r) => r.group).lastIndexOf(def[0]);
+    list.splice(last < 0 ? list.length : last + 1, 0, toRow(def));
+    added = true;
+  });
+  return added;
+}
 
 let rows = null; // null until loaded
 let saved = false; // false: showing the defaults, nothing saved yet
@@ -103,6 +123,10 @@ async function load() {
   const rec = await db.get('settings', RECORD_ID);
   saved = Array.isArray(rec?.rows);
   rows = saved ? rec.rows : defaultRows();
+  if (saved && (rec.defaults ?? 1) < DEFAULTS_VERSION) {
+    addNewDefaults(rows, rec.defaults ?? 1);
+    await save();
+  }
 }
 
 let saveTimer = null;
@@ -110,7 +134,7 @@ const save = () => {
   clearTimeout(saveTimer);
   saveTimer = null;
   saved = true;
-  return saveRecord('settings', { id: RECORD_ID, rows, updatedAt: nowISO() });
+  return saveRecord('settings', { id: RECORD_ID, rows, defaults: DEFAULTS_VERSION, updatedAt: nowISO() });
 };
 const saveSoon = () => {
   clearTimeout(saveTimer);
