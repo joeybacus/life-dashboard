@@ -231,6 +231,16 @@
 
 /* Out of the way while a sheet is open (the sheet dims everything behind it anyway) */
 html.has-dialog .fab, html.has-dialog .fab-minis { opacity: 0; visibility: hidden; }
+/* …except on a page that lends it a place (a patient's page): there it sits on the page itself */
+html.has-dialog dialog > .fab, html.has-dialog dialog > .fab-minis { opacity: 1; visibility: visible; }
+@media (min-width: 1024px) {
+  dialog > .fab { bottom: max(28px, calc(env(safe-area-inset-bottom) + 16px)); }
+  dialog > .fab-minis { bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 16px)) + 66px); }
+}
+@media (max-width: 1023px) {
+  dialog > .fab { bottom: calc(env(safe-area-inset-bottom) + 18px); }
+  dialog > .fab-minis { bottom: calc(env(safe-area-inset-bottom) + 18px + 66px); }
+}
 /* Above the workout bar while a workout is on */
 html.has-wbar .fab { bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 76px); }
 html.has-wbar .fab-minis { bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 76px + 66px); }

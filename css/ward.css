@@ -1488,3 +1488,6 @@ a.tool--open:active { transform: scale(.98); }
 .cxr-big .cxr-pane__bar, .cxr-big .cxr-pane__tools, .cxr-big .cxr-pane__adjust { max-width: 760px; width: 100%; margin-inline: auto; }
 .cxr-big .cxr-pane__hide { display: none; }
 .cxr-big [data-cxr="big"] { color: #fff; background: color-mix(in srgb, var(--accent) 35%, #000); border-color: var(--accent); }
+
+/* Room under the last tile for the chime clock and its shortcuts in the corner */
+.dlg--full.ward-detail .dlg__body { padding-bottom: 250px; }

@@ -69,6 +69,21 @@ function paintShortcuts(own) {
   setHTML(minis, html`${list.map((s) => html`<a class="fab-mini accent-${own.accent ?? 'brand'}" href="#/${tab}/${s.sub}" data-action="nav" data-route="${tab}" data-sub="${s.sub}" aria-label="${s.label}" title="${s.label}">${icon(s.icon)}</a>`)}`);
 }
 
+/**
+ * Show the button (and its shortcuts) inside a full-screen pop-up, e.g. a patient's page.
+ * A modal pop-up sits above everything else on the page, so the button has to move into it
+ * to be seen and tapped. Returns a function that puts it back.
+ */
+export function lendFab(host) {
+  if (!fab || !host) return () => {};
+  host.append(minis, fab);
+  refreshFab();
+  return () => {
+    document.body.append(minis, fab);
+    refreshFab();
+  };
+}
+
 export function initQuickAdd() {
   fab = document.createElement('button');
   fab.type = 'button';

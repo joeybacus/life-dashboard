@@ -15,6 +15,7 @@ import { formatClock } from '../../core/dates.js';
 import { daysFrom, todayKey } from '../../core/manila.js';
 import { actionSheet, announce, confirmDialog, openDialog, toast } from '../../core/ui.js';
 import { openPage, replacePage } from '../../core/router.js';
+import { lendFab } from '../../core/quick-add.js';
 import { LATEST_SCRIPT_VERSION, syncScriptVersion, syncSnapshot } from '../../services/sync.js';
 import { checkLogsheet, updateList, wardList } from './engine.js';
 import {
@@ -1061,6 +1062,7 @@ async function openPatient(openId) {
   };
   document.addEventListener('keydown', onKey);
   const stop = on('ward', redraw);
+  let returnFab = () => {};
   await openDialog({
     variant: 'full',
     className: 'ward-detail accent-neuro',
@@ -1073,6 +1075,8 @@ async function openPatient(openId) {
       mountCt(dlg.querySelector('.dlg__body'), { hn: p.hn });
       mountCxr(dlg.querySelector('.dlg__body'), { hn: p.hn });
       watchBar();
+      // The chime clock and its shortcuts (Scores, Pad, Cases) in the corner, as on the list page
+      returnFab = lendFab(dlg);
       // Show edits on the patient page (the same choice as the list page's bar)
       // Date of admission: the hospital day follows as you pick; the logsheet is written once the date settles
       let doaTimer = null;
@@ -1104,6 +1108,8 @@ async function openPatient(openId) {
         redraw();
       });
       dlg.addEventListener('click', async (event) => {
+        // A shortcut opens another page of the tab: the patient's page closes so it shows
+        if (event.target.closest('.fab-mini')) { close(); return; }
         const tool = event.target.closest('[data-bact]');
         if (tool) {
           const { bact: op, col, n } = tool.dataset;
@@ -1154,6 +1160,7 @@ async function openPatient(openId) {
       });
     },
   });
+  returnFab();
   stop();
   barWatch?.disconnect();
   historyClosed();
