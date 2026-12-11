@@ -358,11 +358,12 @@ registerFab('neurology', {
   accent: 'neuro',
   label: 'Chime clock',
   action: 'chime:open',
-  // On a ward list: one tap to the score calculators, Neuro Pad and cases
+  // On a ward list: one tap to the score calculators, Neuro Pad, cases and lab normal values
   shortcuts: (sub) => (sub.startsWith('list/') ? [
     { icon: 'sliders', label: 'Score calculators', sub: 'scores' },
     { icon: 'image', label: 'Neuro Pad', sub: 'pad' },
     { icon: 'clipboard', label: 'Cases', sub: 'cases' },
+    { icon: 'ruler', label: 'Lab normal values', action: 'labnormals:open' },
   ] : []),
   // While it runs: the time to the next chime instead of the clock, with a ring filling up
   paint(fab) {

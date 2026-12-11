@@ -15,7 +15,8 @@
      registerFab(tab, { icon, label, accent, action, paint(fab), shortcuts(sub) })
        paint() runs on every refreshFab() — for a live label like a countdown;
        shortcuts(sub) lists small buttons stacked above it on some pages of the tab:
-       [{ icon, label, sub }] — each opens that page of the tab (Ward list: Scores, Pad, Cases) */
+       [{ icon, label, sub }] — each opens that page of the tab (Ward list: Scores, Pad, Cases),
+       or [{ icon, label, action }] — runs that action instead (Ward list: Lab normal values) */
 import { html, setHTML } from './html.js';
 import { icon } from './icons.js';
 import { registerAction } from './actions.js';
@@ -61,12 +62,14 @@ export function refreshFab() {
 function paintShortcuts(own) {
   const tab = currentRoute();
   const list = (!fab.hidden && own?.shortcuts?.(currentSubRoute())) || [];
-  const key = `${tab}|${list.map((s) => s.sub).join(',')}`;
+  const key = `${tab}|${list.map((s) => s.sub ?? s.action).join(',')}`;
   if (key === minisKey) return;
   minisKey = key;
   minis.hidden = !list.length;
   document.documentElement.classList.toggle('has-fab-minis', list.length > 0);
-  setHTML(minis, html`${list.map((s) => html`<a class="fab-mini accent-${own.accent ?? 'brand'}" href="#/${tab}/${s.sub}" data-action="nav" data-route="${tab}" data-sub="${s.sub}" aria-label="${s.label}" title="${s.label}">${icon(s.icon)}</a>`)}`);
+  setHTML(minis, html`${list.map((s) => (s.action
+    ? html`<button type="button" class="fab-mini accent-${own.accent ?? 'brand'}" data-action="${s.action}" aria-label="${s.label}" title="${s.label}">${icon(s.icon)}</button>`
+    : html`<a class="fab-mini accent-${own.accent ?? 'brand'}" href="#/${tab}/${s.sub}" data-action="nav" data-route="${tab}" data-sub="${s.sub}" aria-label="${s.label}" title="${s.label}">${icon(s.icon)}</a>`))}`);
 }
 
 /**

@@ -1108,8 +1108,9 @@ async function openPatient(openId) {
         redraw();
       });
       dlg.addEventListener('click', async (event) => {
-        // A shortcut opens another page of the tab: the patient's page closes so it shows
-        if (event.target.closest('.fab-mini')) { close(); return; }
+        // A shortcut that opens another page of the tab: the patient's page closes so it shows
+        // (Lab normal values opens a pop-up on top instead, and the patient's page stays)
+        if (event.target.closest('.fab-mini[data-action="nav"]')) { close(); return; }
         const tool = event.target.closest('[data-bact]');
         if (tool) {
           const { bact: op, col, n } = tool.dataset;
