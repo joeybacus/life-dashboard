@@ -32,6 +32,7 @@ blocks:[
  {pearl:"The <b>pterion</b> (where frontal, parietal, temporal and sphenoid bones meet) is the thinnest part of the lateral skull, and the anterior branch of the middle meningeal artery runs just inside it. A temporal blow with a fracture there is the classic epidural hematoma."},
  {p:"The dura has two layers. Where they separate they enclose the <b>dural venous sinuses</b> (superior and inferior sagittal, straight, transverse, sigmoid, cavernous). The folds of the meningeal layer divide the cranial cavity: the <b>falx cerebri</b> between the hemispheres and the <b>tentorium cerebelli</b> over the cerebellum. The free edge of the tentorium (the tentorial notch, or incisura) is where the midbrain, the third nerve and the posterior cerebral artery sit, which is why herniation over that edge produces its classic signs."},
  {h:"Ventricles and CSF flow"},
+ {fig:"ventsys"},
  {fig:"csf"},
  {tbl:{head:["Type","Where the block is","What the CT shows","Typical causes"], rows:[
    ["Obstructive (non-communicating)","Inside the ventricular system","Enlarged ventricles before the block, normal or small after it","Colloid cyst at the foramen of Monro, aqueduct stenosis, posterior fossa tumour, cerebellar hemorrhage or infarct, intraventricular clot"],

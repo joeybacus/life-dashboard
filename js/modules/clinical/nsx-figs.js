@@ -6,39 +6,80 @@
 const arrowDef = (id, cls = "") => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(${cls || "--lesion"})"/></marker></defs>`;
 const F = {};
 
-/* ---- scalp to cortex: the layers and where each bleed sits ---- */
+/* ---- scalp to cortex: an exploded stack of illustrated layers and where each bleed sits ---- */
 (function () {
-  const rows = [
-    ["Skin", "box", 24], ["Connective tissue", "box", 24], ["Aponeurosis (galea)", "box", 24], ["Loose areolar tissue", "box", 24], ["Pericranium", "box", 20],
-    ["Outer table", "bone", 24], ["Diploë", "bone dip", 30], ["Inner table", "bone", 24],
-    ["Epidural space (potential)", "pot", 18], ["Dura", "dura2", 26], ["Subdural space (potential)", "pot", 18],
-    ["Arachnoid", "arach", 18], ["Subarachnoid space", "csf", 34], ["Pia", "pia", 10], ["Cortex", "brain", 50]
+  const X0 = 210, X1 = 520, XM = (X0 + X1) / 2, DX = 22, DY = -12, B = 10;
+  const cy = (x, t) => { const u = (x - X0) / (X1 - X0); return t + B - 4 * B * u * (1 - u); };
+  const cur = t => `${X0},${t + B} Q${XM},${t - B} ${X1},${t + B}`;
+  const curR = t => `${X1},${t + B} Q${XM},${t - B} ${X0},${t + B}`;
+  const front = (t, h) => `M${cur(t)} L${curR(t + h)} Z`;
+  const top = t => `M${cur(t)} L${X1 + DX},${t + B + DY} Q${XM + DX},${t - B + DY} ${X0 + DX},${t + B + DY} Z`;
+  const side = (t, h) => `M${X1},${t + B} L${X1 + DX},${t + B + DY} L${X1 + DX},${t + h + B + DY} L${X1},${t + h + B} Z`;
+  const xs = (step, a = X0, z = X1) => { const o = []; for (let x = a; x <= z; x += step) o.push(x); return o; };
+  const ED = "stroke:rgba(0,0,0,.28);stroke-width:.8";
+  /* [name(s), height, gap before, [front, top, side], texture] */
+  const L = [
+    {n: [["Skin", 11]], h: 22, g: 0, c: ["#d98c7a", "#eab0a0", "#b9705f"],
+      tex: t => `<path d="M${cur(t + 5)}" style="fill:none;stroke:#b4604f;stroke-width:1.2"/>` + xs(14, X0 + 6).map((x, i) => `<circle cx="${x}" cy="${cy(x, t) + 12 + (i % 2) * 4}" r="1.3" style="fill:#b4604f"/>`).join("")},
+    {n: [["Connective tissue", 13]], h: 26, g: 14, c: ["#efbf4e", "#f7d77f", "#c99a30"],
+      tex: t => xs(17, X0 + 4).map((x, i) => `<ellipse cx="${x}" cy="${cy(x, t) + 8 + (i % 2) * 10}" rx="7.5" ry="5.5" style="fill:#f7d36a;stroke:#cf972a;stroke-width:.8"/>`).join("") + [262, 392, 470].map(x => `<circle cx="${x}" cy="${cy(x, t) + 14}" r="2.6" style="fill:#c8283f"/>`).join("")},
+    {n: [["Galea aponeurotica", 7]], h: 14, g: 14, c: ["#cfd0de", "#e6e7f1", "#a9aabd"],
+      tex: t => [4, 7.5, 11].map(d => `<path d="M${cur(t + d)}" style="fill:none;stroke:#9496b2;stroke-width:.8"/>`).join("")},
+    {n: [["Loose areolar tissue", 9]], h: 18, g: 14, c: ["#ecc6cf", "#f6dde3", "#c99aa6"],
+      tex: t => xs(22, X0 + 2).map((x, i) => `<path d="M${x},${cy(x, t) + 6 + (i % 2) * 6} c4,-5 7,5 11,0 s7,-5 11,0" style="fill:none;stroke:#c48896;stroke-width:1"/>`).join("")},
+    {n: [["Pericranium", 5]], h: 10, g: 14, c: ["#dfb8a2", "#eed3c3", "#b8917c"], tex: () => ""},
+    {n: [["Outer table", 6], ["Diploë", 23], ["Inner table", 40]], h: 46, g: 14, c: ["#efe2c4", "#f8efdc", "#c9b78f"],
+      tex: t => `<path d="${front(t + 12, 22)}" style="fill:#dcbd88"/>` + xs(15, X0 + 5).map((x, i) => `<ellipse cx="${x}" cy="${cy(x, t) + 17 + (i % 3) * 6}" rx="4.2" ry="2.8" style="fill:#b8955c"/>`).join("")},
+    {n: [["Dura (periosteal + meningeal)", 11]], h: 22, g: 22, pot: "Epidural space (potential)", c: ["#a3abd2", "#bfc5e3", "#6e77a5"],
+      tex: t => `<path d="${front(t + 11, 11)}" style="fill:#8089ba"/>` + xs(26, X0 + 8).map(x => `<path d="M${x},${cy(x, t) + 6} l14,-1 M${x + 6},${cy(x, t) + 16} l14,1" style="stroke:#5f6898;stroke-width:.8"/>`).join("")},
+    {n: [["Arachnoid", 4]], h: 8, g: 22, pot: "Subdural space (potential)", c: ["#c7bfe6", "#ddd8f2", "#a49bc7"], tex: () => ""},
+    {n: [["Subarachnoid space", 15]], h: 30, g: 14, c: ["#a9d8ee", "#cdebf7", "#84b8d1"],
+      tex: t => xs(24, X0 + 10).map(x => `<path d="M${x},${cy(x, t)} q5,15 0,30" style="fill:none;stroke:#f2fbff;stroke-width:1.2;opacity:.85"/>`).join("") +
+        `<circle cx="322" cy="${cy(322, t) + 14}" r="7" style="fill:#4a63b8;stroke:#2c3d7a"/><circle cx="347" cy="${cy(347, t) + 16}" r="5.5" style="fill:#d23c4a;stroke:#8d1d2a"/><circle cx="494" cy="${cy(494, t) + 16}" r="4" style="fill:#d23c4a;stroke:#8d1d2a"/>`},
+    {n: [["Pia", 3]], h: 6, g: 14, c: ["#e07c8e", "#eea2b0", "#b85a6c"], tex: () => ""},
+    {n: [["Cortex (grey matter)", 13], ["White matter", 38]], h: 50, g: 14, c: ["#d99aa0", "#e9b7bb", "#b87479"],
+      tex: t => `<path d="${front(t + 27, 23)}" style="fill:#f1dcd6"/>` + xs(38, X0 + 16).map(x => `<path d="M${x},${cy(x, t) - 1} l5,22 l5,-22 Z" style="fill:#c07a81;stroke:#a8646a;stroke-width:.8"/>`).join("")}
   ];
-  let y = 14; const ys = [];
-  const bands = rows.map(([name, cls, h]) => {
-    ys.push([y, h]);
-    let shape;
-    if (cls === "pot") shape = `<rect x="290" y="${y}" width="140" height="${h}" style="fill:none;stroke:var(--muted);stroke-dasharray:4 3"/>`;
-    else if (cls === "dura2") shape = `<rect x="290" y="${y}" width="140" height="${h}" style="fill:var(--accent-weak);stroke:var(--accent);stroke-width:2"/><text class="m mid" x="360" y="${y + h / 2 + 4}">periosteal + meningeal</text>`;
-    else if (cls === "arach") shape = `<rect x="290" y="${y}" width="140" height="${h}" style="fill:var(--panel);stroke:var(--accent)"/>`;
-    else if (cls === "pia") shape = `<rect x="290" y="${y}" width="140" height="${h}" style="fill:var(--accent);opacity:.55"/>`;
-    else if (cls === "csf") shape = `<rect class="csf" x="290" y="${y}" width="140" height="${h}"/><text class="m mid" x="360" y="${y + h / 2 + 4}">CSF, arteries, veins</text>`;
-    else if (cls === "bone dip") shape = `<rect class="bone" x="290" y="${y}" width="140" height="${h}" style="fill-opacity:.5"/>`;
-    else shape = `<rect class="${cls}" x="290" y="${y}" width="140" height="${h}"/>`;
-    const out = `${shape}<text class="end" x="280" y="${y + h / 2 + 4}">${name}</text>`;
-    y += h; return out;
-  }).join("");
-  const mid = i => ys[i][0] + ys[i][1] / 2;
-  const grp = (a, b, label) => { const y0 = ys[a][0], y1 = ys[b][0] + ys[b][1];
-    return `<path class="ln" d="M96,${y0 + 2} L90,${y0 + 2} L90,${y1 - 2} L96,${y1 - 2}"/><text class="b m" x="82" y="${(y0 + y1) / 2 + 4}" style="text-anchor:end">${label}</text>`; };
-  const tag = (i, t1, t2) => { const yy = mid(i);
-    return `<path class="arw" d="M432,${yy} L452,${yy}"/><circle class="dot" cx="436" cy="${yy}" r="3.5"/><text class="r" x="458" y="${yy - 2}">${t1}</text><text class="m" x="458" y="${yy + 13}">${t2}</text>`; };
+  let t = 80; L.forEach(l => { t += l.g; l.t = t; t += l.h; });
+  const at = (i, d = 0) => L[i].t + B + d;                       /* y at a slab's left and right edge */
+  const gapY = i => L[i].t + B - L[i].g / 2;                     /* middle of the gap above slab i, at the edges */
+  let defs = "", slabs = "";
+  L.forEach((l, i) => {
+    defs += `<clipPath id="lyr${i}"><path d="${front(l.t, l.h)}"/></clipPath>`;
+    slabs = `<g><path d="${side(l.t, l.h)}" style="fill:${l.c[2]};${ED}"/><path d="${top(l.t)}" style="fill:${l.c[1]};${ED}"/>` +
+      `<path d="${front(l.t, l.h)}" style="fill:${l.c[0]}"/><g clip-path="url(#lyr${i})">${l.tex(l.t)}</g><path d="${front(l.t, l.h)}" style="fill:none;${ED}"/></g>` + slabs;
+  });
+  /* hair on the skin */
+  const hair = xs(7, X0 + 26, X1 + 14).map((x, i) => { const y = cy(Math.min(x, X1), L[0].t) - 3 - (i % 3) * 3, s = Math.sin(i * 1.7);
+    return `<path d="M${x},${y} q${3 + s * 3},-14 ${1 + s * 6},-${24 + (i % 4) * 3}" style="fill:none;stroke:#4a3428;stroke-width:1.5;stroke-linecap:round"/>`; }).join("");
+  /* potential spaces, bleeds and the vessels that cause them */
+  const pots = L.map((l, i) => l.pot ? `<path d="M${cur(l.t - l.g / 2 - 2)}" style="fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4"/>` : "").join("");
+  const BL = "fill:#c41c3a;stroke:#7d0f22;stroke-width:.8";
+  const bleeds = `<ellipse cx="258" cy="${cy(258, L[3].t) + 9}" rx="30" ry="5" style="${BL};opacity:.9"/>` +
+    `<path d="M236,${cy(236, L[6].t) - 2} Q266,${cy(266, L[6].t) - 22} 296,${cy(296, L[6].t) - 4} Q266,${cy(266, L[6].t) + 2} 236,${cy(236, L[6].t) - 2} Z" style="${BL}"/>` +
+    `<path d="M228,${cy(228, L[7].t) - 7} Q280,${cy(280, L[7].t) - 15} 332,${cy(332, L[7].t) - 7} Q280,${cy(280, L[7].t) - 9} 228,${cy(228, L[7].t) - 7} Z" style="${BL}"/>` +
+    [232, 246, 262].map((x, k) => `<path d="M${x},${cy(x, L[8].t) + 4} q6,${8 + k * 3} 1,${20 - k * 2}" style="fill:none;stroke:#c41c3a;stroke-width:3;stroke-linecap:round;opacity:.85"/>`).join("");
+  const vx = 292;
+  const vein = `<path d="M${vx},${cy(vx, L[10].t)} C${vx - 4},${cy(vx, L[8].t) + 20} ${vx + 10},${cy(vx, L[7].t)} ${vx + 4},${cy(vx, L[6].t) + 14}" style="fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;opacity:.7"/>` +
+    `<path d="M${vx},${cy(vx, L[10].t)} C${vx - 4},${cy(vx, L[8].t) + 20} ${vx + 10},${cy(vx, L[7].t)} ${vx + 4},${cy(vx, L[6].t) + 14}" style="fill:none;stroke:#4a63b8;stroke-width:3.5;stroke-linecap:round"/>` +
+    `<text x="${vx + 12}" y="${cy(vx + 40, L[6].t) + 19}" style="fill:#fff;font-size:11px">bridging vein</text>`;
+  const mx = 472;
+  const mma = `<circle cx="${mx}" cy="${cy(mx, L[5].t) + 44}" r="6" style="fill:#d23c4a;stroke:#7d0f22"/><text x="${mx - 10}" y="${cy(mx - 50, L[5].t) + 44}" style="fill:#7a5a30;font-size:10.5px;text-anchor:end">middle meningeal a.</text>`;
+  const csfTxt = `<text x="366" y="${cy(410, L[8].t) + 19}" style="fill:#1d4a63;font-size:11.5px">CSF, arteries, veins</text>`;
+  /* labels, groups and bleed tags */
+  const lab = (y, name) => `<path d="M${X1 + DX + 4},${y} L${X1 + DX + 18},${y}" style="stroke:var(--muted);stroke-width:1"/><text x="${X1 + DX + 23}" y="${y + 4}">${name}</text>`;
+  const labels = L.map(l => l.n.map(([nm, d]) => lab(l.t + B + d - 6, nm)).join("") +
+    (l.pot ? `<text class="m" x="${X1 + DX + 23}" y="${l.t + B - l.g / 2 - 2}" style="font-style:italic">${l.pot}</text>` : "")).join("");
+  const grp = (a, b, label) => { const y0 = L[a].t + B - 14, y1 = L[b].t + L[b].h + B - 4, ym = (y0 + y1) / 2;
+    return `<path class="ln" d="M742,${y0} L748,${y0} L748,${y1} L742,${y1}" style="fill:none;stroke:var(--muted);stroke-width:1.2"/><text class="b m mid" transform="translate(762,${ym}) rotate(90)">${label}</text>`; };
+  const tag = (y, t1, t2) => `<path class="arw" d="M178,${y} L202,${y}"/><circle class="dot" cx="202" cy="${y}" r="3.5"/><text class="r end" x="172" y="${y - 2}">${t1}</text><text class="m end" x="172" y="${y + 13}">${t2}</text>`;
   F.layers = {title:"Scalp to cortex: the layers, and where blood collects",
-    svg:`<svg viewBox="0 0 640 397" role="img" aria-label="Layers from skin to cortex with the site of subgaleal, epidural, subdural and subarachnoid blood">
-    ${bands}${grp(0, 4, "Scalp")}${grp(5, 7, "Skull")}${grp(9, 13, "Meninges")}
-    ${tag(3, "Subgaleal hematoma", "crosses sutures")}${tag(8, "Epidural hematoma", "stops at sutures")}
-    ${tag(10, "Subdural hematoma", "crosses sutures, stops at falx")}${tag(12, "Subarachnoid blood", "fills cisterns and sulci")}</svg>`,
-    cap:"The scalp layers spell SCALP. The dura is fused to the inner table at the sutures, so an epidural collection cannot spread past them; the subdural space has no such barrier over the convexity but is closed at the falx and tentorium. Bridging veins cross the subdural space from cortex to sinus (subdural hematoma); the middle meningeal artery runs in a groove on the inner table under the pterion (epidural hematoma)."};
+    svg:`<svg viewBox="0 0 775 ${t + B + 12}" role="img" aria-label="Exploded illustration of the layers from scalp to cortex, with subgaleal, epidural, subdural and subarachnoid blood marked where each collects">
+    <defs>${defs}</defs>${hair}${slabs}${pots}${bleeds}${vein}${mma}${csfTxt}${labels}
+    ${grp(0, 4, "Scalp")}${grp(5, 5, "Skull")}${grp(6, 9, "Meninges")}
+    ${tag(at(3, 9), "Subgaleal hematoma", "crosses sutures")}${tag(gapY(6), "Epidural hematoma", "stops at sutures")}
+    ${tag(gapY(7), "Subdural hematoma", "crosses sutures, stops at falx")}${tag(at(8, 15), "Subarachnoid blood", "fills cisterns and sulci")}</svg>`,
+    cap:"Layers pulled apart for clarity; the dashed lines are potential spaces that exist only when blood or fluid opens them. The scalp layers spell SCALP. The dura is fused to the inner table at the sutures, so an epidural collection cannot spread past them; the subdural space has no such barrier over the convexity but is closed at the falx and tentorium. Bridging veins cross the subdural space from cortex to sinus (subdural hematoma); the middle meningeal artery runs in a groove on the inner table under the pterion (epidural hematoma)."};
 })();
 
 /* ---- EDH lens vs SDH crescent, axial ---- */
@@ -58,6 +99,81 @@ F.edhsdh = {title:"Epidural versus subdural on an axial CT (schematic)",
   <text class="a" x="160" y="28">falx</text><text class="a" x="460" y="28">falx</text>
   </svg>`,
   cap:"Front of the head at the top. Gold ticks mark sutures, where the dura is fused to bone. Real scans add mass effect, midline shift and often a fracture over an epidural hematoma; add your own de-identified examples below."};
+
+/* ---- the ventricular system, side view: an illustrated cast inside a see-through brain ---- */
+(function () {
+  const CER = "M95,255 C80,140 175,60 305,55 C445,50 545,135 545,240 C545,290 530,318 505,322 C470,328 430,318 395,318 C370,318 350,330 330,338 C300,348 250,352 205,340 C185,334 172,322 168,312 C160,300 150,296 130,298 C110,300 98,285 95,255 Z";
+  const STEM = "M282,262 C300,280 305,300 300,322 C292,345 292,375 312,395 C318,410 322,440 324,500 L352,500 C352,440 356,410 360,392 C364,365 352,330 338,300 C330,282 318,270 310,258 Z";
+  const CBL = `<ellipse cx="447" cy="366" rx="80" ry="45"`;
+  const CSF = "#bfe3f2", VEN = "#6fb6e0", VST = "#2f7fb0", FLOW = "#16406e", CP = "#c23b55", INK = "#5a4650";
+  const LATV = "M170,190 C168,158 200,140 250,137 C310,133 362,140 392,165 C420,186 452,206 466,226 C450,230 425,224 408,226 C412,258 382,292 330,302 C290,309 254,302 230,292 C240,284 282,284 320,274 C360,262 374,236 360,216 C340,196 300,193 262,197 C222,201 196,216 176,206 Z";
+  const THIRD = "M213,212 C240,206 292,206 316,216 L322,252 C308,262 292,262 282,258 L258,280 L244,264 C228,252 214,236 213,212 Z";
+  const FOURTH = "M341,300 L402,336 L367,382 C360,360 352,330 341,300 Z";
+  const sq = (x, y, n) => { let d = `M${x},${y}`; for (let i = 0; i < n; i++) d += ` q5,${i % 2 ? 6 : -6} 10,0`; return d; };
+  const cp = d => `<path d="${d}" style="fill:none;stroke:${CP};stroke-width:2.6;stroke-linecap:round"/>`;
+  const arrow = d => `<path d="${d}" style="fill:none;stroke:${FLOW};stroke-width:2.2;stroke-linecap:round" marker-end="url(#ah-vs)"/>`;
+  const badge = (n, x, y) => `<circle cx="${x}" cy="${y}" r="9.5" style="fill:#3b3896;stroke:#fff;stroke-width:1.5"/><text x="${x}" y="${y + 4}" style="fill:#fff;font-size:11.5px;font-weight:700;text-anchor:middle">${n}</text>`;
+  const block = (x, y, col) => `<g style="stroke:${col};stroke-width:3.2;stroke-linecap:round"><path d="M${x - 6},${y - 6} L${x + 6},${y + 6} M${x + 6},${y - 6} L${x - 6},${y + 6}"/></g>`;
+  const R = "#d6264f", G = "#d99a12";
+  const anat = `
+    <path d="${CER}" style="fill:none;stroke:#e2d6bd;stroke-width:46"/>
+    <path d="M175,72 C222,42 262,34 305,34 C444,30 540,108 560,192" style="fill:none;stroke:#4a63b8;stroke-width:10;stroke-linecap:round;opacity:.9"/>
+    <path d="${CER}" style="fill:none;stroke:${CSF};stroke-width:24"/>
+    ${CBL} style="fill:none;stroke:${CSF};stroke-width:22"/>
+    <path d="${STEM}" style="fill:none;stroke:${CSF};stroke-width:20"/>
+    <ellipse cx="398" cy="420" rx="34" ry="16" style="fill:${CSF}"/>
+    <rect x="310" y="470" width="56" height="50" style="fill:${CSF}"/>
+    ${[[252, 56], [338, 52], [425, 64]].map(([x, y]) => `<path d="M${x},${y} L${x},${y - 12}" style="stroke:${CSF};stroke-width:5"/><circle cx="${x}" cy="${y - 15}" r="5" style="fill:${CSF};stroke:${VST};stroke-width:1"/>`).join("")}
+    <path d="${CER}" style="fill:#f3d9da;stroke:#c99aa0;stroke-width:1.2"/>
+    <path d="M168,312 C200,300 245,290 290,282" style="fill:none;stroke:#d7adb2;stroke-width:1.4"/>
+    ${[["M150,130 c20,10 30,-5 50,4", ""], ["M240,92 c15,14 35,4 48,14", ""], ["M380,100 c-10,18 10,28 0,44", ""], ["M470,150 c-20,8 -20,26 -40,30", ""], ["M500,250 c-24,-4 -30,14 -50,12", ""], ["M130,230 c18,-6 26,10 44,2", ""]].map(([d]) => `<path d="${d}" style="fill:none;stroke:#dcb3b7;stroke-width:1.4;stroke-linecap:round"/>`).join("")}
+    ${CBL} style="fill:#e8bfc2;stroke:#c08f95;stroke-width:1.2"/>
+    ${[-28, -14, 0, 14, 28].map(d => `<path d="M${380 + Math.abs(d) / 2},${366 + d} Q447,${352 + d} ${514 - Math.abs(d) / 2},${366 + d}" style="fill:none;stroke:#c99aa0;stroke-width:1"/>`).join("")}
+    <path d="${STEM}" style="fill:#e3b0b5;stroke:#b98289;stroke-width:1.2"/>
+    <rect x="324" y="470" width="28" height="50" style="fill:#e3b0b5;stroke:#b98289;stroke-width:1"/>
+    <path d="${LATV}" style="fill:${VEN};stroke:${VST};stroke-width:1.4"/>
+    <path d="M214,200 L220,214" style="stroke:${VEN};stroke-width:7;stroke-linecap:round"/>
+    <path d="${THIRD}" style="fill:${VEN};stroke:${VST};stroke-width:1.4"/>
+    <path d="M318,250 L343,302" style="stroke:${VST};stroke-width:8;stroke-linecap:round"/><path d="M318,250 L343,302" style="stroke:${VEN};stroke-width:5;stroke-linecap:round"/>
+    <path d="${FOURTH}" style="fill:${VEN};stroke:${VST};stroke-width:1.4"/>
+    <path d="M367,380 L374,404" style="stroke:${VEN};stroke-width:6;stroke-linecap:round"/>
+    ${cp(sq(262, 186, 11))}${cp("M398,196 q8,6 14,12")}${cp(sq(236, 212, 6))}${cp("M366,322 q8,6 16,4 q6,6 14,6")}
+    ${arrow("M378,178 C330,162 270,162 228,180")}${arrow("M209,193 L216,222")}${arrow("M232,232 C262,236 292,240 312,250")}${arrow("M326,264 L340,292")}${arrow("M355,312 L366,362")}
+    ${arrow("M372,392 L382,418")}${arrow("M556,268 C568,190 520,108 448,74")}${arrow("M338,50 L338,30")}
+    <circle cx="218" cy="209" r="6" style="fill:#f4e27a;stroke:#9a8420;stroke-width:1"/>
+    ${block(198, 222, R)}${block(331, 276, R)}${block(366, 342, R)}${block(374, 432, G)}${block(270, 352, G)}${block(298, 22, G)}
+    ${badge(1, 300, 192)}${badge(2, 432, 196)}${badge(3, 188, 238)}${badge(4, 262, 246)}${badge(5, 344, 268)}${badge(6, 382, 306)}${badge(7, 352, 414)}${badge(8, 574, 300)}${badge(9, 372, 22)}
+    <text x="447" y="378" style="fill:${INK};font-size:11px;text-anchor:middle">cerebellum</text>
+    <text x="272" y="380" style="fill:${INK};font-size:11px;text-anchor:middle">pons</text>
+    <text x="150" y="190" style="fill:${INK};font-size:11px;text-anchor:end">frontal horn</text>
+    <text x="474" y="238" style="fill:${INK};font-size:11px">occipital horn</text>
+    <text x="226" y="318" style="fill:${INK};font-size:11px;text-anchor:middle">temporal horn</text>
+    <text class="m" x="440" y="448">cisterna magna</text>
+    <text class="m" x="372" y="512">spinal subarachnoid space</text>
+    <text class="m" x="150" y="24">superior sagittal sinus</text>`;
+  const steps = [
+    ["Choroid plexus makes CSF", "mostly in the lateral ventricles"],
+    ["Lateral ventricles", "one in each hemisphere"],
+    ["Foramina of Monro", "into the third ventricle"],
+    ["Third ventricle", "between the thalami"],
+    ["Cerebral aqueduct", "through the midbrain"],
+    ["Fourth ventricle", "behind pons and medulla"],
+    ["Luschka and Magendie", "two lateral, one midline exit"],
+    ["Subarachnoid space", "cisterns, around brain and cord"],
+    ["Arachnoid granulations", "into the venous sinuses"]
+  ];
+  const LX = 610;
+  const legend = steps.map(([t, sub], i) => { const y = 34 + i * 38;
+    return `${badge(i + 1, LX, y)}<text class="b" x="${LX + 16}" y="${y + 1}">${t}</text><text class="m" x="${LX + 16}" y="${y + 16}">${sub}</text>`; }).join("") +
+    `${block(LX, 384, R)}<text class="r" x="${LX + 16}" y="${388}">Obstructive sites</text><text class="m" x="${LX + 16}" y="${404}">Monro (colloid cyst, yellow),</text><text class="m" x="${LX + 16}" y="${419}">aqueduct, fourth ventricle</text>` +
+    `${block(LX, 446, G)}<text class="g" x="${LX + 16}" y="${450}">Communicating sites</text><text class="m" x="${LX + 16}" y="${466}">exits, cisterns, granulations</text>` +
+    `<path d="M${LX - 8},490 L${LX + 8},490" style="stroke:${FLOW};stroke-width:2.2" marker-end="url(#ah-vs)"/><text class="m" x="${LX + 16}" y="494">direction of CSF flow</text>`;
+  F.ventsys = {title:"The ventricular system, seen from the side",
+    svg:`<svg viewBox="0 0 820 530" role="img" aria-label="Side view of the brain with the ventricles drawn inside: lateral ventricle, foramen of Monro, third ventricle, aqueduct, fourth ventricle and its exits, subarachnoid space and arachnoid granulations, with numbered CSF flow and the sites of obstructive and communicating hydrocephalus">
+    <defs><marker id="ah-vs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:${FLOW}"/></marker></defs>
+    <g transform="translate(0,6)">${anat}</g>${legend}</svg>`,
+    cap:"Facing left. One lateral ventricle is shown (the other lies behind it); each is a C-shaped cavity with frontal, occipital and temporal horns. A block inside the system (red) enlarges only the ventricles upstream of it: a colloid cyst at the foramen of Monro dilates both laterals, aqueduct stenosis dilates the laterals and third with a normal fourth. A block at the exits, cisterns or granulations (gold) enlarges all four."};
+})();
 
 /* ---- CSF pathway ---- */
 (function () {
