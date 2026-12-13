@@ -156,13 +156,37 @@ blocks:[
    ["Chronic (over about 3 weeks)","Hypodense","Often mixed with fresh bleeding (acute-on-chronic); membranes and septa"]],
    cap:"Time ranges are approximate and differ between textbooks; severe anaemia makes acute blood look less dense."}},
  {p:"Two CT grading systems you will hear on the neurosurgery round. <b>Marshall</b> classifies head injury CT; <b>ABC/2</b> estimates a hematoma volume (A and B the largest perpendicular diameters on the biggest slice, C the number of slices with blood times slice thickness, all in cm)."},
- {tbl:{head:["Marshall class","CT findings"], rows:[
-   ["I · Diffuse injury I","No visible pathology"],
-   ["II · Diffuse injury II","Cisterns present, shift 0–5 mm, no high or mixed density lesion over 25 mL (bone fragments or foreign bodies allowed)"],
-   ["III · Diffuse injury III (swelling)","Cisterns compressed or absent, shift 0–5 mm, no lesion over 25 mL"],
-   ["IV · Diffuse injury IV (shift)","Shift over 5 mm, no lesion over 25 mL"],
-   ["V · Evacuated mass lesion","Any lesion surgically removed"],
-   ["VI · Non-evacuated mass lesion","High or mixed density lesion over 25 mL, not removed"]]}},
+ {tbl:{head:["Marshall class","Midline shift","Basal cisterns","High or mixed density lesion over 25 mL","Notes"], rows:[
+   ["I · Diffuse injury I","None","Present","None","No visible pathology on CT (a comatose patient with a normal CT: think diffuse axonal injury)"],
+   ["II · Diffuse injury II","0–5 mm","Present","None (small lesions under 25 mL allowed)","Something is visible: small contusion, thin subdural, traumatic SAH, bone fragments or foreign bodies"],
+   ["III · Diffuse injury III (swelling)","0–5 mm","Compressed or absent","None","Diffuse swelling squeezes the cisterns without shifting the midline"],
+   ["IV · Diffuse injury IV (shift)","Over 5 mm","Any","None","Shift without a big clot (a lesion over 25 mL moves the scan to V or VI)"],
+   ["V · Evacuated mass lesion (EML)","Any","Any","Any","Any lesion that was surgically removed"],
+   ["VI · Non-evacuated mass lesion (NEML)","Any","Any","Yes, not removed","High or mixed density lesion over 25 mL managed without surgery"]],
+   cap:"Marshall et al. 1991 (Traumatic Coma Data Bank). Use on the head CT in moderate to severe TBI, usually the first scan; it is also used to track change on repeat scans."}},
+ {h:"Classifying a scan: the 5 S\u2019s"},
+ {p:"Six classes, but only five questions. Ask them <b>in this order, from the worst down, and stop at the first yes</b>. The order matters: shift and swelling only count as diffuse injury (III or IV) when there is no lesion over 25 mL."},
+ {tbl:{head:["Step","Question","If yes"], rows:[
+   ["1 · <b>Surgery</b>","Was a mass lesion surgically removed?","<b>V</b> (evacuated mass lesion)"],
+   ["2 · <b>Size</b>","Is there a high or mixed density lesion over 25 mL (ABC/2)?","<b>VI</b> (non-evacuated mass lesion)"],
+   ["3 · <b>Shift</b>","Is the midline shift over 5 mm?","<b>IV</b> (diffuse injury IV)"],
+   ["4 · <b>Squeeze</b>","Are the basal cisterns compressed or absent?","<b>III</b> (diffuse injury III, swelling)"],
+   ["5 · <b>Something</b>","Is there any visible injury at all?","<b>II</b> (diffuse injury II)"],
+   ["—","No to everything","<b>I</b> (diffuse injury I)"]],
+   cap:"Mnemonic: Surgery, Size, Shift, Squeeze, Something."}},
+ {ul:[
+   "<b>Volume:</b> ABC/2 for each high or mixed density lesion (epidural, subdural, intracerebral hematoma or contusion). Oedema is not counted.",
+   "<b>Shift:</b> measured at the septum pellucidum (foramen of Monro), at right angles to the line joining the front and back falx attachments.",
+   "<b>Cisterns:</b> look at the perimesencephalic cisterns around the midbrain (ambient and quadrigeminal): partly effaced = compressed, not seen = absent."
+ ]},
+ {tbl:{head:["Practice scan","Marshall class"], rows:[
+   ["Small 8 mL contusion, cisterns open, 2 mm shift","II"],
+   ["No lesion, cisterns effaced by swelling, 3 mm shift","III"],
+   ["Thin 15 mL subdural, 7 mm shift","IV (lesion under 25 mL, shift over 5 mm)"],
+   ["40 mL epidural managed without surgery","VI"],
+   ["The same 40 mL epidural after craniotomy","V"],
+   ["Normal CT in a comatose patient","I (think diffuse axonal injury)"]]}},
+ {trap:"Marshall grades the scan, it does not choose the operation: surgery follows the lesion type, thickness, volume and shift (Brain Trauma Foundation criteria below). It is also not for spontaneous bleeds (ICH score), aneurysmal SAH (Fisher or modified Fisher) or ischemic stroke (ASPECTS). And it does not tell lesion types apart (an epidural does better than a contusion of the same size); the Rotterdam score adds traumatic SAH or IVH and epidural hematoma for that. Beware copies of the Marshall table that list IV as having a lesion over 25 mL, or NEML as \u201cany\u201d lesion: both are wrong."},
  {key:"Numbers you will use in Level 2: an epidural hematoma over 30 mL, or a subdural hematoma thicker than 10 mm or with more than 5 mm of midline shift, is a surgical lesion whatever the GCS (Brain Trauma Foundation surgical guidelines, 2006)."},
  {tbl:{head:["Acute subdural hematoma","Surgical indication"], rows:[
    ["Hematoma thickness","More than 10 mm, whatever the GCS"],
@@ -275,6 +299,7 @@ cheat:[
  {h:"Numbers", tbl:{head:["What","Value"], rows:[["Normal ICP (adult)","5–15 mmHg"],["Treat ICP (BTF 2016)","Above 22 mmHg"],["CPP","MAP − ICP; target 60–70"],["SBP floor in TBI","≥100 (age 50–69); ≥110 (15–49, over 70)"],["CBF (Adams)","Normal 55; impaired below 23; penumbra 12–23; core below 10–12 mL/100 g/min"],["LP opening pressure (Adams)","Normal 10–18 cm H₂O; raised above 20"],["1 mmHg","≈1.36 cm H₂O"],["Surgical EDH / SDH (BTF 2006)","EDH over 30 mL; SDH over 10 mm or shift over 5 mm"]]}},
  {h:"GCS", tbl:{head:["","E","V","M"], rows:[["6","","","Obeys"],["5","","Oriented","Localizes"],["4","Spontaneous","Confused","Withdraws"],["3","To sound","Words","Abnormal flexion"],["2","To pressure","Sounds","Extension"],["1","None","None","None"]]}},
  {h:"Herniation at the bedside", ul:["Uncal: ipsilateral big pupil, contralateral weakness (Kernohan: same-side weakness)","Central: drowsy, small pupils → mid-position fixed, Cheyne–Stokes, posturing","Subfalcine: shift, ACA (leg) infarct","Tonsillar: neck pain, apnea, Cushing response; never LP","Upward: posterior fossa mass after rapid ventricular drainage"]},
+ {h:"Marshall: the 5 S\u2019s (stop at the first yes)", ul:["<b>Surgery:</b> lesion removed → V","<b>Size:</b> high or mixed density lesion over 25 mL, not removed → VI","<b>Shift:</b> over 5 mm → IV","<b>Squeeze:</b> cisterns compressed or absent → III","<b>Something:</b> any visible injury → II; nothing → I"]},
  {h:"Read the CT: Blood Can Be Very Bad", ul:["Blood: which space, shape, thickness, volume (ABC/2)","Cisterns: open, compressed, absent","Brain: shift at the septum, oedema, contusion","Ventricles: temporal horns, blood, low density around them","Bone: fractures, air, skull base"]}
 ]
 });
