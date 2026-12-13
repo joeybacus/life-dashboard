@@ -238,47 +238,55 @@ F.autoreg = {title:"Cerebral autoregulation",
   <text class="m mid" transform="translate(30 165) rotate(-90)">Cerebral blood flow</text></svg>`,
   cap:"The 50–150 mmHg plateau is the classic textbook figure; in real patients the range is narrower and varies from person to person. In injured brain the plateau shrinks or is lost, so low blood pressure means ischemia and high pressure means more blood volume and higher ICP. CO₂ acts on the vessels separately: low CO₂ constricts them (lower ICP, but less flow)."};
 
-/* ---- herniation, coronal ---- */
-F.hern = {title:"Herniation routes (coronal section, schematic)",
-  svg:`<svg viewBox="0 0 640 540" role="img" aria-label="Coronal section with a right convexity subdural hematoma and six herniation routes: subfalcine, uncal, central, tonsillar, transcalvarial and upward, with the ACA, third nerve, PCA, midbrain and medulla">${arrowDef("ah-hern")}
-  <ellipse class="bone" cx="280" cy="260" rx="228" ry="238"/>
-  <ellipse cx="280" cy="260" rx="214" ry="224" style="fill:var(--panel-2);stroke:var(--muted);stroke-width:1"/>
+/* ---- herniation, coronal: illustrated section (grey and white matter, ventricles, dura) ---- */
+F.hern = (function () {
+  const LH = "M262,50 C190,40 92,92 74,210 C66,272 84,318 124,322 C172,326 212,316 236,306 C248,280 252,240 254,206 L258,62 Z";
+  const RH = "M278,50 C320,44 360,54 384,74 Q404,196 482,298 C456,318 400,324 342,318 C320,315 304,320 294,330 C284,312 286,272 290,242 C280,216 260,196 252,180 C262,164 272,124 276,62 Z";
+  const STEM = "M252,300 L308,300 L306,420 Q306,436 296,446 L294,512 L266,512 L264,446 Q254,436 254,420 Z";
+  const GM = "#bfa9b4", SUL = "#8d7682", WM = "#f8f2ec", VEN = "#8f97a8", DUR = "#4f4868", INK = "#3d3550", ARW = "#2a2230";
+  /* a sulcus: grey matter folded in from the surface, with the cleft down its middle */
+  const sulcus = (x, y, cx, cy, len = 30) => { const dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy), ex = x + dx / d * len, ey = y + dy / d * len, bx = (x + ex) / 2 + dy / d * 5, by = (y + ey) / 2 - dx / d * 5;
+    const path = `M${x - dx / d * 8},${y - dy / d * 8} Q${bx},${by} ${ex},${ey}`;
+    return `<path d="${path}" style="fill:none;stroke:${GM};stroke-width:11;stroke-linecap:round"/><path d="${path}" style="fill:none;stroke:${SUL};stroke-width:1.3;stroke-linecap:round"/>`; };
+  const hemi = (id, d, sul) => `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" style="fill:${WM}"/>` +
+    `<g clip-path="url(#${id})"><path d="${d}" style="fill:none;stroke:${GM};stroke-width:24"/>${sul}</g><path d="${d}" style="fill:none;stroke:${SUL};stroke-width:1.2"/>`;
+  const L = [[150, 50, 0], [104, 92, 0], [80, 150, 0], [70, 210, 0], [80, 270, 0], [110, 322, 0], [168, 324, 0], [220, 312, 0], [256, 112, 1], [254, 200, 1]]
+    .map(([x, y, m]) => sulcus(x, y, m ? 200 : 170, m ? y + 10 : 205, m ? 26 : 32)).join("");
+  const R = [[322, 46, 0], [386, 110, 0], [412, 190, 0], [446, 256, 0], [430, 318, 0], [372, 320, 0], [276, 104, 1]]
+    .map(([x, y, m]) => sulcus(x, y, m ? 316 : 340, m ? y + 12 : 228, m ? 24 : 30)).join("");
+  const arrow = d => `<path d="${d}" style="fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;opacity:.85"/><path d="${d}" style="fill:none;stroke:${ARW};stroke-width:3;stroke-linecap:round" marker-end="url(#ah-hern2)"/>`;
+  const badge = (x, y, n) => `<circle cx="${x}" cy="${y}" r="11" style="fill:#f2c14e;stroke:${ARW};stroke-width:1.5"/><text x="${x}" y="${y + 4.5}" style="fill:${ARW};font-size:13px;font-weight:700;text-anchor:middle">${n}</text>`;
+  const folia = (cx) => [-24, -10, 4, 18, 32].map(d => `<path d="M${cx - 80 + Math.abs(d)},${392 + d} Q${cx},${370 + d} ${cx + 80 - Math.abs(d)},${392 + d}" style="fill:none;stroke:#c08c78;stroke-width:1.2"/>`).join("");
+  return {title:"Herniation routes (coronal section)",
+  svg:`<svg viewBox="0 0 640 540" role="img" aria-label="Coronal section with a right convexity subdural hematoma and six herniation routes: subfalcine, uncal, central, tonsillar, transcalvarial and upward, with the ACA, third nerve, PCA, midbrain and medulla">
+  <defs><marker id="ah-hern2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:${ARW}"/></marker></defs>
+  <ellipse cx="280" cy="260" rx="228" ry="238" style="fill:#e6dcc6;stroke:#b8a988;stroke-width:1.5"/>
+  <ellipse cx="280" cy="260" rx="214" ry="224" style="fill:#d6e8f1;stroke:#a9c3d1;stroke-width:1"/>
   <rect x="42" y="180" width="26" height="40" style="fill:var(--panel)"/>
   <rect x="246" y="482" width="68" height="30" style="fill:var(--panel)"/>
-  <!-- right convexity subdural hematoma (the mass) -->
-  <path class="blood" d="M387,66 A214,224 0 0 1 490.7,298.9 Q404,196 387,66 Z"/>
-  <!-- brainstem first, so the herniating uncus is drawn over the midbrain -->
-  <path d="M252,300 L308,300 L306,420 Q306,436 296,446 L294,512 L266,512 L264,446 Q254,436 254,420 Z" style="fill:var(--brain);stroke:var(--muted);stroke-width:1.2"/>
-  <!-- hemispheres: left normal, right pushed across under the falx and over the tentorial edge -->
-  <path class="brain" d="M262,50 C190,40 92,92 74,210 C66,272 84,318 124,322 C172,326 212,316 236,306 C248,280 252,240 254,206 L258,62 Z"/>
-  <path class="brain" d="M278,50 C320,44 360,54 384,74 Q404,196 482,298 C456,318 400,324 342,318 C320,315 304,320 294,330 C284,312 286,272 290,242 C280,216 260,196 252,180 C262,164 272,124 276,62 Z"/>
-  <path class="ln" style="opacity:.55" d="M120,140 q30,10 34,40 M96,230 q40,-6 60,22 M170,92 q16,26 6,50 M206,250 q-26,10 -36,34 M340,96 q-14,24 0,46 M330,226 q30,-10 54,14 M400,262 q-26,12 -30,36"/>
-  <!-- ventricles: left normal-sized, right squeezed; third ventricle pushed across -->
-  <path class="csf" d="M230,168 C212,176 208,204 226,214 C240,206 248,186 244,166 Z"/>
-  <path class="csf" d="M284,192 C294,196 302,206 298,216 C290,212 285,202 284,192 Z"/>
-  <rect class="csf" x="256" y="236" width="6" height="34" rx="3"/>
-  <!-- falx and tentorium -->
-  <path class="dura" d="M270,38 L268,166"/>
-  <path class="dura" d="M66,330 Q160,298 238,310 M494,330 Q400,298 322,310"/>
-  <!-- brainstem, cerebellum, tonsils -->
-  <ellipse class="brain" cx="164" cy="392" rx="90" ry="62"/><ellipse class="brain" cx="396" cy="392" rx="90" ry="62"/>
-  <path class="ln" style="opacity:.55" d="M96,380 q68,-26 136,0 M92,404 q72,-24 144,2 M104,428 q60,-18 120,4 M328,380 q68,-26 136,0 M324,404 q72,-24 144,2 M336,428 q60,-18 120,4"/>
-  <ellipse class="brain" cx="236" cy="452" rx="18" ry="24"/><ellipse class="brain" cx="326" cy="466" rx="18" ry="28"/>
-  <!-- the structures that get compressed -->
-  <circle cx="256" cy="182" r="5" style="fill:var(--lesion)"/>
-  <circle cx="316" cy="318" r="5" style="fill:var(--gold)"/><circle cx="304" cy="334" r="5" style="fill:var(--lesion)"/>
-  <!-- herniation arrows -->
-  <path class="arw" marker-end="url(#ah-hern)" d="M318,170 Q290,170 258,190"/>
-  <path class="arw" marker-end="url(#ah-hern)" d="M352,286 Q320,292 300,322"/>
-  <path class="arw" marker-end="url(#ah-hern)" d="M280,206 L280,296"/>
-  <path class="arw" marker-end="url(#ah-hern)" d="M346,420 Q340,470 318,506"/>
-  <path class="arw" marker-end="url(#ah-hern)" d="M112,200 L26,200"/>
-  <path class="arw" marker-end="url(#ah-hern)" d="M176,362 Q214,334 246,312"/>
-  ${[[332,160,1],[364,276,2],[294,214,3],[362,424,4],[124,186,5],[166,370,6]].map(([x, y, n]) => `<circle class="num" cx="${x}" cy="${y}" r="10"/><text class="numt" x="${x}" y="${y}">${n}</text>`).join("")}
-  <!-- labels -->
-  <text class="a" x="276" y="34">falx</text>
-  <text class="a" x="84" y="316">tentorium</text>
-  <text class="m" x="132" y="468">cerebellum</text>
+  <path d="M387,66 A214,224 0 0 1 490.7,298.9 Q404,196 387,66 Z" style="fill:#9b1b30;stroke:#6e0f20;stroke-width:1.5"/>
+  <path d="M400,110 Q420,180 462,250" style="fill:none;stroke:#c2364c;stroke-width:2;opacity:.6"/>
+  <path d="${STEM}" style="fill:#ecc9b5;stroke:#b98a78;stroke-width:1.2"/>
+  <path d="M262,330 q18,8 36,0 M264,380 q16,6 32,0" style="fill:none;stroke:#c9a08e;stroke-width:1"/>
+  ${hemi("hcl", LH, L)}${hemi("hcr", RH, R)}
+  <ellipse cx="214" cy="246" rx="24" ry="30" style="fill:#d9cdd4;stroke:${GM}"/><ellipse cx="294" cy="262" rx="12" ry="20" style="fill:#d9cdd4;stroke:${GM}"/>
+  <path d="M232,162 C208,168 202,200 222,216 C238,208 250,186 246,162 Z" style="fill:${VEN};stroke:#6c7385;stroke-width:1.2"/>
+  <path d="M284,192 C294,196 302,206 298,216 C290,212 285,202 284,192 Z" style="fill:${VEN};stroke:#6c7385;stroke-width:1.2"/>
+  <rect x="256" y="234" width="7" height="38" rx="3.5" style="fill:${VEN};stroke:#6c7385"/>
+  <path d="M248,154 Q262,148 276,156" style="fill:none;stroke:${GM};stroke-width:6;stroke-linecap:round"/>
+  <path d="M270,38 L268,166" style="stroke:${DUR};stroke-width:4;stroke-linecap:round"/>
+  <path d="M66,330 Q160,298 238,310 M494,330 Q400,298 322,310" style="fill:none;stroke:${DUR};stroke-width:4;stroke-linecap:round"/>
+  <ellipse cx="164" cy="392" rx="90" ry="62" style="fill:#e7bba7;stroke:#b3826f;stroke-width:1.2"/><ellipse cx="396" cy="392" rx="90" ry="62" style="fill:#e7bba7;stroke:#b3826f;stroke-width:1.2"/>
+  ${folia(164)}${folia(396)}
+  <ellipse cx="236" cy="452" rx="18" ry="24" style="fill:#e2ad97;stroke:#b3826f"/><ellipse cx="326" cy="466" rx="18" ry="28" style="fill:#e2ad97;stroke:#b3826f"/>
+  <circle cx="256" cy="182" r="5.5" style="fill:#d6264f;stroke:#fff"/>
+  <circle cx="316" cy="318" r="5.5" style="fill:#e0a412;stroke:#fff"/><circle cx="304" cy="334" r="5.5" style="fill:#d6264f;stroke:#fff"/>
+  ${arrow("M318,170 Q290,170 262,188")}${arrow("M352,286 Q320,292 302,318")}${arrow("M280,206 L280,292")}
+  ${arrow("M346,420 Q340,470 320,502")}${arrow("M112,200 L22,200")}${arrow("M176,362 Q214,334 244,314")}
+  ${badge(332, 160, 1)}${badge(364, 276, 2)}${badge(294, 214, 3)}${badge(362, 424, 4)}${badge(124, 186, 5)}${badge(166, 372, 6)}
+  <text x="276" y="32" style="fill:${INK};font-size:12.5px;font-weight:600">falx</text>
+  <text x="104" y="300" style="fill:${INK};font-size:12.5px;font-weight:600">tentorium</text>
+  <text x="164" y="440" style="fill:#7a4a3a;font-size:12px;text-anchor:middle">cerebellum</text>
   <text class="m" x="230" y="532">foramen magnum</text>
   <path class="ln" d="M520,120 L436,120"/><text class="b" x="526" y="118">Subdural</text><text class="m" x="526" y="134">hematoma</text>
   <path class="ln" d="M520,186 L262,183"/><text class="r" x="526" y="190">ACA</text>
@@ -287,6 +295,7 @@ F.hern = {title:"Herniation routes (coronal section, schematic)",
   <path class="ln" d="M520,262 L306,302"/><text class="b" x="526" y="258">Midbrain</text>
   <path class="ln" d="M520,494 L296,494"/><text class="b" x="526" y="498">Medulla</text></svg>`,
   cap:"A convexity subdural hematoma pushing the brain across and down. 1 subfalcine: cingulate gyrus under the falx, squeezing the ACA. 2 uncal: medial temporal lobe over the tentorial edge, squeezing CN III and the PCA. 3 central: diencephalon and midbrain pushed down through the notch. 4 tonsillar: tonsils through the foramen magnum onto the medulla. 5 transcalvarial: brain out through a skull defect. 6 upward: cerebellum up through the notch onto the midbrain (from a posterior fossa mass). The table below gives the bedside sign and what each one compresses."};
+})();
 
 /* ---- Canadian C-spine Rule (Level 2): one narrow column so it stays readable on a phone ---- */
 (function () {
