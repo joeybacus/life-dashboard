@@ -543,6 +543,23 @@ workout (the "Workout saved" message and the finished workout's page).
   mechanical power, RSBI, OI, Winter's, dead space, time constant, mean airway pressure, ROX, O₂ delivery, cylinder
   duration). `mechvent.html` loads `mv-svg.js` and `mv-L0.js` to `mv-L10.js`. Progress is saved on the device only.
 
+- **Medical diseases: Hyponatremia** (0.11.76, `#/neurology/hyponatremia`): a new **Medical diseases** section on the
+  Neurology tab, starting with a complete hyponatremia guide for the doctor who is not an internist. **Manage a patient**
+  takes the sodium, glucose, osmolality, urea, K, symptoms, onset, weight, ODS risk factors, urine osmolality/Na/K, urine
+  output, volume, diuretics, kidney, TSH/cortisol, uric acid and the neuro and medical context, and writes the plan:
+  tonicity (pseudo-, hypertonic, hypotonic), urgency (3% NaCl bolus in mL by weight), the 24 h and 48 h ceilings (8/16 if
+  high risk, else 10/18), the most likely cause with alternatives, a **SIADH / cerebral salt wasting / diabetes insipidus**
+  criteria check, tests to send, cause-specific orders, monitoring, the overcorrection rescue and when to call for help
+  (Copy plan, Print, start the tracker). Also: the European diagnostic algorithm as a flowchart with the SIADH criteria,
+  a SIADH-CSW-DI page (comparison table, quick sorter, SAH, TBI, pituitary triphasic response, meningitis/LGI1, IVIG,
+  desmopressin), treatment by cause with a dose table, safety and monitoring, nine calculators (corrected Na, osmolality
+  and gaps, Adrogué–Madias, 3% bolus, Furst ratio, electrolyte-free water clearance, fractional excretions, solute and
+  urine volume, making ~3% NaCl), a **Na tracker** (logs values, checks rolling 24/48 h rises, chart), nine cases and an
+  Evidence page (literature checked December 2026: European 2014 and US 2013 guidance, SALSA, Seethapathy 2023, Ayus 2025,
+  empagliflozin, urea, tolvaptan limits, AHA/ASA and NCS 2023 SAH guidelines, the 2025 pituitary fluid-restriction RCT).
+  `medicine/hyponatremia.html` loads `hypona-content.js` and `hypona-app.js`. Inputs and the tracker are saved on the
+  device only (`hypona-guide-v1`), with no patient identifiers.
+
 - **Lab normal values** (0.11.75, the ruler button in the floating menu on a ward list or a patient's page): the normal range of each lab test by group (CBC, electrolytes, ABG, CSF…), with a search box (the ABG group includes the P/F ratio). It opens on top of the patient's page. **Edit** lets you change, add or delete tests and groups; it saves as you type and syncs as one record in the settings store (`lab-normals`), with no sync script update. Defaults are common adult ranges in SI units.
 - **Refer back / New referral** (0.11.74, a patient's page → **Referral**): the Today / Today + yesterday choice is
   gone from the Referral (the Rounds report keeps it). Instead pick **Refer back** or **New referral**. Refer back adds

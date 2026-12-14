@@ -2,7 +2,7 @@
    Strategy: always try the network first (so you get updates right away),
    and fall back to the saved copy when offline or the network is too slow.
    When adding files in a later phase, add them to SHELL and bump CACHE_VERSION. */
-const CACHE_VERSION = 'v0.11.75';
+const CACHE_VERSION = 'v0.11.76';
 const CACHE = `life-dashboard-${CACHE_VERSION}`;
 const NETWORK_TIMEOUT_MS = 3500;
 
@@ -179,6 +179,9 @@ const SHELL = [
   'js/modules/clinical/nsx-l3.js',
   'js/modules/clinical/nsx-l4.js',
   'js/modules/clinical/nsx-l5.js',
+  'js/modules/clinical/medicine/hyponatremia.html',
+  'js/modules/clinical/medicine/hypona-content.js',
+  'js/modules/clinical/medicine/hypona-app.js',
   'js/modules/clinical/nonc-guide.html',
   'js/modules/clinical/nonc-data.js',
   'js/modules/clinical/nonc-figs.js',

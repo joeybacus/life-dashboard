@@ -28,6 +28,7 @@
      neurosurgery           Neurosurgery Essentials: five levels for the neurology resident, cases and quizzes
      neuro-onc              Neuro-Oncology Study Guide: five levels, tumour profiles, imaging comparisons, cases, quizzes
      tracts                 Tract Atlas: all major pathways traced, cerebellar circuits included
+     hyponatremia           Hyponatremia (Medical diseases section): manage a patient, algorithm, SIADH/CSW/DI, treatment, tracker
      ward, ward/history     older addresses of Ward Patients (they still work) */
 import { registerModule } from './registry.js';
 import { registerScreen, replacePage } from '../core/router.js';
@@ -54,7 +55,7 @@ import { guidesPage, wireGuides } from './clinical/guides-page.js';
 import { allCases } from './clinical/cases.js';
 import { casesPage, wireCases } from './clinical/cases-page.js';
 import { padPage, padSummary, wirePad } from './pad/page.js';
-import { atlasPage, cerebellumPage, eegPage, localizerPage, mechventPage, neurophysPage, nihssPage, noncPage, nsxPage, seizurePage, tractsPage } from './clinical/atlas-page.js';
+import { atlasPage, cerebellumPage, eegPage, hyponatremiaPage, localizerPage, mechventPage, neurophysPage, nihssPage, noncPage, nsxPage, seizurePage, tractsPage } from './clinical/atlas-page.js';
 
 const MESSAGE = 'A dedicated neurology learning and residency toolkit will be added in a future update.';
 
@@ -91,6 +92,11 @@ const CLINICAL_TOOLS = [
   { sub: 'neuro-onc', name: 'Neuro-Oncology Study Guide', icon: 'brain', line: () => '5 levels · 20 tumour profiles · 14 imaging comparisons · 15 cases' },
   { sub: 'tracts', name: 'Tract Atlas', icon: 'layers', line: () => '101 pathways · 3D thalamus and hypothalamus · aphasias' },
   { sub: 'eyes', name: 'Ocular Motor Atlas', icon: 'eye', line: () => '45 lesions · eye movements, pupils, visual fields' },
+];
+
+// Medical diseases (0.11.76): bedside guides for the medical problems met on a neurology service
+const MEDICAL_DISEASES = [
+  { sub: 'hyponatremia', name: 'Hyponatremia', icon: 'pulse', line: () => 'Manage a patient step by step · SIADH, salt wasting, DI · Na tracker' },
 ];
 
 function toolLink(t, { compact = false } = {}) {
@@ -285,6 +291,10 @@ function showHome(el) {
       <h2 class="ward-lists__title" id="neuro-clinical-title">Clinical tools</h2>
       <div class="neuro-tools">${CLINICAL_TOOLS.map((t) => toolLink(t))}</div>
     </section>
+    <section class="ward-lists ward-lists--refs accent-neuro" aria-labelledby="neuro-medical-title">
+      <h2 class="ward-lists__title" id="neuro-medical-title">Medical diseases</h2>
+      <div class="neuro-tools">${MEDICAL_DISEASES.map((t) => toolLink(t))}</div>
+    </section>
     <section class="card placeholder accent-neuro" aria-label="Coming soon">
       <div class="placeholder__orb">${icon('brain')}</div>
       <h2 class="placeholder__title">More coming in a future update</h2>
@@ -328,6 +338,7 @@ const ROUTES = [
   [/^neurosurgery$/, nsxPage],
   [/^neuro-onc$/, noncPage],
   [/^tracts$/, tractsPage],
+  [/^hyponatremia$/, hyponatremiaPage],
 ];
 const OLD_ROUTES = { ward: 'list/ward', 'ward/history': 'list/ward/history' };
 

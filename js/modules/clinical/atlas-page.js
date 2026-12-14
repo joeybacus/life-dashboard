@@ -27,6 +27,10 @@
                              visual streams, frontal circuits, language, reading and writing, praxis and parietal, thalamus, hypothalamus, …)
      #/neurology/cerebellum  Cerebellar Pathways — traced circuits, lesions and which side is
                              affected, anatomy, bedside exam, quiz
+     #/neurology/hyponatremia  Hyponatremia (Medical diseases, 0.11.76) — a bedside "Manage a patient" tool (tonicity,
+                             urgency, correction ceiling, cause, SIADH/CSW/DI check, written plan), the algorithm, treatment
+                             by cause, safety and monitoring, calculators, a sodium tracker, cases and the evidence
+                             (medicine/hyponatremia.html loads hypona-content.js and hypona-app.js beside it)
    Each atlas is one HTML file next to this one, saved for offline use by the service worker.
    The frame grows to the height of its content (0.11.17), so the page scrolls as one instead of
    a small box scrolling inside it. */
@@ -66,7 +70,7 @@ function fitToContent(frame) {
   window.addEventListener('resize', later);
 }
 
-function framePage({ src, title, label }) {
+function framePage({ src, title, label, eyebrow = 'Clinical tools' }) {
   return {
     show(el, at) {
       // Keep the frame (and your place in it) when this page is shown again; `at` (from the address) moves it to a spot
@@ -76,7 +80,7 @@ function framePage({ src, title, label }) {
         return;
       }
       setHTML(el, html`
-        ${subHead({ title, back: 'Neurology', fallback: '', accent: 'neuro', eyebrow: 'Clinical tools' })}
+        ${subHead({ title, back: 'Neurology', fallback: '', accent: 'neuro', eyebrow })}
         <div class="atlas-wrap">
           <iframe class="atlas-frame" data-src="${src}" src="${at ? `${src}#${at}` : src}" aria-label="${label}" loading="eager"></iframe>
         </div>`);
@@ -97,6 +101,7 @@ export const NSX_SRC = 'js/modules/clinical/nsx-guide.html';
 export const NONC_SRC = 'js/modules/clinical/nonc-guide.html';
 export const MECHVENT_SRC = 'js/modules/clinical/mechvent.html';
 export const NIHSS_SRC = 'js/modules/clinical/nihss-guide.html';
+export const HYPONA_SRC = 'js/modules/clinical/medicine/hyponatremia.html';
 
 export const atlasPage = framePage({
   src: ATLAS_SRC, title: 'Ocular Motor Atlas',
@@ -146,6 +151,11 @@ export const nihssPage = framePage({
 export const tractsPage = framePage({
   src: TRACTS_SRC, title: 'Tract Atlas',
   label: 'Tract Atlas: every major pathway traced, with its crossing and the effect of a lesion',
+});
+
+export const hyponatremiaPage = framePage({
+  src: HYPONA_SRC, title: 'Hyponatremia', eyebrow: 'Medical diseases',
+  label: 'Hyponatremia: manage a patient step by step, the diagnostic algorithm, SIADH, cerebral salt wasting and diabetes insipidus, treatment, safety limits, calculators and a sodium tracker',
 });
 
 export const cerebellumPage = framePage({
