@@ -385,22 +385,63 @@ F.shunt = {title:"A ventriculoperitoneal shunt, and where it fails", narrow:true
   <text class="b" x="208" y="372">4 Peritoneal end</text><text class="m" x="208" y="388">pseudocyst, adhesions,</text><text class="m" x="208" y="404">infection</text></svg>`,
   cap:"Infection (usually in the first months, often skin organisms) and over-drainage (headache on standing, subdural collections, slit ventricles) are the other ways a shunt fails. Ventricles may not enlarge in a failing shunt, so compare with old scans and ask neurosurgery to assess."};
 
-/* ---- ICP waveform and plateau waves (Level 5) ---- */
+/* ---- ICP waveform and Lundberg waves (Level 5): smooth pulses at three stages of compliance ---- */
 (function () {
-  const beat = (x, p1, p2, p3) => `${x},120 ${x + 8},96 ${x + 18},${p1} ${x + 28},${(p1 + p2) / 2 + 8} ${x + 40},${p2} ${x + 50},${p3 + 6} ${x + 60},${p3} ${x + 78},106 ${x + 100},120`;
-  const trace = (x0, p1, p2, p3) => `<polyline class="cv" style="stroke-width:2.5" points="${[0, 1, 2].map(i => beat(x0 + i * 92, p1, p2, p3)).join(" ")}"/>`;
-  const lab = (x, p1, p2, p3) => `<text class="b mid" x="${x + 18}" y="${p1 - 8}">P1</text><text class="b mid" x="${x + 40}" y="${p2 - 8}">P2</text><text class="b mid" x="${x + 62}" y="${p3 - 8}">P3</text>`;
+  /* Catmull-Rom through the points, as a smooth cubic path */
+  const smooth = pts => pts.map((p, i) => { if (!i) return `M${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+    const p0 = pts[i - 2] || pts[i - 1], p1 = pts[i - 1], p3 = pts[i + 1] || p;
+    return ` C${(p1[0] + (p[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p[1] - p0[1]) / 6).toFixed(1)} ${(p[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p[0].toFixed(1)},${p[1].toFixed(1)}`; }).join("");
+  /* one beat as [time 0–110, fraction of pulse amplitude] */
+  const SHAPES = {
+    normal: [[0, 0], [6, .22], [14, 1], [22, .64], [31, .72], [43, .46], [53, .52], [70, .3], [94, .08], [110, 0]],
+    low: [[0, 0], [6, .26], [13, .66], [19, .64], [30, 1], [42, .58], [52, .63], [70, .36], [95, .09], [110, 0]],
+    crit: [[0, 0], [10, .45], [23, .97], [30, 1], [39, .86], [48, .6], [56, .63], [75, .34], [98, .08], [110, 0]]
+  };
+  const BASE = 178, BW = 88;
+  const pulse = (x0, shape, amp) => { const pts = []; [0, 1].forEach(k => SHAPES[shape].forEach(([t, f], i) => { if (k && !i) return; pts.push([x0 + (k * 110 + t) * BW / 110, BASE - f * amp]); })); return pts; };
+  const at = (x0, shape, amp, i) => { const [t, f] = SHAPES[shape][i]; return [x0 + t * BW / 110, BASE - f * amp]; };
+  const pl = (x0, shape, amp, i, txt, dx = 0, dy = -9) => { const [x, y] = at(x0, shape, amp, i); return `<text class="b mid" x="${x + dx}" y="${y + dy}" style="font-size:12px">${txt}</text>`; };
+  const panel = (x0, shape, amp, title, sub, cls, labels) =>
+    `<text class="b" x="${x0}" y="34">${title}</text><text class="${cls}" x="${x0}" y="51">${sub}</text>` +
+    `<path d="M${x0 - 4},${BASE} L${x0 + 2 * BW + 6},${BASE}" style="stroke:var(--line);stroke-width:1"/>` +
+    `<path d="${smooth(pulse(x0, shape, amp))}" style="fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>` + labels;
+  const X = [24, 236, 448];
+  const pulses =
+    panel(X[0], "normal", 54, "Normal", "P1 > P2 > P3", "m", pl(X[0], "normal", 54, 2, "P1") + pl(X[0], "normal", 54, 4, "P2", 4) + pl(X[0], "normal", 54, 6, "P3", 6) +
+      (() => { const [x, y] = at(X[0], "normal", 54, 5); return `<path d="M${x + 2},${y + 4} L${x + 16},${y + 30}" style="stroke:var(--muted);stroke-width:1"/><text class="m" x="${x + 18}" y="${y + 41}" style="font-size:11px">dicrotic notch</text>`; })()) +
+    panel(X[1], "low", 62, "Low compliance", "P2 rises above P1", "g", pl(X[1], "low", 62, 2, "P1", -6) + pl(X[1], "low", 62, 4, "P2") + pl(X[1], "low", 62, 6, "P3", 6)) +
+    panel(X[2], "crit", 80, "Critically low", "P1 and P2 merge", "r", pl(X[2], "crit", 80, 3, "P1–P2") + pl(X[2], "crit", 80, 6, "P3", 8));
+  const legend = `<text class="m" x="24" y="${BASE + 30}">P1 percussion wave: the arterial pulse · P2 tidal wave: reflects how stiff the brain is · P3 dicrotic wave,</text>` +
+    `<text class="m" x="24" y="${BASE + 46}">after the dicrotic notch (aortic valve closing). As compliance falls the pulse also gets taller.</text>`;
+  /* Lundberg strips, all on the same 0–70 mmHg scale */
+  const SX0 = 70, SX1 = 610, SH = 84, MM = SH / 70;
+  const strip = (y0, title, sub, cls, col, minutes, f, ticks) => {
+    const yb = y0 + 22 + SH, pts = [];
+    for (let i = 0; i <= 240; i++) { const t = minutes * i / 240; pts.push([SX0 + (SX1 - SX0) * i / 240, yb - f(t) * MM]); }
+    const tk = ticks.map(m => { const x = SX0 + (SX1 - SX0) * m / minutes; return `<path d="M${x},${yb} L${x},${yb + 4}" style="stroke:var(--muted)"/><text class="m mid" x="${x}" y="${yb + 16}" style="font-size:11px">${m}</text>`; }).join("");
+    return `<text class="${cls}" x="${SX0}" y="${y0 + 4}">${title}</text><text class="m" x="${SX0}" y="${y0 + 19}" style="font-size:12px">${sub}</text>` +
+      `<path d="M${SX0},${yb - 22 * MM} L${SX1},${yb - 22 * MM}" style="stroke:var(--muted);stroke-width:1;stroke-dasharray:5 4"/><text class="m" x="${SX0 - 6}" y="${yb - 22 * MM + 4}" style="font-size:11px;text-anchor:end">22</text>` +
+      `<text class="m" x="${SX0 - 6}" y="${yb - 50 * MM + 4}" style="font-size:11px;text-anchor:end">50</text><path d="M${SX0 - 3},${yb - 50 * MM} L${SX0},${yb - 50 * MM}" style="stroke:var(--muted)"/>` +
+      `<path d="M${SX0},${yb - SH + 8} L${SX0},${yb} L${SX1},${yb}" style="fill:none;stroke:var(--muted);stroke-width:1.2"/>${tk}` +
+      `<text class="m" x="${SX1 + 8}" y="${yb + 4}" style="font-size:11px">min</text>` +
+      `<path d="${smooth(pts)}" style="fill:none;stroke:${col};stroke-width:2.4;stroke-linejoin:round"/>`;
+  };
+  const ease = (t, a, b) => t <= a ? 0 : t >= b ? 1 : (1 - Math.cos(Math.PI * (t - a) / (b - a))) / 2;
+  const jit = t => Math.sin(t * 7.3) * .6 + Math.sin(t * 13.1) * .4;
+  const S0 = 268;
+  const strips =
+    strip(S0, "Lundberg A (plateau) wave: an emergency", "ICP jumps to 50 mmHg or more, holds for 5–20 minutes, then falls; the brain has run out of compliance", "r", "var(--lesion)", 40,
+      t => 20 + jit(t) + 42 * ease(t, 10, 12) + 4 * ease(t, 12, 25) - 48 * ease(t, 25.5, 27.5) + 2 * ease(t, 27.5, 32), [0, 10, 20, 30, 40]) +
+    strip(S0 + 140, "B waves: reduced compliance", "rhythmic swings, 0.5–2 a minute, often with periodic breathing; a sign the brain is close to its limit", "g", "var(--gold)", 10,
+      t => 15 + 22 * Math.pow((Math.sin(2 * Math.PI * t * 0.8 - 1.2) + 1) / 2, 2.2) + jit(t) * .5, [0, 2, 4, 6, 8, 10]) +
+    strip(S0 + 280, "C waves: normal", "small ripples, 4–8 a minute, that follow the blood pressure (Traube–Hering–Mayer waves)", "a", "var(--accent)", 2,
+      t => 12 + 2.2 * Math.sin(2 * Math.PI * t * 6) + .4 * Math.sin(2 * Math.PI * t * 17), [0, 0.5, 1, 1.5, 2]);
   F.icpwave = {title:"Reading the ICP waveform",
-    svg:`<svg viewBox="0 0 620 360" role="img" aria-label="Normal ICP pulse with P1 tallest, low-compliance pulse with P2 above P1, and a Lundberg A plateau wave">
-    <text class="b" x="20" y="22">Normal compliance: P1 &gt; P2 &gt; P3</text>${trace(20, 50, 66, 84)}${lab(20, 50, 66, 84)}
-    <text class="b" x="330" y="22">Poor compliance: P2 rises above P1</text>${trace(330, 74, 44, 82)}${lab(330, 74, 44, 82)}
-    <text class="m" x="20" y="146">P1 percussion wave: arterial pulse · P2 tidal wave: brain compliance · P3: dicrotic notch</text>
-    <path class="ax" d="M50,330 L590,330 M50,330 L50,160"/>
-    <path class="cv r" d="M60,300 L180,298 Q200,296 210,230 L220,212 L330,208 Q345,210 352,260 L362,296 L580,300"/>
-    <path class="ln d" d="M50,284 L590,284"/><text class="m" x="440" y="278">22 mmHg</text>
-    <text class="r" x="226" y="176">Lundberg A (plateau) wave</text><text class="m" x="226" y="194">ICP 50 mmHg or more for 5–20 minutes</text>
-    <text class="m mid" x="320" y="350">Minutes →</text><text class="m mid" transform="translate(36 255) rotate(-90)">ICP</text></svg>`,
-    cap:"A rising P2 means the brain can no longer absorb each pulse of blood: compliance is low even if the mean ICP still looks acceptable. A dampened, flat trace is usually technical (a blocked catheter, air in the line, or the drain left open), not a sign of improvement. Plateau (A) waves are an emergency; B waves (slow oscillations, 0.5–2 a minute) suggest reduced compliance; C waves are normal and follow the blood pressure."};
+    svg:`<svg viewBox="0 0 640 ${S0 + 280 + 22 + 84 + 26}" role="img" aria-label="ICP pulse at normal, low and critically low compliance, showing P1, P2, P3 and the dicrotic notch; then Lundberg A plateau waves, B waves and C waves on the same pressure scale">
+    ${pulses}${legend}
+    <text class="m" x="24" y="${S0 - 22}" style="font-size:11px">Below: trends over minutes, all drawn on the same scale (mmHg); dashed line = 22 mmHg treatment threshold</text>
+    ${strips}</svg>`,
+    cap:"Read the pulse shape as well as the number: a P2 above P1 means the brain can no longer absorb each pulse of blood, even if the mean ICP still looks acceptable, and merged P1–P2 means it is nearly exhausted. A damped, flat trace is usually technical (a blocked catheter, air in the line, or the drain left open), not improvement. Plateau (A) waves are an emergency and often start when cerebral perfusion falls; B waves mean reduced compliance; C waves are normal."};
 })();
 
 window.NSXFIGS = F;

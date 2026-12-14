@@ -4,7 +4,7 @@
    case simulations combining all levels.
    Sources: Neurocritical Care Society/SCCM antithrombotic reversal guideline (Frontera et al., 2016); NCS VTE
    prophylaxis guideline (Nyquist et al., 2016); AHA/ASA ICH guideline (2022); AAN/AAP/CNS/SCCM brain death consensus
-   (Greer et al., 2023); Greenberg (10th ed.); the trial papers in the table. Our own words. */
+   (Greer et al., 2023); IDSA healthcare-associated ventriculitis and meningitis guideline (Tunkel et al., 2017); Greenberg (10th ed.); the trial papers in the table. Our own words. */
 (function () {
 "use strict";
 
@@ -33,6 +33,16 @@ blocks:[
    "<b>Record hourly:</b> ICP, the waveform, CSF volume and colour. Sudden fresh blood, no drainage with a high ICP, or a large output each need a call.",
    "<b>Infection:</b> fever, rising CSF white cells, falling CSF glucose, positive Gram stain or culture. Sample only from the proper port with sterile technique and as rarely as possible.",
    "<b>Weaning:</b> raise the drain or clamp it for a trial (often 24 hours) while watching ICP and the patient, then CT; if the patient fails, a shunt is needed."]},
+ {h:"Infection pearls: EVD and shunt"},
+ {tbl:{head:["Question","Answer"], rows:[
+   ["How long does an EVD stay in?","As short as possible: usually days to about two weeks, often 7–10 days. If CSF diversion is still needed after that, the answer is usually a shunt, not a longer drain."],
+   ["When is EVD infection risk highest?","It climbs with every day the drain is in, most steeply over the first week or two (older series showed a jump after day 5). Other risks: frequent sampling or opening the system, a CSF leak at the exit site, flushing, and blood in the ventricles (IVH, SAH)."],
+   ["Should an EVD be changed routinely (for example every 5 days)?","No. Scheduled exchange does not lower infection and adds a new pass through the brain. Replace a drain for infection or malfunction, not by the calendar."],
+   ["When is shunt infection risk highest?","In the first weeks to months after the operation: most shunt infections show up then, the largest share in the first month. Skin bacteria get in at surgery. A late infection (years) is more often from the abdomen, such as a perforated bowel or peritonitis."],
+   ["Which organisms?","Coagulase-negative staphylococci (CoNS, such as <i>S. epidermidis</i>) most often, then <i>S. aureus</i>; also <i>Cutibacterium (Propionibacterium) acnes</i> and Gram-negative bacilli. Ask the lab to hold CSF cultures for 10 days, because <i>C. acnes</i> grows slowly."],
+   ["Infected shunt with CoNS: what to do?","Remove the whole shunt, place an EVD, and give IV vancomycin (intraventricular antibiotics if the patient does not respond or the hardware cannot come out). Treat for about 10 days if the CSF is near normal and the patient is well, 10–14 days if the CSF shows significant pleocytosis or low glucose, or the patient is unwell."],
+   ["When can a new shunt go in?","It depends on the organism and the CSF (IDSA 2017). CoNS or <i>C. acnes</i> with normal CSF and negative cultures 48 hours after externalization: as early as day 3 after removal. CoNS or <i>C. acnes</i> with abnormal CSF: after 7 days of treatment if repeat cultures are negative (if they stay positive, wait for 7–10 days of negative cultures). <i>S. aureus</i> or Gram-negatives: after 10 days of negative cultures."],
+   ["Why does bacterial doubling time matter?","In the lab, staphylococci and <i>E. coli</i> double about every 20–30 minutes, so a handful of bacteria let in when the system is opened can become thousands within hours (more slowly in the body). That is why the drain stays closed, sampling is kept to a minimum with sterile technique, and CSF samples go to the lab straight away."]]}},
  {fig:"icpwave"},
  {trap:"Over-draining before an aneurysm is secured can trigger a rebleed, and draining too fast above a posterior fossa mass can cause upward herniation. Both are reasons why drain settings belong to the neurosurgeon."},
  {now:{ul:["ICP above 22 mmHg that does not settle within minutes, or any plateau wave","EVD stops draining with a rising ICP or a damped trace that flushing by the team does not fix","Fresh blood in the drain, or a drain pulled out or disconnected","Fever with cloudy CSF or a rising CSF white count"]}},
@@ -41,7 +51,7 @@ blocks:[
  {mod:"Post-operative complications"},
  {tbl:{head:["Complication","Clues","Action"], rows:[
    ["Post-operative hematoma","Failure to wake, new deficit or seizure, falling GCS, usually in the first hours","Urgent CT; call the operating team; reverse any anticoagulant; airway"],
-   ["Tension pneumocephalus","Deterioration after skull base or subdural surgery, or after a CSF leak; CT shows the frontal lobes pushed apart by air (\"Mount Fuji\" sign)","Emergency: 100% oxygen, neurosurgery to decompress; no nitrous oxide; avoid positive-pressure masks"],
+   ["Tension pneumocephalus","Deterioration (falling GCS, new deficit, seizure) after skull base or subdural surgery, a CSF leak or an over-draining lumbar drain, with air causing mass effect on CT: frontal lobes pushed apart and compressed (\"Mount Fuji\" sign), many small bubbles in the cisterns (ongoing leak), or air that grows on repeat CT. Air after surgery in a stable patient is expected and is not tension","Deteriorating: emergency decompression by neurosurgery (burr hole or reopening the wound to let the air out, then repair of the leak); meanwhile 100% oxygen, head up 30°, stop any lumbar drain. Stable with air: watch on oxygen with repeat CT. Either way: no nitrous oxide, no positive-pressure masks, no straining or nose blowing"],
    ["CSF leak","Clear fluid from the nose (worse leaning forward) or wound; salty taste; positional headache; meningitis","Send the fluid for beta-2 transferrin (beta-trace protein in some labs); head up; avoid nose blowing and straining; lumbar drain or repair by neurosurgery"],
    ["Wound infection, meningitis, ventriculitis, abscess","Fever, wound redness or discharge, meningism, days to weeks later","Cultures before antibiotics if safe; imaging; neurosurgery"],
    ["Seizures","Focal or generalized, often in the first week; nonconvulsive seizures can present as failure to wake","Treat; EEG if alertness is unexplained; prophylaxis is variable between units (if used, levetiracetam for about 7 days)"],
@@ -226,10 +236,13 @@ refs:[
   "CLOTS Trials Collaboration. Effectiveness of intermittent pneumatic compression in reduction of risk of deep vein thrombosis in patients who have had a stroke (CLOTS 3). Lancet. 2013;382(9891):516–524.",
   "Nyquist P, Bautista C, Jichici D, et al. Prophylaxis of venous thrombosis in neurocritical care patients: an evidence-based guideline. Neurocrit Care. 2016;24(1):47–60.",
   "Greer DM, Kirschen MP, Lewis A, et al. Pediatric and adult brain death/death by neurologic criteria determination: consensus guideline. Neurology. 2023;101(24):1112–1132.",
+  "Tunkel AR, Hasbun R, Bhimraj A, et al. 2017 Infectious Diseases Society of America's clinical practice guidelines for healthcare-associated ventriculitis and meningitis. Clin Infect Dis. 2017;64(6):e34–e65.",
+  "Mayhall CG, Archer NH, Lamb VA, et al. Ventriculostomy-related infections: a prospective epidemiologic study. N Engl J Med. 1984;310(9):553–559.",
+  "Lozier AP, Sciacca RR, Romagnoli MF, Connolly ES Jr. Ventriculostomy-related infections: a critical review of the literature. Neurosurgery. 2002;51(1):170–182.",
   "Verbalis JG, Goldsmith SR, Greenberg A, et al. Diagnosis, evaluation, and treatment of hyponatremia: expert panel recommendations. Am J Med. 2013;126(10 Suppl 1):S1–S42."
 ],
 cheat:[
- {h:"EVD and ICP", ul:["Zero at the tragus; clamp to move; read ICP closed to drainage","P1 > P2 > P3 normal; P2 > P1 = low compliance","Flat trace = technical until proven otherwise","A waves (plateau) are an emergency"]},
+ {h:"EVD and ICP", ul:["EVD in for days to ~2 weeks; infection risk climbs daily; no routine exchange","Shunt infection: mostly early (first month); CoNS most common; remove shunt + EVD + vancomycin","New shunt: CoNS with normal CSF from day 3; S. aureus or Gram-negative after 10 days of negative cultures","Zero at the tragus; clamp to move; read ICP closed to drainage","P1 > P2 > P3 normal; P2 > P1 = low compliance","Flat trace = technical until proven otherwise","A waves (plateau) are an emergency"]},
  {h:"Sodium", tbl:{head:["","Volume","Urine","Treat"], rows:[["SIADH","Normal","Concentrated, Na high","Restrict water (not in SAH)"],["Salt wasting","Low","Na very high, large volume","Salt and volume, fludrocortisone"],["DI","Low or normal","Dilute, large volume","Desmopressin, free water"]]}},
  {h:"Reversal", tbl:{head:["Drug","Reverse"], rows:[["Warfarin","4F-PCC + vitamin K 10 mg IV"],["Dabigatran","Idarucizumab 5 g"],["Xa inhibitors","Andexanet or 4F-PCC 50 U/kg"],["Heparin","Protamine"],["Antiplatelets","No platelets unless surgery"],["Thrombolytic","Cryoprecipitate or TXA"]]}},
  {h:"Brain death checklist", ul:["Known cause, matching imaging, enough time","Temp 36 °C or more, SBP 100+ (MAP 60+), no drugs or paralysis, metabolic disorders fixed","No brainstem reflexes, no response to pain in cranial territory","Apnea: PaCO₂ 60+ and 20+ over baseline, pH 7.30 or lower, no breaths","Ancillary test only if needed; follow national law"]}
