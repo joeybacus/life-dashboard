@@ -46,6 +46,10 @@ lessons:[
 {h:"The resting membrane potential", short:"Resting potential", blocks:[
  {p:"Every cell keeps K<sup>+</sup> high inside and Na<sup>+</sup> high outside, and the Na<sup>+</sup>/K<sup>+</sup>-ATPase pays for it: <b>3 Na<sup>+</sup> out, 2 K<sup>+</sup> in</b> for each ATP. At rest the membrane is far more permeable to K<sup>+</sup> (through leak channels) than to anything else. K<sup>+</sup> leaks out down its gradient, leaving unmatched negative charge inside, until the electrical pull back in balances the chemical push out. That balance point is the K<sup>+</sup> <b>equilibrium potential</b>."},
  {svg:"rmpions"},
+ {panels:"Before step 1: a gradient, but no voltage yet", items:[
+  {svg:"rmppre1", t:"a · The pump stocks the cell", p:"Cycle after cycle, ATP moves Na<sup>+</sup> out and K<sup>+</sup> in, until K<sup>+</sup> is about 35 times more concentrated inside (140 vs 4 mM)."},
+  {svg:"rmppre2", t:"b · Crowded, but balanced", p:"Every K<sup>+</sup> inside has a negative partner, A<sup>−</sup> (red: proteins, phosphates), too big to leave. Plus equals minus on each side, so the voltage is about 0."}]},
+ {p:"So the cell starts with a K<sup>+</sup> gradient and no voltage. Now open the K<sup>+</sup> leak channels. K<sup>+</sup> can cross but A<sup>−</sup> cannot, and that mismatch is what makes the voltage. (This is a thought experiment: in a real cell the leak is always open and the pump is always running, so it all happens at once.)"},
  {panels:"How K<sup>+</sup> builds the voltage", items:[
   {svg:"rmp1", t:"1 · The gradient pushes", p:"K<sup>+</sup> is crowded inside. Leak channels are open, so it flows out."},
   {svg:"rmp2", t:"2 · Charge separates", p:"Each K<sup>+</sup> that leaves carries a + out and leaves a − behind. Only a tiny fraction has to leave."},
