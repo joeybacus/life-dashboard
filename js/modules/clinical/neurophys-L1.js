@@ -9,8 +9,10 @@
                            {tbl:{head:["…"], rows:[["…","…"], …]}}  {svg:"name"} (a drawing in neurophys-svg.js)
                            {pearl:"Clinical Pearl"}  {trap:"Quiz Bee Trap"}  {key:"Key point"}
                            {eeg:"L1", label:"link text"} (a link to the EEG guide)
-                           {panels:"title", items:[{svg:"name", t:"heading", p:"text"}]} (small drawings side by side)
+                           {panels:"title", items:[{svg:"name", t:"heading", p:"text"}]} (small drawings side by side; pump:true adds the Break the pump button;
+                             tag:"primary" | "secondary" | "passive" | "both" names the type of transport)
                            {lab:"rmp"} (the live membrane-potential explorer)
+                           {cycle:"rmp"} (the animated overview of the resting potential)
      numbers             Numbers to Know tables: {h:"title", head:[…], rows:[[…]], note:"…"}.
      cards               Flashcards: {id:"N1-c01", topic:"…", front:"…", back:"…"}.
      questions           {id:"N1-q01", level:1, topic:"…", difficulty:"easy" | "average" | "difficult",
@@ -44,16 +46,23 @@ eeg:[
 lessons:[
 /* ---------------------------------------------------------------- 1 */
 {h:"The resting membrane potential", short:"Resting potential", blocks:[
- {p:"Every cell keeps K<sup>+</sup> high inside and Na<sup>+</sup> high outside, and the Na<sup>+</sup>/K<sup>+</sup>-ATPase pays for it: <b>3 Na<sup>+</sup> out, 2 K<sup>+</sup> in</b> for each ATP. At rest the membrane is far more permeable to K<sup>+</sup> (through leak channels) than to anything else. K<sup>+</sup> leaks out down its gradient, leaving unmatched negative charge inside, until the electrical pull back in balances the chemical push out. That balance point is the K<sup>+</sup> <b>equilibrium potential</b>."},
+ {cycle:"rmp"},
+ {p:"Every cell keeps K<sup>+</sup> high inside and Na<sup>+</sup> high outside, and the Na<sup>+</sup>/K<sup>+</sup>-ATPase pays for it: <b>3 Na<sup>+</sup> out, 2 K<sup>+</sup> in</b> for each ATP. Both ions go uphill, so this is <b>primary active transport</b>. The pump is an <b>antiporter</b> (the ions go opposite ways) and <b>electrogenic</b> (3 charges leave for every 2 that enter). At rest the membrane is far more permeable to K<sup>+</sup> (through leak channels) than to anything else. K<sup>+</sup> leaks out down its gradient, leaving unmatched negative charge inside, until the electrical pull back in balances the chemical push out. That balance point is the K<sup>+</sup> <b>equilibrium potential</b>."},
  {svg:"rmpions"},
  {panels:"Before step 1: a gradient, but no voltage yet", items:[
-  {svg:"rmppre1", t:"a · The pump stocks the cell", p:"Cycle after cycle, ATP moves Na<sup>+</sup> out and K<sup>+</sup> in, until K<sup>+</sup> is about 35 times more concentrated inside (140 vs 4 mM)."},
+  {svg:"rmppre1", pump:true, tag:"primary", t:"a · The pump stocks the cell", p:"Cycle after cycle, ATP moves Na<sup>+</sup> out and K<sup>+</sup> in, until K<sup>+</sup> is about 35 times more concentrated inside (140 vs 4 mM). <b>Digoxin</b> and <b>ouabain</b> block it."},
   {svg:"rmppre2", t:"b · Crowded, but balanced", p:"Every K<sup>+</sup> inside has a negative partner, A<sup>−</sup> (red: proteins, phosphates), too big to leave. Plus equals minus on each side, so the voltage is about 0."}]},
- {p:"So the cell starts with a K<sup>+</sup> gradient and no voltage. Now open the K<sup>+</sup> leak channels. K<sup>+</sup> can cross but A<sup>−</sup> cannot, and that mismatch is what makes the voltage. (This is a thought experiment: in a real cell the leak is always open and the pump is always running, so it all happens at once.)"},
+ {p:"So the cell starts with a K<sup>+</sup> gradient and no voltage. Now open the <b>K<sup>+</sup> leak channels</b>: passive pores that need no ATP (mainly two-pore-domain channels, K2P, such as TASK and TREK; in skeletal muscle and heart also K<sub>ir</sub>). K<sup>+</sup> can cross but A<sup>−</sup> cannot, and that mismatch is what makes the voltage. (This is a thought experiment: in a real cell the leak is always open and the pump is always running, so it all happens at once.)"},
  {panels:"How K<sup>+</sup> builds the voltage", items:[
-  {svg:"rmp1", t:"1 · The gradient pushes", p:"K<sup>+</sup> is crowded inside. Leak channels are open, so it flows out."},
-  {svg:"rmp2", t:"2 · Charge separates", p:"Each K<sup>+</sup> that leaves carries a + out and leaves a − behind. Only a tiny fraction has to leave."},
-  {svg:"rmp3", t:"3 · The voltage pulls back", p:"At about −95 mV the pull in equals the push out: E<sub>K</sub>."}]},
+  {svg:"rmp1", tag:"passive", t:"1 · The gradient pushes", p:"K<sup>+</sup> is crowded inside. Leak channels are open, so it flows out."},
+  {svg:"rmp2", tag:"passive", t:"2 · Charge separates", p:"Each K<sup>+</sup> that leaves carries a + out and leaves a − behind. Only a tiny fraction has to leave."},
+  {svg:"rmp3", tag:"passive", t:"3 · The voltage pulls back", p:"Push and pull together are the <b>electrochemical gradient</b>. At about −95 mV they cancel: E<sub>K</sub>."},
+  {svg:"rmp4", tag:"both", t:"4 · In a real cell, both run together", p:"A little Na<sup>+</sup> leaks in too, so the cell rests near −70 mV. The pump keeps putting both ions back, which is why it never stops using ATP."}]},
+ {key:"<b>The pump builds the gradient; the leak turns it into a voltage.</b> Stop the pump and the voltage fades slowly. Block the K<sup>+</sup> leak and the cell depolarizes, because nothing holds it near E<sub>K</sub>."},
+ {panels:"Three ways across the membrane", items:[
+  {svg:"trprim", tag:"primary", t:"Burns ATP itself", p:"Pushes an ion uphill. Na<sup>+</sup>/K<sup>+</sup>-ATPase; Ca<sup>2+</sup>-ATPase (SERCA)."},
+  {svg:"trsec", tag:"secondary", t:"Borrows another ion's gradient", p:"One ion runs downhill and drags the other uphill. KCC2, NKCC1, Na<sup>+</sup>/Ca<sup>2+</sup> exchanger."},
+  {svg:"trpas", tag:"passive", t:"Just needs an open door", p:"The ion runs downhill through a channel (facilitated diffusion). K<sup>+</sup> leak and voltage-gated Na<sup>+</sup> channels."}]},
  {h:"Nernst: one ion"},
  {p:"E<sub>ion</sub> = (61.5 / z) × log<sub>10</sub>([out]/[in]) mV at 37 °C, where z is the charge. For K<sup>+</sup> with 4 mM outside and 140 mM inside: 61.5 × log(4/140) = 61.5 × (−1.54) ≈ <b>−95 mV</b>. For a divalent ion such as Ca<sup>2+</sup> the slope halves to about 30.8 mV per tenfold gradient."},
  {h:"Goldman–Hodgkin–Katz: all the ions together"},
@@ -63,8 +72,9 @@ lessons:[
  {pearl:"<b>Hyperkalaemia</b> makes E<sub>K</sub> less negative, so the resting potential depolarizes. A small rise first brings cells closer to threshold, but sustained depolarization leaves Na<sup>+</sup> channels inactivated, so nerve, muscle and heart become <i>less</i> excitable: weakness, flaccid paralysis and conduction block in the heart. This is the logic behind hyperkalaemic periodic paralysis."},
  {pearl:"Mature neurons keep Cl<sup>−</sup> low with the KCC2 exporter, so GABA<sub>A</sub> opening hyperpolarizes or clamps the cell. <b>Immature neurons</b> rely more on the NKCC1 importer, keep Cl<sup>−</sup> high, and E<sub>Cl</sub> sits positive to rest: GABA can <b>depolarize</b> them. One reason neonatal seizures respond less reliably to GABAergic drugs."},
  {panels:"GABA opens Cl<sup>−</sup> channels: the cell heads for E<sub>Cl</sub>", items:[
-  {svg:"gabaold", t:"Mature neuron", p:"E<sub>Cl</sub> sits below rest: GABA inhibits."},
-  {svg:"gabanew", t:"Immature neuron", p:"E<sub>Cl</sub> sits above rest: GABA can excite. (25 mM is an illustrative value.)"}]},
+  {svg:"gabaold", t:"Mature neuron", tag:"secondary", p:"KCC2 rides the K<sup>+</sup> gradient to push Cl<sup>−</sup> out. E<sub>Cl</sub> sits below rest: GABA inhibits."},
+  {svg:"gabanew", t:"Immature neuron", tag:"secondary", p:"NKCC1 rides the Na<sup>+</sup> gradient to bring Cl<sup>−</sup> in. E<sub>Cl</sub> sits above rest: GABA can excite. (25 mM is an illustrative value.)"}]},
+ {trap:"KCC2 and NKCC1 are <b>not</b> ATP pumps. They depend on the Na<sup>+</sup>/K<sup>+</sup>-ATPase only to keep their gradients going. If it burns ATP itself, it is primary; if it borrows another ion's gradient, it is secondary."},
  {trap:"“The Na<sup>+</sup>/K<sup>+</sup> pump makes the resting potential.” Only indirectly. Block the pump and the potential runs down slowly over minutes as the gradients dissipate, not instantly. The immediate determinant is the <b>K<sup>+</sup> leak</b>."}
 ]},
 /* ---------------------------------------------------------------- 2 */
