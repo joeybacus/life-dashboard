@@ -197,6 +197,35 @@ td:first-child{font-weight:600}
 :is(.dg,.qfig) .hm-el.mid circle{fill:var(--accent-weak);stroke:var(--accent)}
 :is(.dg,.qfig) .hm-el text{font-size:11px;font-weight:600;fill:var(--fg);text-anchor:middle}
 
+/* ions keep one colour everywhere: K accent, Na gold, Cl green; voltage red */
+:is(.dg,.qfig) .kf{fill:var(--accent)} :is(.dg,.qfig) .nf{fill:var(--gold)} :is(.dg,.qfig) .cf{fill:var(--ok)}
+:is(.dg,.qfig) :is(.ks,.ns,.cs,.es){fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+:is(.dg,.qfig) .ks{stroke:var(--accent)} :is(.dg,.qfig) .ns{stroke:var(--gold)} :is(.dg,.qfig) .cs{stroke:var(--ok)} :is(.dg,.qfig) .es{stroke:var(--lesion)}
+:is(.dg,.qfig) .ks-t{fill:var(--accent)} :is(.dg,.qfig) .cs-t{fill:var(--ok)} :is(.dg,.qfig) .es-t{fill:var(--lesion)}
+:is(.dg,.qfig) .mem{fill:var(--panel-2);stroke:var(--muted);stroke-width:1}
+:is(.dg,.qfig) .chn{fill:var(--muted)}
+:is(.dg,.qfig) .big{font-size:15px}
+:is(.dg,.qfig) .pos{font-size:16px;font-weight:700;fill:var(--fg)} :is(.dg,.qfig) .neg{font-size:18px;font-weight:700;fill:var(--lesion)}
+.pans{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.pan{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px 10px}
+.pan svg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto}
+.lesson .pan p{margin:4px 0 0;font-size:14px}
+/* membrane-potential explorer */
+.vlab{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:18px;align-items:start}
+.vlab>svg{display:block;width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.vlab .mv{transition:transform .25s ease-out}
+.vlab .pill{fill:var(--fg)} .vlab .pillt{font-size:15px;font-weight:700;fill:var(--panel)}
+.vctl{display:grid;gap:12px;min-width:0}
+.vctl .row{margin:0}
+.vsl{display:grid;gap:2px;font-size:14px}
+.vsl span{display:flex;justify-content:space-between;gap:10px}
+.vsl b{font-variant-numeric:tabular-nums}
+.vsl input{width:100%;height:28px;margin:0}
+.veq{font-size:15px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line);padding-top:10px;display:grid;gap:4px}
+.lesson .vsay{margin:0;min-height:5.9em;font-size:14.5px}
+@media (max-width:640px){.vlab{grid-template-columns:minmax(0,1fr)}.vlab>svg{max-width:290px;margin:0 auto}.lesson .vsay{min-height:7.6em}}
+@media (prefers-reduced-motion:reduce){.vlab .mv{transition:none}}
+
 /* quiz */
 .quiz{margin-top:18px;padding:16px 18px;border:1px solid var(--accent);border-radius:12px;background:var(--panel)}
 .fbar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
@@ -447,7 +476,80 @@ function svgHTML(k) {
   return `<figure class="panel dg"><h4>${s.title}</h4><div class="dgw">${s.svg}</div>${s.cap ? `<figcaption>${s.cap}</figcaption>` : ""}</figure>`;
 }
 function figOf(x) { const s = x && x.fig && SV[x.fig]; return s ? `<div class="dgw qfig">${s.svg}</div>` : ""; }
+/* ---------- membrane-potential explorer ({lab:"rmp"}) ---------- */
+/* Nernst and Goldman–Hodgkin–Katz at 37 °C. Muscle leaves Cl out: there it follows the voltage passively. */
+const CELLS = {
+  neuron:{name:"Neuron", ki:140, nao:145, nai:12, clo:110, cli:7, pcl:0.45, p:-1.3},
+  muscle:{name:"Skeletal muscle", ki:140, nao:145, nai:12, clo:110, cli:0, pcl:0, p:-2}
+};
+const VPRE = {rest:["Rest", 4, 0], hyper:["High K⁺ (8)", 8, 0], hypo:["Low K⁺ (2)", 2, 0], spike:["Na⁺ channels open", 4, 2]};
+const VL = {cell:"neuron", k:4, p:-1.3};
+const mv = x => (x < 0 ? "−" : "+") + Math.abs(Math.round(x));
+const vy = v => 24 + (80 - v) * 1.45;
+function vCalc() {
+  const c = CELLS[VL.cell], pn = Math.pow(10, VL.p), n = (o, i) => 61.5 * Math.log10(o / i);
+  return {pn, ek:n(VL.k, c.ki), ena:n(c.nao, c.nai), ecl:c.pcl ? n(c.cli, c.clo) : null,
+    vm:n(VL.k + pn * c.nao + c.pcl * c.cli, c.ki + pn * c.nai + c.pcl * c.clo)};
+}
+function vSay(r) {
+  const open = VL.p - CELLS[VL.cell].p;
+  if (open > 0.15) return r.vm > 0 ? "<b>Na⁺ now dominates.</b> Concentrations have hardly changed, only permeability has, and the membrane has swung toward E<sub>Na</sub>. This is the top of the action potential."
+    : `<b>More Na⁺ leak pulls the membrane up</b>, away from E<sub>K</sub>.${r.vm > -55 ? " It is past threshold: a real cell would fire, opening far more Na⁺ channels." : ""}`;
+  if (open < -0.15) return "<b>Less Na⁺ leak.</b> With almost nothing pulling it up, the membrane settles closer to E<sub>K</sub>.";
+  if (VL.k > 5) return "<b>High K⁺ depolarizes.</b> E<sub>K</sub> rises and the membrane follows. At first it is closer to threshold; if it stays there, Na⁺ channels inactivate and the cell becomes <b>less</b> excitable: weakness, heart block.";
+  if (VL.k < 3.5) return "<b>Low K⁺ hyperpolarizes.</b> E<sub>K</sub> falls and the membrane moves away from threshold, so it is harder to fire. (Hypokalaemic periodic paralysis is the exception: that muscle paradoxically depolarizes.)";
+  return "<b>At rest, K⁺ wins.</b> The membrane sits near E<sub>K</sub>, pulled a little positive by a small Na⁺ leak.";
+}
+function vEq(r) {
+  const k = String(VL.k);
+  return `<div>E<sub>K</sub> = 61.5 × log(${k} / 140) = <b>${mv(r.ek)} mV</b> <span class="muted">(Nernst)</span></div><div>V<sub>m</sub> = <b>${mv(r.vm)} mV</b> <span class="muted">(Goldman: all ions, weighted)</span></div>`;
+}
+function vPreKey() { const c = CELLS[VL.cell]; return Object.keys(VPRE).find(k => VPRE[k][1] === VL.k && Math.abs(c.p + (k === "spike" ? 0.7 - c.p : 0) - VL.p) < 0.01); }
+function labHTML() {
+  const r = vCalc(), at = v => `style="transform:translateY(${vy(v).toFixed(1)}px)"`, on = vPreKey();
+  return `<figure class="panel dg" id="vlab"><h4>Try it: what sets the membrane potential?</h4><div class="vlab">
+  <svg viewBox="0 0 290 330" role="img" aria-label="Voltage ladder showing the equilibrium potentials and the membrane potential">
+    <line class="ax" x1="145" y1="14" x2="145" y2="316"/>
+    ${[60, 30, 0, -30, -60, -90].map(v => `<line class="ax" x1="139" y1="${vy(v)}" x2="151" y2="${vy(v)}"/><text class="ts" x="8" y="${vy(v) + 4}">${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v)}</text>`).join("")}
+    <line class="dash" x1="40" y1="${vy(-55)}" x2="282" y2="${vy(-55)}"/><text class="ts" x="282" y="${vy(-55) - 5}" text-anchor="end">threshold ≈ −55</text>
+    <g class="mv" data-v="ena" ${at(r.ena)}><line class="ns" x1="145" y1="0" x2="206" y2="0"/><text class="tb" x="212" y="4" style="fill:var(--gold)"></text></g>
+    <g class="mv" data-v="ecl" ${at(r.ecl === null ? 0 : r.ecl)}${r.ecl === null ? " hidden" : ""}><line class="cs" x1="84" y1="0" x2="145" y2="0"/><text class="tb cs-t" x="78" y="4" text-anchor="end"></text></g>
+    <g class="mv" data-v="ek" ${at(r.ek)}><line class="ks" x1="145" y1="0" x2="206" y2="0"/><text class="tb ks-t" x="212" y="4"></text></g>
+    <g class="mv" data-v="vm" ${at(r.vm)}><rect class="pill" x="107" y="-13" width="76" height="26" rx="13"/><text class="pillt" x="145" y="5" text-anchor="middle"></text></g>
+  </svg>
+  <div class="vctl">
+    <div class="row"><div class="seg" role="group" aria-label="Cell type">${Object.entries(CELLS).map(([k, c]) => `<button type="button" data-vcell="${k}" aria-pressed="${VL.cell === k}">${c.name}</button>`).join("")}</div></div>
+    <div class="row">${Object.entries(VPRE).map(([k, v]) => `<button type="button" class="tbtn" data-vpre="${k}" aria-pressed="${on === k}">${v[0]}</button>`).join("")}</div>
+    <label class="vsl"><span>K⁺ outside <b id="vkv"></b></span><input type="range" min="2" max="10" step="0.5" value="${VL.k}" data-vk style="accent-color:var(--accent)"></label>
+    <label class="vsl"><span>Na⁺ permeability (K⁺ = 1) <b id="vpv"></b></span><input type="range" min="-2" max="1" step="0.05" value="${VL.p}" data-vp style="accent-color:var(--gold)"></label>
+    <div class="veq" id="veq"></div><p class="vsay" id="vsay" aria-live="polite"></p>
+  </div></div><figcaption>The pill is the membrane potential. Move K<sup>+</sup> and E<sub>K</sub> itself moves; change Na<sup>+</sup> permeability and only the pill moves. A teaching model with typical concentrations, not patient values.</figcaption></figure>`;
+}
+function vDraw() {
+  const L = $("#vlab"); if (!L) return; const r = vCalc(), on = vPreKey();
+  const names = {ena:"E Na ", ecl:"E Cl ", ek:"E K ", vm:""};
+  Object.keys(names).forEach(k => { const g = $(`[data-v="${k}"]`, L), v = r[k]; g.toggleAttribute("hidden", v === null); if (v === null) return;
+    g.style.transform = `translateY(${vy(v).toFixed(1)}px)`; $("text", g).textContent = names[k] + mv(v) + (k === "vm" ? " mV" : ""); });
+  $("#vkv").textContent = VL.k + " mM"; $("#vpv").textContent = r.pn < 0.1 ? r.pn.toFixed(2) : r.pn < 1 ? r.pn.toFixed(1) : r.pn.toFixed(0);
+  $("[data-vk]", L).value = VL.k; $("[data-vp]", L).value = VL.p;
+  $("#veq").innerHTML = vEq(r); const s = vSay(r); if ($("#vsay").dataset.s !== s) { $("#vsay").dataset.s = s; $("#vsay").innerHTML = s; }
+  $$("[data-vcell]", L).forEach(b => b.setAttribute("aria-pressed", b.dataset.vcell === VL.cell));
+  $$("[data-vpre]", L).forEach(b => b.setAttribute("aria-pressed", b.dataset.vpre === on));
+}
+document.addEventListener("input", e => {
+  if (e.target.matches("[data-vk]")) VL.k = +e.target.value; else if (e.target.matches("[data-vp]")) VL.p = +e.target.value; else return;
+  vDraw();
+});
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-vcell]"), q = e.target.closest("[data-vpre]");
+  if (c) { VL.cell = c.dataset.vcell; VL.p = CELLS[VL.cell].p; }
+  else if (q) { VL.k = VPRE[q.dataset.vpre][1]; VL.p = q.dataset.vpre === "spike" ? 0.7 : CELLS[VL.cell].p; }
+  else return;
+  vDraw();
+});
 function block(b) {
+  if (b.panels) return `<figure class="panel dg"><h4>${b.panels}</h4><div class="pans">${b.items.map(i => `<div class="pan">${SV[i.svg] ? SV[i.svg].svg : ""}<p><b>${i.t}</b></p><p>${vfy(i.p)}</p></div>`).join("")}</div></figure>`;
+  if (b.lab === "rmp") return labHTML();
   if (b.h) return `<h4>${vfy(b.h)}</h4>`;
   if (b.p) return `<p>${vfy(b.p)}</p>`;
   if (b.ul) return `<ul>${b.ul.map(x => `<li>${vfy(x)}</li>`).join("")}</ul>`;
@@ -525,6 +627,7 @@ function renderLevel(id, tab) {
   else if (tab === "mastery") body = masteryHTML(m);
   else body = learnHTML(m);
   L.innerHTML = headHTML(m, tab) + body + navHTML(m);
+  vDraw();
 }
 function learnHTML(m) {
   const d = m.d;

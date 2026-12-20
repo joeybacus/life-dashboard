@@ -9,6 +9,8 @@
                            {tbl:{head:["…"], rows:[["…","…"], …]}}  {svg:"name"} (a drawing in neurophys-svg.js)
                            {pearl:"Clinical Pearl"}  {trap:"Quiz Bee Trap"}  {key:"Key point"}
                            {eeg:"L1", label:"link text"} (a link to the EEG guide)
+                           {panels:"title", items:[{svg:"name", t:"heading", p:"text"}]} (small drawings side by side)
+                           {lab:"rmp"} (the live membrane-potential explorer)
      numbers             Numbers to Know tables: {h:"title", head:[…], rows:[[…]], note:"…"}.
      cards               Flashcards: {id:"N1-c01", topic:"…", front:"…", back:"…"}.
      questions           {id:"N1-q01", level:1, topic:"…", difficulty:"easy" | "average" | "difficult",
@@ -43,13 +45,22 @@ lessons:[
 /* ---------------------------------------------------------------- 1 */
 {h:"The resting membrane potential", short:"Resting potential", blocks:[
  {p:"Every cell keeps K<sup>+</sup> high inside and Na<sup>+</sup> high outside, and the Na<sup>+</sup>/K<sup>+</sup>-ATPase pays for it: <b>3 Na<sup>+</sup> out, 2 K<sup>+</sup> in</b> for each ATP. At rest the membrane is far more permeable to K<sup>+</sup> (through leak channels) than to anything else. K<sup>+</sup> leaks out down its gradient, leaving unmatched negative charge inside, until the electrical pull back in balances the chemical push out. That balance point is the K<sup>+</sup> <b>equilibrium potential</b>."},
+ {svg:"rmpions"},
+ {panels:"How K<sup>+</sup> builds the voltage", items:[
+  {svg:"rmp1", t:"1 · The gradient pushes", p:"K<sup>+</sup> is crowded inside. Leak channels are open, so it flows out."},
+  {svg:"rmp2", t:"2 · Charge separates", p:"Each K<sup>+</sup> that leaves carries a + out and leaves a − behind. Only a tiny fraction has to leave."},
+  {svg:"rmp3", t:"3 · The voltage pulls back", p:"At about −95 mV the pull in equals the push out: E<sub>K</sub>."}]},
  {h:"Nernst: one ion"},
  {p:"E<sub>ion</sub> = (61.5 / z) × log<sub>10</sub>([out]/[in]) mV at 37 °C, where z is the charge. For K<sup>+</sup> with 4 mM outside and 140 mM inside: 61.5 × log(4/140) = 61.5 × (−1.54) ≈ <b>−95 mV</b>. For a divalent ion such as Ca<sup>2+</sup> the slope halves to about 30.8 mV per tenfold gradient."},
  {h:"Goldman–Hodgkin–Katz: all the ions together"},
  {p:"The real resting potential is a weighted average of the equilibrium potentials, each weighted by how permeable the membrane is to that ion. At rest the K<sup>+</sup> permeability dominates, so the cell sits near E<sub>K</sub> (−60 to −70 mV in neurons, −85 to −90 mV in skeletal muscle), pulled a little positive by a small Na<sup>+</sup> leak. During the action potential Na<sup>+</sup> permeability jumps about a hundredfold, so the membrane swings toward E<sub>Na</sub>."},
+ {lab:"rmp"},
  {key:"Permeability decides <i>which</i> equilibrium potential the membrane heads toward; concentration gradients decide <i>where</i> those equilibrium potentials are. The pump's direct electrogenic share is only a few millivolts: its real job is keeping the gradients."},
  {pearl:"<b>Hyperkalaemia</b> makes E<sub>K</sub> less negative, so the resting potential depolarizes. A small rise first brings cells closer to threshold, but sustained depolarization leaves Na<sup>+</sup> channels inactivated, so nerve, muscle and heart become <i>less</i> excitable: weakness, flaccid paralysis and conduction block in the heart. This is the logic behind hyperkalaemic periodic paralysis."},
  {pearl:"Mature neurons keep Cl<sup>−</sup> low with the KCC2 exporter, so GABA<sub>A</sub> opening hyperpolarizes or clamps the cell. <b>Immature neurons</b> rely more on the NKCC1 importer, keep Cl<sup>−</sup> high, and E<sub>Cl</sub> sits positive to rest: GABA can <b>depolarize</b> them. One reason neonatal seizures respond less reliably to GABAergic drugs."},
+ {panels:"GABA opens Cl<sup>−</sup> channels: the cell heads for E<sub>Cl</sub>", items:[
+  {svg:"gabaold", t:"Mature neuron", p:"E<sub>Cl</sub> sits below rest: GABA inhibits."},
+  {svg:"gabanew", t:"Immature neuron", p:"E<sub>Cl</sub> sits above rest: GABA can excite. (25 mM is an illustrative value.)"}]},
  {trap:"“The Na<sup>+</sup>/K<sup>+</sup> pump makes the resting potential.” Only indirectly. Block the pump and the potential runs down slowly over minutes as the gradients dissipate, not instantly. The immediate determinant is the <b>K<sup>+</sup> leak</b>."}
 ]},
 /* ---------------------------------------------------------------- 2 */
