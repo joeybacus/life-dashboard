@@ -11,7 +11,8 @@
    What changed comes from what this device saw: the text each box had the
    last time the list loaded each day (wardSeen, see engine.js), else your own
    edits (wardEdits). Labs whose lines start with a date (as a lab script
-   writes them) count by those dates instead. */
+   writes them) count by those dates instead; a culture filed under its
+   specimen date, "2026-12-19 Respi CS (released Dec 24) …", by its release. */
 import { previousDateKey } from './model.js';
 
 const DAY_MS = 864e5;
@@ -144,6 +145,18 @@ function findDate(text, today, { atStart = false } = {}) {
 
 /** The day a line starts with ("2026-10-16 Na 135", "10/16 CT scan: …"), or null. */
 export const lineDay = (line, today) => findDate(line, today, { atStart: true })?.key ?? null;
+
+// The lab script (lab.py) writes these words after a culture's name.
+const RELEASED = /\(released ([A-Z][a-z]{2}) (\d{1,2})\)/;
+
+/** The day a culture came out, for a line dated by its specimen (the first such day from then on), or null. */
+function releasedDay(line, specimenDay) {
+  const m = RELEASED.exec(line);
+  if (!m) return null;
+  const year = Number(specimenDay.slice(0, 4));
+  const key = dayKey(year, monthNo(m[1]), m[2]);
+  return key && key < specimenDay ? dayKey(year + 1, monthNo(m[1]), m[2]) : key;
+}
 
 const DAY_FORMAT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 /** "Oct 5, 2026" for a "YYYY-MM-DD" key. */
@@ -379,6 +392,7 @@ export function planChanges(before, after) {
 /**
  * Lines that start with a day inside [from, today], under their headings
  * ("CBC", "Na"…). A line without a day right after a dated one belongs to it.
+ * A culture counts on the day it was released, so a new result isn't missed.
  * Returns { dated, groups: [{ heading, lines }], latest } — dated: false
  * when no line starts with a day.
  */
@@ -397,7 +411,8 @@ export function datedLines(text, from, today) {
       current = null;
       return;
     }
-    const day = lineDay(line, today);
+    const written = lineDay(line, today);
+    const day = written && (releasedDay(line, written) ?? written);
     if (day) {
       dated = true;
       if (!latest || day > latest) latest = day;
@@ -409,7 +424,8 @@ export function datedLines(text, from, today) {
       }
     } else {
       const next = lines.slice(i + 1).find((l) => l.trim());
-      if (blank || !current || (line.length <= 40 && next && lineDay(next.trim(), today))) {
+      const sensitivity = /^[RIS]: /.test(line); // a culture's "S: Meropenem", never a heading
+      if (blank || !current || (!sensitivity && line.length <= 40 && next && lineDay(next.trim(), today))) {
         heading = line;
         current = null;
       } else if (current.keep) groups.at(-1).lines.push(line);

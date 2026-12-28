@@ -99,6 +99,14 @@ const dl2 = datedLines(LABS, '2026-10-17', TODAY);
 check('today and yesterday', dl2.groups.map((g) => `${g.heading}:${g.lines.length}`).join('|') === 'CBC:1|Na:1', dl2.groups);
 const dl3 = datedLines('CBC\n2026-10-16 Hgb 98\nNa\n2026-10-18 Na 131', TODAY, TODAY);
 check('headings without blank lines between groups', dl3.groups.length === 1 && dl3.groups[0].heading === 'Na', dl3.groups);
+const CX = `Culture
+2026-10-13 Respi CS (released Oct 18) Klebsiella pneumoniae (FEW GROWTH)
+S: Meropenem
+2026-10-12 Blood CS (LEFT ARM) (released Oct 17) NO GROWTH AFTER 5 DAYS`;
+const dl4 = datedLines(CX, TODAY, TODAY);
+check('a culture is new on the day it was released, not its specimen date', dl4.groups.length === 1 && dl4.groups[0].lines.join('|') === '2026-10-13 Respi CS (released Oct 18) Klebsiella pneumoniae (FEW GROWTH)|S: Meropenem' && dl4.latest === '2026-10-18', dl4);
+const dl5 = datedLines('Culture\n2026-12-30 Urine CS (released Jan 2) NO GROWTH', '2027-01-02', '2027-01-02');
+check('a culture released after New Year', dl5.groups.length === 1 && dl5.latest === '2027-01-02', dl5);
 check('no dated lines', !datedLines('Hgb 98, Na 131', TODAY, TODAY).dated);
 
 /* ---------- What a box said before ---------- */
