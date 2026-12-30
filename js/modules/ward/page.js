@@ -405,7 +405,9 @@ function editsBar(v, patient = null) {
     ${patient ? hylosButtons() : ''}
   </div>
   ${on.length ? html`<p class="ward-edits-by__note" aria-live="polite">${on.map(line)}${on.length > 1
-    ? html`<span class="ward-edits-by__hint">Words changed on two days show the newer colour.</span>` : ''}</p>` : ''}`;
+    ? html`<span class="ward-edits-by__hint">Words changed on two days show the newer colour.</span>` : ''}</p>` : ''}
+  ${v.editLogProblem ? html`<p class="note ward-note--warn">${icon('info')}<span>Your edits are saved, but not listed in the logsheet’s EDITS tab: ${v.editLogProblem.status === 'taken'
+    ? 'a tab named EDITS already holds something else. Rename that tab and the app makes its own.' : v.editLogProblem.message || 'Google couldn’t write to it.'}</span></p>` : ''}`;
 }
 
 /** The table's column widths (iPad landscape and Mac), for the columns shown. */

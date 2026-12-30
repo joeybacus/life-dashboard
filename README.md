@@ -66,7 +66,8 @@ Settings → Sync (tap it for these steps):
 
 1. Settings → Sync → **Update the sync script** → **Copy code**.
 2. In your Google Sheet: **Extensions → Apps Script**. Select all the code (⌘A), paste (⌘V), click **Save**.
-   Near the top, a line should now read `const SCRIPT_VERSION = 23;` (v0.11.57 brings version 23: the red
+   Near the top, a line should now read `const SCRIPT_VERSION = 24;` (v0.11.81 brings version 24: your
+   edits in the logsheet's EDITS tab; v0.11.57 brought version 23: the red
    **Urgent** flag on a patient's page reads your Hylos sheet; v0.11.41 brought version 22: changing a
    patient's name from their page; v0.11.39 brought version 21: the Neuro Pad's
    images in your Google Drive and on all your devices; v0.11.0 brought version 20: Neurology guidelines and
@@ -723,6 +724,11 @@ of its tabs) shown as a rounds list.
   name match this patient (accents, ages like "60/F" and a middle name are ignored; a different first name never
   matches). The first tap asks for the sheet's link, kept on this device only (**Change link** under the card).
   The card stays open as you move from patient to patient; **Refresh** reads the Sheet again.
+- **EDITS tab (0.11.81, script version 24):** every edit you save in the app to a patient list's box also goes in
+  an **EDITS** tab of that logsheet: when (Manila time), patient, hospital number, box, and the lines that changed
+  (before and after), newest first, from all your devices. Lines older than 2 days ago are cleared at the next edit
+  or the day's first load. Rounds ticks, Referrals and edits typed straight into the Sheet aren't listed. If a tab
+  named EDITS already holds something else, it's left alone and the app says so under Show edits.
 - **Endorse (0.11.80, no script update):** the blue **Endorse** button beside Urgent shows the patient's bedside
   endorsement script for the night duty, from the **ENDORSE** tab of the same Google Sheet and with the same link
   and name matching: one patient per cell, the first line their name, the script below it.

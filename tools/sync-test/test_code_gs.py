@@ -13,7 +13,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CODE = os.path.join(ROOT, 'apps-script', 'Code.gs')
-SCRIPT_VERSION = 23
+SCRIPT_VERSION = 24
 MOCK = os.path.join(HERE, 'gas-mock.js')
 RUNNER = os.path.join(HERE, 'run-gas.js')
 STATE = tempfile.NamedTemporaryFile(suffix='.json', delete=False).name
@@ -1432,7 +1432,55 @@ check('v23: a card keeps its fill colour and its red or bold parts', cards and c
 check('v23: trailing space is dropped and a plain card has no marks', len(cards) > 1 and cards[1]['text'].endswith('high') and 'marks' not in cards[1] and cards[1]['bg'] == '#f4cccc', cards[1:])
 check('v23: a view-only sheet is enough, and nothing is written', gas('dump')['files'][HY]['sheets'][1]['rows'][0][1] == '')
 check('v23: a missing tab is reported', gas('post', {**base, 'spreadsheetId': HY, 'action': 'hylosRead', 'tab': 'Nope'}).get('error') == 'ward-no-tab')
-check('the script says it\'s version 23', gas('post', {**base, 'action': 'ping'}).get('version') == 23)
+
+# Version 24: the EDITS tab
+from datetime import datetime, timedelta, timezone
+MNL = timezone(timedelta(hours=8))
+ED = '1' + 'E' * 43
+add_logsheet(ED, [
+    ['Name', 'HN', 'Labs', 'Plans', 'Rounded', 'Rounds Start', 'Rounds End', 'Dx'],
+    ['TEST, ALPHA', '8001', 'Na 130', 'Start albumin\nPT daily', False, '', '', 'Stroke'],
+    ['TEST, BETA', '8002', 'K 3.1', 'Old plan', False, '', '', ''],
+], max_cols=8)
+def etab(fid=ED):
+    t = [s for s in gas('dump')['files'][fid]['sheets'] if s['name'].upper() == 'EDITS']
+    return [r for r in t[0]['rows'] if any(str(c) for c in r)] if t else None
+def esync(writes, fid=ED, **x):
+    return gas('post', {**base, 'spreadsheetId': fid, 'tab': 'Sheet1', 'action': 'wardSync', 'cols': ['C', 'D', 'H'], 'writes': writes, 'editLog': True, **x})
+esync([{'id': 'a', 'hn': '8001', 'expect': {}, 'set': {'D': 'Start albumin\nPT daily\nEEG'}}], editLog=False)
+check('v24: no EDITS tab unless the app asks (referral census, older apps)', etab() is None)
+esync([{'id': 'a', 'hn': '8001', 'expect': {}, 'set': {'E': True, 'F': '2026-12-30 08:00', 'G': '2026-12-30 08:05'}}])
+check('v24: a rounds tick isn\'t an edit', etab() is None)
+now = datetime.now(timezone.utc)
+ago = lambda **k: (now - timedelta(**k)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
+shown = lambda **k: (now - timedelta(**k)).astimezone(MNL).strftime('%Y-%m-%d %H:%M')
+res = esync([{'id': 'a', 'hn': '8001', 'expect': {}, 'set': {'D': 'Albumin stopped\nPT daily\nEEG'}, 'text': True, 'label': 'My plans', 'at': ago(minutes=30)},
+             {'id': 'b', 'hn': '8002', 'expect': {}, 'set': {'H': '=SAH'}, 'text': True, 'at': ago(minutes=5)},
+             {'id': 'c', 'hn': '9999', 'expect': {}, 'set': {'D': 'nobody'}, 'text': True, 'at': ago(minutes=5)}])
+t = etab()
+check('v24: edits are listed newest first, with only the changed lines', res.get('editLog') == {'status': 'ok'} and t[1:] == [
+    [shown(minutes=5), 'TEST, BETA', '8002', 'Dx', '', '=SAH'],
+    [shown(minutes=30), 'TEST, ALPHA', '8001', 'My plans', 'Start albumin', 'Albumin stopped']], (res.get('editLog'), t))
+check('v24: the tab is last and the patient list is untouched by it', [s['name'] for s in gas('dump')['files'][ED]['sheets']] == ['Sheet1', 'Archive', 'EDITS'] and cell(log_rows(ED), 2, 4) == 'Albumin stopped\nPT daily\nEEG')
+esync([{'id': 'a', 'hn': '8001', 'expect': {}, 'set': {'D': 'Albumin stopped\nPT daily\nEEG'}, 'text': True, 'at': ago(minutes=1)}])
+check('v24: the same change sent again adds no second line', len(etab()) == 3, etab())
+esync([{'id': 'a%d' % i, 'hn': '8001', 'expect': {}, 'set': {'C': 'Na %d' % (131 + i)}, 'text': True, 'at': ago(seconds=1)} for i in range(1)])
+for i in range(6):
+    esync([{'id': 'x', 'hn': '8001', 'expect': {}, 'set': {'C': 'Na %d' % (140 + i)}, 'text': True, 'at': ago(seconds=0)}])
+check('v24: the tab grows as needed', len(etab()) == 10 and etab()[1][5] == 'Na 145', etab())
+state = gas('dump')
+et = next(s for s in state['files'][ED]['sheets'] if s['name'] == 'EDITS')
+et['rows'][8][0] = shown(days=2); et['rows'][9][0] = shown(days=3)
+save_state(state)
+esync([], resetBefore=now.astimezone(MNL).strftime('%Y-%m-%d'))
+t = etab()
+check('v24: the day\'s first load clears edits older than 2 days ago and keeps the rest', len(t) == 9 and t[-1][0] == shown(days=2), t)
+TK = '1' + 'K' * 43
+add_logsheet(TK, [['Name', 'HN', 'Labs', 'Plans'], ['TEST, GAMMA', '8003', '', 'x']], max_cols=8)
+state = gas('dump'); state['files'][TK]['sheets'].append({'name': 'Edits', 'rows': [['My own list']], 'maxRows': 5, 'maxCols': 8}); save_state(state)
+res = esync([{'id': 'a', 'hn': '8003', 'expect': {}, 'set': {'D': 'y'}, 'text': True}], fid=TK)
+check('v24: someone\'s own EDITS tab is left alone, and the edit is still saved', res['editLog'] == {'status': 'taken'} and etab(TK) == [['My own list']] and res['results']['a']['status'] == 'ok' and cell(log_rows(TK), 2, 4) == 'y', res)
+check('the script says it\'s version 24', gas('post', {**base, 'action': 'ping'}).get('version') == 24)
 
 os.unlink(STATE)
 print(f'\n{"All checks passed." if not FAILURES else f"{len(FAILURES)} check(s) failed."}')

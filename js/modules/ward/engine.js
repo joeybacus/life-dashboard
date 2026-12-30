@@ -375,6 +375,7 @@ class WardList {
       cache: this.cache,
       phase: this.phase,
       error: this.error,
+      editLogProblem: this.editLogProblem ?? null,
       online: navigator.onLine,
       patients: sortPatients(patients),
       total: tickable.length,
@@ -499,8 +500,11 @@ class WardList {
           ...(i.kind === 'rounds' && !this.isCensus && i.day < date ? { expect: i.expect, quiet: true } : { expect: {} }),
           id: `${i.key}#${i.rev}`, hn: i.hn, set: i.set,
           // Columns other than C and D need sync script 7, which reads them as plain text (always, with your own layout or a tick-box column)
+          // For the EDITS tab: the box's name in the app, and when you edited it
+          ...(i.kind === 'rounds' ? {} : { label: i.label, at: i.updatedAt }),
           ...(i.kind === 'rounds' || ((i.kind === 'C' || i.kind === 'D') && isDefaultLayout(layout) && !checks.length) ? {} : { text: true }),
         })),
+        ...(this.ownPage ? {} : { editLog: true }), // patient lists only: what you edited goes in the logsheet's EDITS tab (sync script 24)
         claim: toSheet,
         resetBefore: reset ? date : undefined,
         cols,
@@ -540,6 +544,7 @@ class WardList {
       return false;
     }
     const added = res.added?.status === 'ok' && res.added.column ? res.added.column : null;
+    if (res.editLog) this.editLogProblem = res.editLog.status === 'ok' ? null : res.editLog;
     await this.applyResponse(res, sent, date, reset, added ? [...cols, added] : cols);
     // An older script ignores what it doesn't know
     if (op) op.result = (op.addColumn ? res.added : res.moved) ?? { status: 'needs-update' };

@@ -23,7 +23,7 @@
  */
 
 const PROTOCOL = 1;        // how the app and this script talk (changes rarely)
-const SCRIPT_VERSION = 23;  // 2: Exercises and Workout templates tabs · 3: Ward Patients · 4: edit lab results · 5: to-do tabs and the Google Calendar link · 6: subtasks with their own time, in the Subtasks tab and in Google Calendar · 7: several patient lists (Ward lists tab), your own logsheet columns, and moving rows · 8: Referrals tab, and names, hospital numbers and rounds in the logsheet columns you choose · 9: a referral census (no rounds columns, dates in the columns you choose) · 10: dropdown columns (the app writes their own values; a value they refuse fails only that change) · 11: tick-box columns (read and written as real checkboxes) · 12: weights from Apple Health, sent by an Apple Shortcut (healthWeight); several logsheet changes are written together with one recalculation (no more timeouts on a big census) · 13: progress photos (Progress photos tab; the photos themselves in a Google Drive folder) · 14: bold or red text in a patient list's columns, so the app shows it in bold · 15: NCCU/ACSU beds and duty to-dos (NCCU-ACSU tab) · 16: reads your Google Calendar events for the app's Calendar page (calendarEvents) · 17: adds, changes and deletes events from the app (calendarEventSave, calendarEventDelete); a linked to-do's event moved or renamed in Google Calendar changes the to-do; Apple Calendar public links (read only) · 18: backups in your Google Drive (a Life Dashboard Backups folder, the last 30 kept) · 19: steps, sleep, resting heart rate, active energy and body fat from Apple Health, sent by an Apple Shortcut (healthDaily) · 20: Neurology guidelines and teaching cases (Guidelines and Cases tabs; guideline PDFs in a Google Drive folder) · 21: the Neuro Pad (your Neurology images with categories and tags: Neuro Pad and Neuro Pad labels tabs; the images in a Google Drive folder) · 22: changing a patient's name from the app (the list's name column; never the hospital number) · 23: reads the cards in another Google Sheet's tab (Hylos: urgent labs to do before rounds), read only
+const SCRIPT_VERSION = 24;  // 2: Exercises and Workout templates tabs · 3: Ward Patients · 4: edit lab results · 5: to-do tabs and the Google Calendar link · 6: subtasks with their own time, in the Subtasks tab and in Google Calendar · 7: several patient lists (Ward lists tab), your own logsheet columns, and moving rows · 8: Referrals tab, and names, hospital numbers and rounds in the logsheet columns you choose · 9: a referral census (no rounds columns, dates in the columns you choose) · 10: dropdown columns (the app writes their own values; a value they refuse fails only that change) · 11: tick-box columns (read and written as real checkboxes) · 12: weights from Apple Health, sent by an Apple Shortcut (healthWeight); several logsheet changes are written together with one recalculation (no more timeouts on a big census) · 13: progress photos (Progress photos tab; the photos themselves in a Google Drive folder) · 14: bold or red text in a patient list's columns, so the app shows it in bold · 15: NCCU/ACSU beds and duty to-dos (NCCU-ACSU tab) · 16: reads your Google Calendar events for the app's Calendar page (calendarEvents) · 17: adds, changes and deletes events from the app (calendarEventSave, calendarEventDelete); a linked to-do's event moved or renamed in Google Calendar changes the to-do; Apple Calendar public links (read only) · 18: backups in your Google Drive (a Life Dashboard Backups folder, the last 30 kept) · 19: steps, sleep, resting heart rate, active energy and body fat from Apple Health, sent by an Apple Shortcut (healthDaily) · 20: Neurology guidelines and teaching cases (Guidelines and Cases tabs; guideline PDFs in a Google Drive folder) · 21: the Neuro Pad (your Neurology images with categories and tags: Neuro Pad and Neuro Pad labels tabs; the images in a Google Drive folder) · 22: changing a patient's name from the app (the list's name column; never the hospital number) · 23: reads the cards in another Google Sheet's tab (Hylos: urgent labs to do before rounds), read only · 24: an EDITS tab in a patient list's logsheet: what you edited in the app today, yesterday and 2 days ago, and when
 
 // App data → tab name. Please don't rename or delete these tabs.
 const STORES = {
@@ -1155,7 +1155,10 @@ function wardSync_(req) {
         out.added = wardAddColumn_(sheet, addColumn.heading, L);
         if (out.added.column && cols) cols.push(out.added.column);
       }
-      if (writes.length) out.results = wardApplyWrites_(sheet, writes, headers, claimError, L, dates);
+      const edits = [];
+      if (writes.length) out.results = wardApplyWrites_(sheet, writes, headers, claimError, L, dates, edits);
+      // The EDITS tab: new edits, and once a day (with the rounds reset) clearing the old ones
+      if (req.editLog === true && (edits.length || resetBefore)) out.editLog = wardLogEdits_(opened.ss, sheet, edits);
       if (move) out.moved = wardMoveRows_(sheet, move, L);
       if (resetBefore && headers.state === 'ours') out.reset = wardResetStale_(sheet, resetBefore, L);
       try { SpreadsheetApp.flush(); } catch (err) { out.flushError = String((err && err.message) || err); } // the writes already flushed
@@ -1506,11 +1509,13 @@ function wardMoveRows_(sheet, move, L) {
   return { status: 'ok' };
 }
 
-function wardApplyWrites_(sheet, writes, headers, claimError, L, dates) {
+function wardApplyWrites_(sheet, writes, headers, claimError, L, dates, edits) {
   const last = sheet.getLastRow();
   const width = Math.min(Math.max(L.name, L.hn), sheet.getMaxColumns());
+  const names = [];
   const keys = last >= 2
     ? sheet.getRange(2, 1, Math.min(last - 1, WARD_MAX_ROWS), width).getDisplayValues().map(function (r) {
+      names.push(String(r[L.name - 1]).trim());
       return String(r[L.name - 1]).trim() ? wardKey_(r[L.hn - 1]) : ''; // rows without a name don't count
     })
     : [];
@@ -1523,7 +1528,7 @@ function wardApplyWrites_(sheet, writes, headers, claimError, L, dates) {
     if (!id || results[id]) return;
     const r = wardWriteOne_(sheet, w, keys, headers, claimError, L, dates);
     if (r.plan) {
-      plans.push({ id: id, plan: r.plan });
+      plans.push({ id: id, plan: r.plan, w: w, row: r.row, changes: r.changes });
       results[id] = { status: 'ok', row: r.row };
     } else results[id] = r;
   });
@@ -1554,7 +1559,98 @@ function wardApplyWrites_(sheet, writes, headers, claimError, L, dates) {
       SpreadsheetApp.flush();
     } catch (err) { fail(p.id, err); }
   });
+  // What was really saved, for the EDITS tab
+  if (edits) {
+    plans.forEach(function (p) {
+      if (results[p.id].status !== 'ok') return;
+      p.changes.forEach(function (c) {
+        edits.push({ at: p.w.at, name: names[p.row - 2] || '', hn: String(p.w.hn || ''), label: String(p.w.label || ''), col: c.col, before: c.before, after: c.after });
+      });
+    });
+  }
   return results;
+}
+
+/* ---------- The EDITS tab: what you edited in the app, and when ---------- */
+
+const EDITS_TAB = 'EDITS';
+const EDITS_HEADERS = ['Edited (Manila time)', 'Patient', 'Hospital No.', 'Box', 'Before (changed lines)', 'After (changed lines)'];
+const EDITS_DAYS = 3;          // today, yesterday and 2 days ago, like Show edits
+const EDITS_MAX_ROWS = 1000;
+const EDITS_MAX_TEXT = 5000;   // characters in one Before or After
+
+/** The lines only in the first text and the lines only in the second: [before, after]. */
+function editsChanged_(before, after) {
+  const only = function (from, other) {
+    const left = other.split('\n').map(function (l) { return l.trim(); });
+    return from.split('\n').filter(function (line) {
+      if (!line.trim()) return false;
+      const i = left.indexOf(line.trim());
+      if (i < 0) return true;
+      left.splice(i, 1);
+      return false;
+    }).join('\n').slice(0, EDITS_MAX_TEXT);
+  };
+  return [only(before, after), only(after, before)];
+}
+
+/**
+ * Add edits to the logsheet's EDITS tab (made the first time), newest first,
+ * and drop the ones older than 2 days ago. Only a tab with our own headings is
+ * ever written. The patients' own cells are already saved by now, so a problem
+ * here is reported, never thrown. Returns { status: 'ok' | 'taken' | 'failed' }.
+ */
+function wardLogEdits_(ss, listSheet, edits) {
+  try {
+    const now = new Date();
+    const stamp = function (d) { return Utilities.formatDate(d, WARD_TZ, WARD_TIME_FORMAT); };
+    const oldest = stamp(new Date(now.getTime() - (EDITS_DAYS - 1) * 86400000)).slice(0, 10);
+    const headings = edits.length ? wardHeadings_(listSheet) : [];
+    const word = function (v) { return v === 'TRUE' ? 'Ticked' : v === 'FALSE' ? 'Not ticked' : String(v == null ? '' : v); };
+    const fresh = [];
+    edits.forEach(function (e) {
+      const at = new Date(e.at);
+      const when = stamp(e.at && !isNaN(at.getTime()) && at.getTime() <= now.getTime() ? at : now);
+      const changed = editsChanged_(word(e.before), word(e.after));
+      if (!changed[0] && !changed[1]) return; // only spaces, or the same lines in another order
+      fresh.push([when, e.name, e.hn, (e.label || headings[wardColIndex_(e.col) - 1] || 'Column ' + e.col).slice(0, 100), changed[0], changed[1]]);
+    });
+
+    let tab = ss.getSheets().filter(function (s) { return s.getName().trim().toUpperCase() === EDITS_TAB; })[0] || null;
+    if (!tab && !fresh.length) return { status: 'ok' };
+    const width = EDITS_HEADERS.length;
+    let old = [];
+    let used = 1;
+    if (tab) {
+      used = tab.getLastRow();
+      const first = used && tab.getMaxColumns() >= width ? tab.getRange(1, 1, 1, width).getDisplayValues()[0] : [];
+      const ours = EDITS_HEADERS.every(function (h, i) { return String(first[i] || '').trim() === h; });
+      if (used && !ours) return { status: 'taken' }; // someone's own tab: never touched
+      if (used > 1) old = tab.getRange(2, 1, used - 1, width).getDisplayValues();
+    } else {
+      tab = ss.insertSheet(EDITS_TAB, ss.getSheets().length); // last, so the other tabs keep their places
+    }
+    if (tab.getMaxColumns() < width) tab.insertColumnsAfter(tab.getMaxColumns(), width - tab.getMaxColumns());
+    if (used < 2) {
+      tab.getRange(1, 1, 1, width).setNumberFormat('@').setValues([EDITS_HEADERS]).setFontWeight('bold');
+      tab.setFrozenRows(1);
+      [150, 220, 110, 150, 360, 360].forEach(function (w, i) { tab.setColumnWidth(i + 1, w); });
+    }
+    const kept = old.filter(function (r) { return /^\d{4}-\d{2}-\d{2}/.test(r[0]) && r[0].slice(0, 10) >= oldest; });
+    if (!fresh.length && kept.length === old.length) return { status: 'ok' };
+    const rows = fresh.concat(kept)
+      .filter(function (r) { return r[0].slice(0, 10) >= oldest; })
+      .map(function (r, i) { return { r: r, i: i }; })
+      .sort(function (a, b) { return a.r[0] < b.r[0] ? 1 : a.r[0] > b.r[0] ? -1 : a.i - b.i; })
+      .slice(0, EDITS_MAX_ROWS)
+      .map(function (x) { return x.r; });
+    if (rows.length + 1 > tab.getMaxRows()) tab.insertRowsAfter(tab.getMaxRows(), rows.length + 1 - tab.getMaxRows());
+    if (rows.length) tab.getRange(2, 1, rows.length, width).setNumberFormat('@').setValues(rows).setWrap(true);
+    if (old.length > rows.length) tab.getRange(rows.length + 2, 1, old.length - rows.length, width).clearContent();
+    return { status: 'ok' };
+  } catch (err) {
+    return { status: 'failed', message: String((err && err.message) || err).slice(0, 300) };
+  }
 }
 
 /** Write one planned cell (see wardWriteOne_). */
@@ -1640,7 +1736,9 @@ function wardWriteOne_(sheet, w, keys, headers, claimError, L, dates) {
     if (isDay(c) && /^\d{4}-\d{2}-\d{2}$/.test(set[c])) return { cell: cell, how: 'value', value: set[c], validated: validated }; // a day: Sheets keeps it as a date (in the cell's own format)
     return { cell: cell, how: 'text', value: set[c], validated: validated };
   });
-  return { status: 'ok', row: row, plan: plan };
+  const changes = cols.filter(function (c) { return !isRounds(c) && !same(c, current[c], set[c]); })
+    .map(function (c) { return { col: c, before: current[c], after: set[c] }; });
+  return { status: 'ok', row: row, plan: plan, changes: changes };
 }
 
 /** Untick patients whose tick is from an earlier day (Manila time). F and G keep the last rounds times. */
