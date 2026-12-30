@@ -383,8 +383,13 @@ const freeWater = {
   },
 };
 
+/* Hypertonic saline: v is the strength in %, na its sodium in mmol/L. */
+const SALINE_ITEM = { id: 'saline', label: 'Saline strength', options: [
+  { v: 2, un: '2%', na: 342, label: '2% NaCl (342 mmol/L)' }, { v: 3, un: '3%', na: 513, label: '3% NaCl (513 mmol/L)' },
+  { v: 5, un: '5%', na: 856, label: '5% NaCl (856 mmol/L)' }] };
+
 const naDeficit = {
-  id: 'nadeficit', name: 'Sodium deficit', full: 'Sodium deficit and 3% saline (hyponatraemia)', group: 'fluids',
+  id: 'nadeficit', name: 'Sodium deficit', full: 'Sodium deficit and hypertonic saline (hyponatraemia)', group: 'fluids',
   source: 'Sodium deficit = TBW × (target − current); Adrogué & Madias, N Engl J Med 2000',
   note: 'Raise sodium by no more than 8–10 mmol/L in 24 hours (8 if at high risk of osmotic demyelination: Na ≤ 105, alcohol, malnutrition, low potassium, liver disease).',
   copyLines: true,
@@ -393,6 +398,7 @@ const naDeficit = {
     { id: 'kg', label: 'Weight', kind: 'number', unit: 'kg', min: 1, max: 300, step: 0.5 },
     { id: 'na', label: 'Current sodium', kind: 'number', unit: 'mmol/L', min: 90, max: 160, step: 1 },
     { id: 'target', label: 'Target sodium', hint: 'Usually current + 6 to 8 in the first 24 hours', kind: 'number', unit: 'mmol/L', min: 90, max: 160, step: 1 },
+    SALINE_ITEM,
   ],
   result(values) {
     const [kg, na, target] = num(values, 'kg', 'na', 'target');
@@ -402,17 +408,18 @@ const naDeficit = {
     const tbw = frac * kg;
     const rise = target - na;
     const mmol = tbw * rise;
-    const ml3 = (mmol / 513) * 1000; // 3% NaCl = 513 mmol/L
-    const ml09 = (mmol / 154) * 1000;
-    const perL3 = round1((513 - na) / (tbw + 1));
+    const { v: pct, na: conc } = pick(SALINE_ITEM, values);
+    const ml = (mmol / conc) * 1000;
+    const perL = (conc - na) / (tbw + 1);
     const tooFast = rise > 10;
     return {
       big: String(round0(mmol)), unit: 'mmol', tone: tooFast ? 'bad' : null,
-      meaning: tooFast ? `Rise of ${rise} mmol/L — over the 24-hour limit` : `About ${round0(ml3)} mL of 3% saline`,
+      meaning: tooFast ? `Rise of ${rise} mmol/L — over the 24-hour limit` : `About ${round0(ml)} mL of ${pct}% saline`,
       lines: [
         `Total body water ${round1(tbw)} L (${frac} × ${kg} kg). Raising sodium ${rise} mmol/L (${na} → ${target}).`,
-        `Sodium deficit ${round0(mmol)} mmol = about ${round0(ml3)} mL of 3% NaCl (513 mmol/L), or ${round0(ml09)} mL of 0.9% NaCl if appropriate.`,
-        `Adrogué–Madias: each litre of 3% saline should raise sodium by about ${perL3} mmol/L, so ${round0((rise / perL3) * 1000)} mL for this rise.`,
+        `Sodium deficit ${round0(mmol)} mmol = about ${round0(ml)} mL of ${pct}% NaCl (${conc} mmol/L).`,
+        `Adrogué–Madias: each litre of ${pct}% saline should raise sodium by about ${round1(perL)} mmol/L, so ${round0((rise / perL) * 1000)} mL for this rise (higher because it counts the water in the infusion).`,
+        ...(pct === 5 ? ['5% saline: give through a central line.'] : []),
         'Severe symptoms: 100–150 mL 3% saline bolus over 10–20 minutes, repeat up to 2–3 times aiming for a 4–6 mmol/L rise. Recheck sodium every 2–4 hours; watch for brisk water diuresis, which can overcorrect.',
         ...(tooFast ? ['This rise is above 10 mmol/L in 24 hours — lower the target.'] : []),
       ],

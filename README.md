@@ -628,7 +628,7 @@ workout (the "Workout saved" message and the finished workout's page).
 
 - **Fluids and kidneys calculators** (0.11.64, `#/neurology/scores`): **Free water flushing** (free water deficit
   for hypernatraemia, split into enteral flushes every 4, 6 or 8 hours over 48–72 hours, kept to 10 mmol/L a day, with
-  the D5W rate), **Sodium deficit** (mmol and mL of 3% or 0.9% saline, Adrogué–Madias rise per litre, 8–10 mmol/L
+  the D5W rate), **Sodium deficit** (mmol and mL of 2%, 3% or 5% saline, Adrogué–Madias rise per litre, 8–10 mmol/L
   limit) and **eGFR** (CKD-EPI 2021 with stage, plus Cockcroft–Gault clearance when a weight is given; creatinine in
   mg/dL or µmol/L).
 
