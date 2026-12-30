@@ -1258,6 +1258,16 @@ button.wbadge { cursor: pointer; }
 .hylos--yellow { --hy: var(--edit-yesterday); }
 .hylos--green { --hy: var(--edit-older); }
 .hylos__mark { font-weight: 750; color: var(--danger-ink); }
+/* Endorse: the bedside endorsement script, in blue and a little larger to read aloud (0.11.80) */
+:root { --endorse: #2563eb; --endorse-ink: #7db0ff; }
+[data-theme="light"] { --endorse-ink: #1d4ed8; }
+.hylos-flags { flex: none; display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.hylos-flag--endorse { color: var(--endorse-ink); border-color: color-mix(in srgb, var(--endorse) 50%, transparent); }
+.hylos-flag--endorse .icon, .hylos--deck-endorse .hylos__title { color: var(--endorse-ink); }
+.hylos-flag--endorse.is-on { background: var(--endorse); border-color: var(--endorse); }
+.hylos--blue { --hy: var(--endorse); font-size: var(--fs-base); line-height: 1.6; }
+.hylos--blue .hylos__mark { color: inherit; }
+.ptb__edits .ward-arrange-by { flex-wrap: wrap; }
 @media (max-width: 400px) {
   .ward-edits-by { flex-wrap: wrap; }
   .ward-edits-by .segmented { flex-basis: 100%; max-width: none; }

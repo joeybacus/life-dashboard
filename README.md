@@ -713,16 +713,19 @@ of its tabs) shown as a rounds list.
   shows can be edited in a patient's sheet (**Edit**) and goes back to its own column. The name can be changed
   too (**Edit** beside it at the top of their page, 0.11.41, script version 22) — one line, never empty; it's
   written to the name column and they stay the same patient, since the app knows them by hospital number.
+  Hospital numbers are never changed, and rows are never added or deleted. Before each write the app finds the
+  patient's row again by hospital number and checks the cell hasn't changed; if someone else changed it, you
+  see both versions and choose. Changes that can't be saved yet stay on the device, marked **Not synced**, and
+  are retried automatically.
 - **Hylos (URGENT card, 0.11.57, script version 23):** the red **Urgent** flag beside Show edits on a patient's
   page reads the **HYLOS** tab of your lab-scraper Google Sheet (read only). Each filled cell there is one
   patient's card, its first line their name ("🟡 CRUZ, VIRGILIO"). The app shows the card whose surname and first
   name match this patient (accents, ages like "60/F" and a middle name are ignored; a different first name never
   matches). The first tap asks for the sheet's link, kept on this device only (**Change link** under the card).
   The card stays open as you move from patient to patient; **Refresh** reads the Sheet again.
-  Hospital numbers are never changed, and rows are never added or deleted. Before each write the app finds the
-  patient's row again by hospital number and checks the cell hasn't changed; if someone else changed it, you
-  see both versions and choose. Changes that can't be saved yet stay on the device, marked **Not synced**, and
-  are retried automatically.
+- **Endorse (0.11.80, no script update):** the blue **Endorse** button beside Urgent shows the patient's bedside
+  endorsement script for the night duty, from the **ENDORSE** tab of the same Google Sheet and with the same link
+  and name matching: one patient per cell, the first line their name, the script below it.
 - **Private by design:** the logsheet links, the patients and the rounds history stay on each device —
   never synced to your Life Dashboard sheet, never in backup files, the app's code or its logs.
 - It works through your sync script (running as you), so sync must be set up on the device.

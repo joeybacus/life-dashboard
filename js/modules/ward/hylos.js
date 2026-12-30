@@ -1,15 +1,19 @@
-/* Hylos — the URGENT card for one patient (0.11.57).
+/* Hylos and Endorse — one patient's cards from the lab-scraper Google Sheet.
 
    The red flag button beside Show edits on a patient's page reads the
    HYLOS tab of another Google Sheet (the lab scraper). Every filled cell
    there is one patient's card, its first line the patient's name
    ("🟡 CRUZ, VIRGILIO"), then URGENT / REPEAT / PLAN / IMAGING lines. The app
-   finds the card whose name matches this patient and shows it.
+   finds the card whose name matches this patient and shows it (0.11.57).
+
+   The Endorse button beside it does the same with the ENDORSE tab of the same
+   Sheet: a short bedside endorsement script for the night duty (0.11.80).
 
    Read only: nothing is written to that Sheet. Needs sync script 23.
    On this device only (never synced or backed up, never in the app's code):
-     meta 'hylosLink'   { url, spreadsheetId, tab }
-     meta 'hylosCache'  the last cards read, for when you're offline */
+     meta 'hylosLink'     { url, spreadsheetId, tab } — both buttons use it
+     meta 'hylosCache'    the last URGENT cards read, for when you're offline
+     meta 'endorseCache'  the last endorsement scripts read, likewise */
 import { html, raw } from '../../core/html.js';
 import { icon } from '../../core/icons.js';
 import { db } from '../../core/db.js';
@@ -18,15 +22,20 @@ import { SyncError, callSyncScript } from '../../services/sync.js';
 import { LOAD_PROBLEMS, parseSheetLink, wardStamp } from './model.js';
 
 export const HYLOS_SCRIPT_VERSION = 23;
-const DEFAULT_TAB = 'HYLOS';
 const FRESH_MS = 60_000; // opening it again within a minute doesn't reload
 
-const state = { open: false, ready: false, link: null, cache: null, loading: false, error: '' };
+const DECKS = {
+  hylos: { id: 'hylos', name: 'Hylos', tab: 'HYLOS', cacheKey: 'hylosCache', label: 'Urgent', icon: 'flag', what: 'URGENT card' },
+  endorse: { id: 'endorse', name: 'Endorse', tab: 'ENDORSE', cacheKey: 'endorseCache', label: 'Endorse', icon: 'clipboard', what: 'bedside endorsement script' },
+};
+for (const deck of Object.values(DECKS)) Object.assign(deck, { open: false, cache: null, loading: false, error: '' });
+
+const state = { ready: false, link: null };
 
 async function ready() {
   if (state.ready) return;
   state.link = (await db.get('meta', 'hylosLink'))?.value ?? null;
-  state.cache = (await db.get('meta', 'hylosCache'))?.value ?? null;
+  for (const deck of Object.values(DECKS)) deck.cache = (await db.get('meta', deck.cacheKey))?.value ?? null;
   state.ready = true;
 }
 
@@ -83,31 +92,31 @@ function toneOf(card) {
 
 /* ---------- Reading the Sheet ---------- */
 
-function problem(err) {
+function problem(err, deck) {
   if (err instanceof SyncError) {
-    if (err.reason === 'bad-action') return `Update the sync script to version ${HYLOS_SCRIPT_VERSION} to read Hylos (Settings → Sync → Update the sync script).`;
-    if (err.reason === 'ward-no-tab') return `The Hylos sheet has no tab named “${state.link?.tab || DEFAULT_TAB}”.`;
-    if (err.reason === 'ward-no-access') return 'Couldn’t open the Hylos sheet. Check the link, and that it’s shared with the Google account that owns your LIFE DASHBOARD sheet.';
+    if (err.reason === 'bad-action') return `Update the sync script to version ${HYLOS_SCRIPT_VERSION} to read ${deck.name} (Settings → Sync → Update the sync script).`;
+    if (err.reason === 'ward-no-tab') return `The linked Google Sheet has no tab named “${deck.tab}” yet.`;
+    if (err.reason === 'ward-no-access') return `Couldn’t open the ${deck.name} sheet. Check the link, and that it’s shared with the Google account that owns your LIFE DASHBOARD sheet.`;
     if (LOAD_PROBLEMS[err.reason]) return LOAD_PROBLEMS[err.reason];
     if (err.code === 'offline' || err.code === 'network') return 'You’re offline.';
-    return err.message || 'Couldn’t read Hylos.';
+    return err.message || `Couldn’t read ${deck.name}.`;
   }
-  return 'Couldn’t read Hylos.';
+  return `Couldn’t read ${deck.name}.`;
 }
 
-async function load(redraw) {
-  if (!state.link || state.loading) return;
-  state.loading = true;
-  state.error = '';
+async function load(deck, redraw) {
+  if (!state.link || deck.loading) return;
+  deck.loading = true;
+  deck.error = '';
   redraw();
   try {
-    const res = await callSyncScript('hylosRead', { spreadsheetId: state.link.spreadsheetId, tab: state.link.tab || DEFAULT_TAB });
-    state.cache = { cards: Array.isArray(res.cards) ? res.cards : [], fetchedAt: new Date().toISOString(), title: res.title ?? '', tab: res.tab ?? '' };
-    await db.put('meta', { key: 'hylosCache', value: state.cache });
+    const res = await callSyncScript('hylosRead', { spreadsheetId: state.link.spreadsheetId, tab: deck.tab });
+    deck.cache = { cards: Array.isArray(res.cards) ? res.cards : [], fetchedAt: new Date().toISOString(), title: res.title ?? '', tab: res.tab ?? '' };
+    await db.put('meta', { key: deck.cacheKey, value: deck.cache });
   } catch (err) {
-    state.error = problem(err);
+    deck.error = problem(err, deck);
   } finally {
-    state.loading = false;
+    deck.loading = false;
     redraw();
   }
 }
@@ -116,7 +125,7 @@ async function askLink() {
   for (;;) {
     const text = await promptDialog({
       title: 'Link the Hylos sheet',
-      label: 'Paste the link to the Google Sheet with the HYLOS tab (Share → Copy link).',
+      label: 'Paste the link to the Google Sheet with the HYLOS and ENDORSE tabs (Share → Copy link).',
       value: state.link?.url ?? '',
       placeholder: 'https://docs.google.com/spreadsheets/d/…',
       confirmLabel: 'Save',
@@ -126,10 +135,12 @@ async function askLink() {
     if (text == null) return false;
     const parsed = parseSheetLink(text);
     if (parsed.id) {
-      state.link = { url: text.trim(), spreadsheetId: parsed.id, tab: DEFAULT_TAB };
-      state.cache = null;
+      state.link = { url: text.trim(), spreadsheetId: parsed.id, tab: DECKS.hylos.tab };
       await db.put('meta', { key: 'hylosLink', value: state.link });
-      await db.put('meta', { key: 'hylosCache', value: null });
+      for (const deck of Object.values(DECKS)) { // both read the new Sheet from now on
+        deck.cache = null;
+        await db.put('meta', { key: deck.cacheKey, value: null });
+      }
       return true;
     }
     const again = await confirmDialog({ title: 'That isn’t a Google Sheets link', message: 'Copy it from the address bar of the Hylos sheet, or use Share → Copy link.', confirmLabel: 'Try again' });
@@ -139,49 +150,57 @@ async function askLink() {
 
 /* ---------- On the patient page ---------- */
 
-/** The red flag button, beside Show edits. */
-export const hylosButton = () => html`<button type="button" class="btn btn--sm hylos-flag${state.open ? ' is-on' : ''}" data-dact="hylos" data-focus="b-hylos" aria-pressed="${state.open ? 'true' : 'false'}" title="Show this patient’s URGENT card from Hylos">${icon('flag')}Urgent</button>`;
+const deckButton = (d) => html`<button type="button" class="btn btn--sm hylos-flag hylos-flag--${d.id}${d.open ? ' is-on' : ''}" data-dact="${d.id}" data-focus="b-${d.id}" aria-pressed="${d.open ? 'true' : 'false'}" title="Show this patient’s ${d.what}">${icon(d.icon)}${d.label}</button>`;
 
-/** The card under the bar, while the flag is on. */
-export function hylosCard(p) {
-  if (!state.open) return '';
-  const head = (extra = '') => html`<div class="hylos__head">
-      <span class="hylos__title">${icon('flag')}Hylos${state.cache?.fetchedAt ? html`<span class="hylos__when"> · ${state.loading ? 'updating…' : `updated ${wardStamp(state.cache.fetchedAt)}`}</span>` : ''}</span>
+/** The Urgent flag and the Endorse button, beside Show edits. */
+export const hylosButtons = () => html`<span class="hylos-flags">${Object.values(DECKS).map(deckButton)}</span>`;
+
+function deckCard(d, p) {
+  if (!d.open) return '';
+  const err = d.error ? html`<p class="note ward-note--warn">${icon('info')}<span>${d.error}${d.cache ? ' Showing what was read last.' : ''}</span></p>` : '';
+  const section = (body) => html`<section class="hylos hylos--deck-${d.id}" aria-live="polite">
+    <div class="hylos__head">
+      <span class="hylos__title">${icon(d.icon)}${d.name}${d.cache?.fetchedAt ? html`<span class="hylos__when"> · ${d.loading ? 'updating…' : `updated ${wardStamp(d.cache.fetchedAt)}`}</span>` : ''}</span>
       <span class="hylos__acts">
-        <button type="button" class="btn btn--sm btn--ghost${state.loading ? ' is-busy' : ''}" data-dact="hylos-refresh"${raw(state.loading ? ' aria-disabled="true"' : '')}>${icon('refresh')}Refresh</button>
-        <button type="button" class="btn btn--sm btn--ghost" data-dact="hylos-link">${icon('link')}Change link</button>
+        <button type="button" class="btn btn--sm btn--ghost${d.loading ? ' is-busy' : ''}" data-dact="${d.id}-refresh"${raw(d.loading ? ' aria-disabled="true"' : '')}>${icon('refresh')}Refresh</button>
+        <button type="button" class="btn btn--sm btn--ghost" data-dact="${d.id}-link">${icon('link')}Change link</button>
       </span>
-    </div>${extra}`;
-  const err = state.error ? html`<p class="note ward-note--warn">${icon('info')}<span>${state.error}${state.cache ? ' Showing what was read last.' : ''}</span></p>` : '';
-  if (!state.cache) {
-    return html`<section class="hylos" aria-live="polite">${head(err)}${state.loading ? html`<p class="hylos__empty">Reading Hylos…</p>` : ''}</section>`;
-  }
-  const card = cardFor(state.cache.cards, p.name);
+    </div>${err}${body}</section>`;
+  if (!d.cache) return section(d.loading ? html`<p class="hylos__empty">Reading ${d.name}…</p>` : '');
+  const { cards } = d.cache;
+  const card = cardFor(cards, p.name);
   if (!card) {
-    return html`<section class="hylos" aria-live="polite">${head(err)}
-      <p class="hylos__empty">No Hylos card for ${p.name}. ${state.cache.cards.length ? `Hylos has ${state.cache.cards.length} card${state.cache.cards.length === 1 ? '' : 's'}, none with this name.` : 'The HYLOS tab is empty.'}</p></section>`;
+    return section(html`<p class="hylos__empty">No ${d.name} card for ${p.name}. ${cards.length ? `${d.name} has ${cards.length} card${cards.length === 1 ? '' : 's'}, none with this name.` : `The ${d.tab} tab is empty.`}</p>`);
   }
   const body = card.marks?.length
     ? card.marks.map(([t, on]) => (on ? html`<strong class="hylos__mark">${t}</strong>` : html`${t}`))
     : html`${card.text}`;
-  return html`<section class="hylos" aria-live="polite">${head(err)}
-    <div class="hylos__card hylos--${toneOf(card)}">${body}</div></section>`;
+  return section(html`<div class="hylos__card hylos--${d.id === 'endorse' ? 'blue' : toneOf(card)}">${body}</div>`);
 }
 
-/** The flag (or Refresh / Change link) was pressed. redraw() redraws the patient page. */
+/** The cards under the bar, for the buttons that are on. */
+export const hylosCards = (p) => Object.values(DECKS).map((d) => deckCard(d, p));
+
+/** Is this button one of ours ("hylos", "endorse-refresh"…)? */
+export const isHylosAct = (act) => Object.hasOwn(DECKS, act.split('-')[0]);
+
+/** Urgent or Endorse (or Refresh / Change link under one) was pressed. redraw() redraws the patient page. */
 export async function hylosAction(act, redraw) {
   await ready();
-  if (act === 'hylos-link') {
-    if (await askLink()) await load(redraw);
+  const [id, op] = act.split('-');
+  const deck = DECKS[id];
+  if (op === 'link') {
+    if (!(await askLink())) return;
+    await Promise.all(Object.values(DECKS).filter((d) => d.open).map((d) => load(d, redraw)));
     return;
   }
-  if (act === 'hylos-refresh') {
-    await load(redraw);
+  if (op === 'refresh') {
+    await load(deck, redraw);
     return;
   }
-  if (!state.open && !state.link && !(await askLink())) return;
-  state.open = !state.open;
+  if (!deck.open && !state.link && !(await askLink())) return;
+  deck.open = !deck.open;
   redraw();
-  const stale = !state.cache || Date.now() - Date.parse(state.cache.fetchedAt) > FRESH_MS;
-  if (state.open && stale) await load(redraw);
+  const stale = !deck.cache || Date.now() - Date.parse(deck.cache.fetchedAt) > FRESH_MS;
+  if (deck.open && stale) await load(deck, redraw);
 }
