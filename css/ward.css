@@ -650,6 +650,7 @@ button.wbadge { cursor: pointer; }
 .labt__table--cx td.labt__cx { white-space: normal; vertical-align: top; min-width: 13em; max-width: 22em; }
 .labt__cxi { margin: 0 0 4px; font-weight: 600; }
 .labt__cxn { margin: 6px 0 0; font-size: .92em; color: var(--text-2); }
+.labt__cxn + .labt__cxi { margin-top: 14px; }
 .labt__line { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .labt__cx > :last-child { margin-bottom: 0; }
 /* Urinalysis and other write-ups (0.11.9): a card per date, the section's width; swipe for the others. */

@@ -16,8 +16,8 @@
 
    Cultures (0.11.3): a section headed Culture (or whose lines are all "Blood CS",
    "Urine C/S"…) is one row, not a row per test — a column per date, the date as
-   its header, each culture on its own line in it and the lines under it
-   (R: …, S: …) at the bottom of that column.
+   its header, each culture on its own line in it with the lines under it
+   (R: …, S: …) right below that culture (0.11.78).
 
    Trends (0.11.4): a section with repeat results on one line, each with its
    time and an arrow ("Na 147.10H (1:11am) > 148.50H (5:55am)"), stays as the
@@ -35,6 +35,7 @@ import { html } from '../../core/html.js';
 
 const DATED = /^(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s*(.*)$/;
 const TIME = /\s*\(([^()]*)\)\s*$/;
+const CLOCK = /^\d{1,2}[:.]\d{2}\s*(?:[ap]\.?m\.?)?$|^\d{1,2}\s*[ap]\.?m\.?$/i;
 // A value: a number with an optional H/L before or after (131L, H15.14, <0.01, 1+), or a word results use.
 const VALUE = /^(?:[<>≤≥]=?)?[HL]?[<>]?[-+]?\.?\d[\d.,:/]*(?:[HL]|\++)?%?$|^(?:neg(?:ative)?|pos(?:itive)?|trace|nil|none|normal|abnormal|reactive|non-?reactive|\++)$/i;
 const FLAG = /^[<>]?[HL]\d|\d[HL]$/;
@@ -142,14 +143,17 @@ function isCulture(s) {
 function cultureCols(s) {
   const byDate = new Map();
   s.cols.forEach((c) => {
-    // A bracket with a number in it at the end is a time ("(2:20am)"); "((LEFT ARM))" stays in the text.
-    const isTime = /\d/.test(c.time);
+    // A clock time in brackets at the end ("(2:20am)") goes to the header; "(L ARM)" and "(90,000CFU/ML)" stay in the text.
+    const isTime = CLOCK.test(c.time.trim());
     const text = isTime ? c.text.replace(TIME, '') : c.text;
     const key = c.date;
-    if (!byDate.has(key)) byDate.set(key, { date: c.date, time: isTime ? c.time : '', items: [], notes: [] });
+    if (!byDate.has(key)) byDate.set(key, { date: c.date, time: isTime ? c.time : '', items: [], notes: [], lines: [] });
     const col = byDate.get(key);
-    col.items.push(...text.split(CULTURE_SPLIT).map((t) => t.trim()).filter(Boolean));
+    const items = text.split(CULTURE_SPLIT).map((t) => t.trim()).filter(Boolean);
+    col.items.push(...items);
     col.notes.push(...c.notes);
+    // As written: two cultures from one day must never have their sensitivities pooled
+    col.lines.push(...items.map((t) => ({ t })), ...c.notes.map((t) => ({ t, note: true })));
   });
   return [...byDate.values()];
 }
@@ -186,8 +190,7 @@ function cultureTable(s) {
       </tr></thead>
       <tbody><tr>
         ${cols.map((c) => html`<td class="labt__cx">
-          ${c.items.map((t) => html`<p class="labt__cxi">${t}</p>`)}
-          ${c.notes.map((n) => html`<p class="labt__cxn">${n}</p>`)}
+          ${c.lines.map((l) => html`<p class="${l.note ? 'labt__cxn' : 'labt__cxi'}">${l.t}</p>`)}
         </td>`)}
       </tr></tbody>
     </table>
