@@ -640,6 +640,8 @@ button.wbadge { cursor: pointer; }
 .labt__date small { display: block; font-weight: 500; font-size: .82em; color: var(--text-2); }
 .labt__corner, .labt__test { position: sticky; left: 0; z-index: 1; background: linear-gradient(var(--surface-2), var(--surface-2)), var(--surface-solid); font-weight: 600; }
 .labt__corner, .labt__test { min-width: 4.5em; }
+/* A long name (a finding written out in words) wraps: the column stays put, so it must never cover the dates (0.11.82) */
+.labt__name { display: block; width: max-content; max-width: 11em; white-space: normal; overflow-wrap: anywhere; }
 .labt__corner { z-index: 2; color: var(--text-2); font-weight: 600; }
 .labt__table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
 .labt__v.is-flag strong { font-weight: 800; }
@@ -681,6 +683,8 @@ button.wbadge { cursor: pointer; }
 .labt--grid .labt__table thead th { background: transparent; color: var(--text-2); font-size: .85em; font-weight: 600; border-bottom-color: color-mix(in srgb, var(--border) 70%, transparent); }
 .labt--grid .labt__date, .labt--grid .labt__v { min-width: 0; text-align: right; }
 .labt--grid .labt__corner, .labt--grid .labt__test { min-width: 0; width: 1%; background: var(--labt-card); color: var(--text-2); font-weight: 600; }
+.labt--grid .labt__name { max-width: 8em; }
+@container (min-width: 30.01em) { .labt--grid .labt__sec--wide .labt__name { max-width: 14em; } }
 /* The row names stay put while the dates scroll under them: solid, with a line and a soft shadow on their edge. */
 .labt--grid .labt__scroll .labt__corner, .labt--grid .labt__scroll .labt__test { box-shadow: 1px 0 0 var(--border), 6px 0 8px -6px rgba(0, 0, 0, .55); }
 .labt--grid .labt__table tbody tr:hover > .labt__test { background: linear-gradient(color-mix(in srgb, var(--accent) 8%, transparent), color-mix(in srgb, var(--accent) 8%, transparent)), var(--labt-card); }

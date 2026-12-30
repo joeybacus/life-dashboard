@@ -206,7 +206,7 @@ function table(s, tests = s.tests) {
       </tr></thead>
       <tbody>
         ${tests.map((key) => html`<tr>
-          <th scope="row" class="labt__test">${s.keys.get(key)}</th>
+          <th scope="row" class="labt__test"><span class="labt__name">${s.keys.get(key)}</span></th>
           ${s.cols.map((c) => cell(c.values.get(key), c.times?.get(key)))}
         </tr>`)}
       </tbody>
