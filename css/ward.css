@@ -1271,6 +1271,25 @@ button.wbadge { cursor: pointer; }
 .hylos-flag--endorse.is-on { background: var(--endorse); border-color: var(--endorse); }
 .hylos--blue { --hy: var(--endorse); font-size: var(--fs-base); line-height: 1.6; }
 .hylos--blue .hylos__mark { color: inherit; }
+/* Is the script today's? (endorse.js, 0.11.83) */
+.endorse-warn { padding: 12px 14px; border-radius: 14px; background: var(--danger-solid, #c62828); color: #fff; font-size: var(--fs-sm); line-height: 1.45; }
+.endorse-warn__title { display: flex; align-items: center; gap: 8px; font-size: var(--fs-base); font-weight: 800; }
+.endorse-warn__title .icon { flex: none; width: 1.15rem; height: 1.15rem; }
+.endorse-warn--since { background: #ffd23f; color: #2b2100; }
+.endorse-reveal { align-self: flex-start; }
+.endorse-old { border-style: dashed; font-size: var(--fs-base); }
+.endorse-ok { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 650; color: var(--edit-older); }
+.endorse-ok .icon { width: 1rem; height: 1rem; }
+.endorse-today { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border, color-mix(in srgb, var(--text) 14%, transparent)); font-size: var(--fs-sm); line-height: 1.5; }
+.endorse-today__title { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.endorse-today__title .icon { width: 1rem; height: 1rem; }
+.endorse-today__item { margin-top: 10px; }
+.endorse-today__what { font-weight: 650; }
+.endorse-today__new { padding: 1px 7px; border-radius: 99px; background: #ffd23f; color: #2b2100; font-size: var(--fs-xs); white-space: nowrap; }
+.endorse-today__text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.endorse-today__text.is-old, .endorse-today__src { color: var(--text-3); }
+.endorse-today__tag { margin-right: 8px; font-size: var(--fs-xs); font-weight: 700; color: var(--text-3); }
+.endorse-today__src { margin-top: 8px; font-size: var(--fs-xs); }
 .ptb__edits .ward-arrange-by { flex-wrap: wrap; }
 @media (max-width: 400px) {
   .ward-edits-by { flex-wrap: wrap; }

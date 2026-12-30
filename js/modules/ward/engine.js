@@ -743,6 +743,20 @@ class WardList {
    * first edit today and after your latest one. Putting back what it held at the
    * start of the day forgets today's edit. Only the last three days are kept.
    */
+  /** What you changed for one patient today on this device: [{ label, before, after, at }] (every box, their name and history too). */
+  ownEditsToday(key) {
+    const today = manilaDateKey();
+    const labels = new Map([[this.layout().name, 'Name']]);
+    const hx = this.historyCols();
+    if (hx) labels.set(hx.history, 'History').set(hx.pe, 'Admitting PE & other data');
+    this.columns().forEach((c) => labels.set(c.col, c.label));
+    return Object.entries(this.edits).flatMap(([cell, byDay]) => {
+      const cut = cell.lastIndexOf('|');
+      const edit = cell.slice(0, cut) === key ? byDay[today] : null;
+      return edit ? [{ label: labels.get(cell.slice(cut + 1)) ?? `Column ${cell.slice(cut + 1)}`, before: edit.before, after: edit.after, at: edit.at ?? null }] : [];
+    });
+  }
+
   async noteEdit(key, col, before, after) {
     if (!key) return;
     const today = manilaDateKey();
@@ -756,7 +770,7 @@ class WardList {
     const byDay = { ...edits[cell] };
     const start = byDay[today] ? byDay[today].before : String(before ?? '');
     if (String(after ?? '') === start) delete byDay[today];
-    else byDay[today] = { before: start, after: String(after ?? '') };
+    else byDay[today] = { before: start, after: String(after ?? ''), at: nowISO() };
     if (Object.keys(byDay).length) edits[cell] = byDay;
     else delete edits[cell];
     this.edits = edits;

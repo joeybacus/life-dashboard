@@ -13,13 +13,19 @@
    On this device only (never synced or backed up, never in the app's code):
      meta 'hylosLink'     { url, spreadsheetId, tab } — both buttons use it
      meta 'hylosCache'    the last URGENT cards read, for when you're offline
-     meta 'endorseCache'  the last endorsement scripts read, likewise */
+     meta 'endorseCache'  the last endorsement scripts read, likewise
+     meta 'endorsePrints' a short code of each script's words by the day it was
+                          written (last 4 days), to notice an old script with a new date
+
+   0.11.83: a script that isn't from today stays hidden until you ask for it,
+   and today's edits show under it (endorse.js). */
 import { html, raw } from '../../core/html.js';
 import { icon } from '../../core/icons.js';
 import { db } from '../../core/db.js';
 import { confirmDialog, promptDialog } from '../../core/ui.js';
 import { SyncError, callSyncScript } from '../../services/sync.js';
-import { LOAD_PROBLEMS, parseSheetLink, wardStamp } from './model.js';
+import { LOAD_PROBLEMS, manilaDateKey, parseSheetLink, wardDay, wardStamp } from './model.js';
+import { clock, editRows, editsSince, editsToday, scriptAge, scriptPrint, writtenAt } from './endorse.js';
 
 export const HYLOS_SCRIPT_VERSION = 23;
 const FRESH_MS = 60_000; // opening it again within a minute doesn't reload
@@ -30,13 +36,46 @@ const DECKS = {
 };
 for (const deck of Object.values(DECKS)) Object.assign(deck, { open: false, cache: null, loading: false, error: '' });
 
-const state = { ready: false, link: null };
+// edits: { sheet, rows } from the logsheet's EDITS tab, or null when it couldn't be read
+const state = { ready: false, link: null, prints: {}, edits: null };
+const revealed = new Set(); // old scripts you asked to see: "<day>|<name>|<print>"
 
 async function ready() {
   if (state.ready) return;
   state.link = (await db.get('meta', 'hylosLink'))?.value ?? null;
   for (const deck of Object.values(DECKS)) deck.cache = (await db.get('meta', deck.cacheKey))?.value ?? null;
+  state.prints = (await db.get('meta', 'endorsePrints'))?.value ?? {};
   state.ready = true;
+}
+
+/* ---------- Is it today's? ---------- */
+
+const printKey = (card) => { const n = nameParts(card.text.split('\n')[0]); return `${n.surname},${n.given.join(' ')}`; };
+
+/** Remember each script's words under the day it was written. */
+async function notePrints(cards) {
+  const prints = { ...state.prints };
+  for (const card of cards) {
+    const w = writtenAt(card.text);
+    if (w) prints[w.date] = { ...prints[w.date], [printKey(card)]: scriptPrint(card.text) };
+  }
+  state.prints = Object.fromEntries(Object.entries(prints).sort(([a], [b]) => (a < b ? 1 : -1)).slice(0, 4));
+  await db.put('meta', { key: 'endorsePrints', value: state.prints });
+}
+
+/** The earlier day this same script (word for word) was already written on, or null. */
+const copiedFrom = (card, date) => Object.keys(state.prints).filter((d) => d < date && state.prints[d][printKey(card)] === scriptPrint(card.text)).sort().at(-1) ?? null;
+
+/** What you edited today, from every device: the EDITS tab of the patient list's own logsheet (read only). */
+async function loadEdits(list) {
+  const link = list?.link;
+  if (!link) { state.edits = null; return; }
+  try {
+    const res = await callSyncScript('wardSync', { spreadsheetId: link.spreadsheetId, tab: 'EDITS', layout: { name: 'B', hn: 'C', rounds: '' }, cols: ['A', 'D', 'E', 'F'], writes: [] });
+    state.edits = /^Edited/.test(res.headings?.[0] ?? '') ? { sheet: link.spreadsheetId, rows: editRows(res.rows) } : null;
+  } catch {
+    state.edits = null; // no EDITS tab yet, or offline: this device's own edits still show
+  }
 }
 
 /* ---------- Matching a card to a patient ---------- */
@@ -104,15 +143,19 @@ function problem(err, deck) {
   return `Couldn’t read ${deck.name}.`;
 }
 
-async function load(deck, redraw) {
+async function load(deck, redraw, list) {
   if (!state.link || deck.loading) return;
   deck.loading = true;
   deck.error = '';
   redraw();
   try {
-    const res = await callSyncScript('hylosRead', { spreadsheetId: state.link.spreadsheetId, tab: deck.tab });
+    const [res] = await Promise.all([
+      callSyncScript('hylosRead', { spreadsheetId: state.link.spreadsheetId, tab: deck.tab }),
+      deck.id === 'endorse' ? loadEdits(list) : null,
+    ]);
     deck.cache = { cards: Array.isArray(res.cards) ? res.cards : [], fetchedAt: new Date().toISOString(), title: res.title ?? '', tab: res.tab ?? '' };
     await db.put('meta', { key: deck.cacheKey, value: deck.cache });
+    if (deck.id === 'endorse') await notePrints(deck.cache.cards);
   } catch (err) {
     deck.error = problem(err, deck);
   } finally {
@@ -155,7 +198,51 @@ const deckButton = (d) => html`<button type="button" class="btn btn--sm hylos-fl
 /** The Urgent flag and the Endorse button, beside Show edits. */
 export const hylosButtons = () => html`<span class="hylos-flags">${Object.values(DECKS).map(deckButton)}</span>`;
 
-function deckCard(d, p) {
+/** Your edits today, straight from your own record (never from the script). since: the ones the script may not have. */
+function todayBox(p, list, edits, since) {
+  const everywhere = state.edits && state.edits.sheet === list?.link?.spreadsheetId;
+  return html`<div class="endorse-today">
+    <p class="endorse-today__title">${icon('edit')}Your edits today${edits.length ? ` (${edits.length})` : ''}</p>
+    ${edits.map((e) => html`<div class="endorse-today__item">
+      <p class="endorse-today__what">${e.label}${e.time ? ` · ${clock(e.time)}` : ''}${since.includes(e) ? html` <span class="endorse-today__new">after the script</span>` : ''}</p>
+      ${e.after ? html`<p class="endorse-today__text"><span class="endorse-today__tag">Now</span>${e.after}</p>` : ''}
+      ${e.before ? html`<p class="endorse-today__text is-old"><span class="endorse-today__tag">Removed</span><s>${e.before}</s></p>` : ''}
+    </div>`)}
+    ${edits.length ? '' : html`<p class="hylos__empty">${everywhere ? 'No edits recorded today for this patient.' : 'No edits today on this device.'}</p>`}
+    ${everywhere ? '' : html`<p class="endorse-today__src">Only edits made on this device: the logsheet’s EDITS tab couldn’t be read.</p>`}
+  </div>`;
+}
+
+/** The Endorse card: today's script; an old or undated one stays hidden until you ask for it. */
+function endorseBody(card, p, list, text) {
+  const today = manilaDateKey();
+  const edits = editsToday(state.edits?.sheet === list?.link?.spreadsheetId ? state.edits?.rows : null, p.key ? list?.ownEditsToday(p.key) : [], p.key, today);
+  if (!card) return todayBox(p, list, edits, []);
+  const w = writtenAt(card.text, today);
+  const age = scriptAge(w, today);
+  const when = w ? `${wardDay(w.date)}${w.time ? `, ${clock(w.time)}` : ''}` : '';
+  const warn = (title, more) => html`<div class="endorse-warn" role="alert"><p class="endorse-warn__title">${icon('info')}${title}</p><p>${more}</p></div>`;
+  if (age !== 'today') {
+    const shown = revealed.has(revealKey(card));
+    return html`${warn(age === 'none' ? 'NO DATE ON THIS SCRIPT' : 'NOT TODAY’S SCRIPT', age === 'none'
+      ? 'It has no “Written” date the app can read, so it may be old.' : age === 'future' ? `It’s dated ${when}, which hasn’t come yet.` : `Written ${when}. The patient may have changed since.`)}
+      <button type="button" class="btn btn--sm endorse-reveal" data-dact="endorse-reveal" data-focus="b-endorse-reveal">${shown ? 'Hide this script' : 'Show it anyway'}</button>
+      ${shown ? html`<div class="hylos__card hylos--red endorse-old">${text}</div>` : ''}
+      ${todayBox(p, list, edits, [])}`;
+  }
+  const since = editsSince(edits, w);
+  const copy = copiedFrom(card, today);
+  return html`${copy ? warn('SAME WORDS AS AN OLDER SCRIPT', `Only the date is new: it matches the script written ${wardDay(copy)}. Check that it was really updated.`) : ''}
+    ${since.length ? html`<div class="endorse-warn endorse-warn--since" role="status"><p class="endorse-warn__title">${icon('edit')}${w.time ? 'You edited this patient after this script' : 'This script has no time'}</p><p>${w.time
+      ? `It was written at ${clock(w.time)}, so it may not have these:` : 'It may not have these edits from today:'} ${[...new Set(since.map((e) => e.label))].join(', ')}.</p></div>`
+      : !copy ? html`<p class="endorse-ok">${icon('check')}Written today${w.time ? `, ${clock(w.time)}` : ''}</p>` : ''}
+    <div class="hylos__card hylos--blue">${text}</div>
+    ${todayBox(p, list, edits, since)}`;
+}
+
+const revealKey = (card) => `${manilaDateKey()}|${printKey(card)}|${scriptPrint(card.text)}`;
+
+function deckCard(d, p, list) {
   if (!d.open) return '';
   const err = d.error ? html`<p class="note ward-note--warn">${icon('info')}<span>${d.error}${d.cache ? ' Showing what was read last.' : ''}</span></p>` : '';
   const section = (body) => html`<section class="hylos hylos--deck-${d.id}" aria-live="polite">
@@ -170,37 +257,50 @@ function deckCard(d, p) {
   const { cards } = d.cache;
   const card = cardFor(cards, p.name);
   if (!card) {
-    return section(html`<p class="hylos__empty">No ${d.name} card for ${p.name}. ${cards.length ? `${d.name} has ${cards.length} card${cards.length === 1 ? '' : 's'}, none with this name.` : `The ${d.tab} tab is empty.`}</p>`);
+    return section(html`<p class="hylos__empty">No ${d.name} card for ${p.name}. ${cards.length ? `${d.name} has ${cards.length} card${cards.length === 1 ? '' : 's'}, none with this name.` : `The ${d.tab} tab is empty.`}</p>${d.id === 'endorse' ? endorseBody(null, p, list) : ''}`);
   }
   const body = card.marks?.length
     ? card.marks.map(([t, on]) => (on ? html`<strong class="hylos__mark">${t}</strong>` : html`${t}`))
     : html`${card.text}`;
-  return section(html`<div class="hylos__card hylos--${d.id === 'endorse' ? 'blue' : toneOf(card)}">${body}</div>`);
+  return section(d.id === 'endorse' ? endorseBody(card, p, list, body) : html`<div class="hylos__card hylos--${toneOf(card)}">${body}</div>`);
 }
 
 /** The cards under the bar, for the buttons that are on. */
-export const hylosCards = (p) => Object.values(DECKS).map((d) => deckCard(d, p));
+export const hylosCards = (p, list) => Object.values(DECKS).map((d) => deckCard(d, p, list));
+
+const isStale = (d) => !d.cache || Date.now() - Date.parse(d.cache.fetchedAt) > FRESH_MS;
+
+/** Another patient's page: read the open cards again when they're more than a minute old. */
+export const hylosFresh = (redraw, list) => Promise.all(Object.values(DECKS).filter((d) => d.open && isStale(d)).map((d) => load(d, redraw, list)));
 
 /** Is this button one of ours ("hylos", "endorse-refresh"…)? */
 export const isHylosAct = (act) => Object.hasOwn(DECKS, act.split('-')[0]);
 
 /** Urgent or Endorse (or Refresh / Change link under one) was pressed. redraw() redraws the patient page. */
-export async function hylosAction(act, redraw) {
+export async function hylosAction(act, redraw, list, p) {
   await ready();
   const [id, op] = act.split('-');
   const deck = DECKS[id];
+  if (op === 'reveal') {
+    const card = cardFor(deck.cache?.cards, p?.name);
+    if (!card) return;
+    const key = revealKey(card);
+    if (!revealed.delete(key)) revealed.add(key);
+    redraw();
+    return;
+  }
   if (op === 'link') {
     if (!(await askLink())) return;
-    await Promise.all(Object.values(DECKS).filter((d) => d.open).map((d) => load(d, redraw)));
+    await Promise.all(Object.values(DECKS).filter((d) => d.open).map((d) => load(d, redraw, list)));
     return;
   }
   if (op === 'refresh') {
-    await load(deck, redraw);
+    await load(deck, redraw, list);
     return;
   }
   if (!deck.open && !state.link && !(await askLink())) return;
   deck.open = !deck.open;
   redraw();
-  const stale = !deck.cache || Date.now() - Date.parse(deck.cache.fetchedAt) > FRESH_MS;
-  if (deck.open && stale) await load(deck, redraw);
+  // Endorse also needs today's edits: read again when they haven't been (the scripts are kept between visits, the edits aren't)
+  if (deck.open && (isStale(deck) || (deck.id === 'endorse' && !state.edits))) await load(deck, redraw, list);
 }

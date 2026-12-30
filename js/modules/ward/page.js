@@ -30,7 +30,7 @@ import { removeList, renameList } from './manage.js';
 import { keepNotes, mountNotes, notesSlot } from './notes.js';
 import { historyClosed, historySlot, keepHistory, mountHistory } from './history.js';
 import { openReferral, openReport, openReportSetup } from './report-page.js';
-import { hylosAction, hylosButtons, hylosCards, isHylosAct } from './hylos.js';
+import { hylosAction, hylosButtons, hylosCards, hylosFresh, isHylosAct } from './hylos.js';
 import { ctClosed, ctSlot, keepCt, mountCt } from '../ct/viewer.js';
 import { cxrClosed, cxrSlot, keepCxr, mountCxr } from '../cxr/viewer.js';
 
@@ -946,7 +946,7 @@ function detailBody(p, v, { editing = false } = {}) {
     <div class="ptb__main">
       ${v.hidden.rounded ? '' : roundsBox(p, v)}
       ${patientNav(p, v)}
-      <div class="ptb__edits">${editsBar(v, p)}${hylosCards(p)}</div>
+      <div class="ptb__edits">${editsBar(v, p)}${hylosCards(p, current())}</div>
       ${notesSlot('patient')}
       ${editing ? boardSetup(v, board, byCol) : ''}
       <div class="ptb ptb--c${board.cols} ptb--w${board.wide}${editing ? ' is-editing' : ''}">
@@ -1050,6 +1050,7 @@ async function openPatient(openId) {
     dialog.querySelector('.dlg__panel')?.scrollTo?.({ top: 0 });
     dialog.querySelectorAll('[data-freeze]').forEach((el) => { el.scrollTop = 0; });
     dialog.scrollTo?.({ top: 0 });
+    hylosFresh(redraw, current());
     announce(`${next.name}`);
   };
   /** ← and → on a keyboard, unless you're typing or another pop-up is on top. */
@@ -1148,7 +1149,7 @@ async function openPatient(openId) {
         } else if (act === 'rename') {
           await editName(now);
         } else if (isHylosAct(act)) {
-          await hylosAction(act, redraw);
+          await hylosAction(act, redraw, current(), now);
         } else if (act === 'edit') {
           if (button.dataset.col === current()?.view().locationCol) await editLocation(now, button.dataset.col);
           else await editText(now, button.dataset.col);
