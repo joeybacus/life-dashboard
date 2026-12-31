@@ -159,8 +159,8 @@ const roundsSpan = (L) => `${roundsCols(L)[0]}–${roundsCols(L)[2]}`;
 function linkedBody(v) {
   return html`${banners(v)}
     ${v.hidden.rounded ? '' : roundsCard(v)}
-    ${v.cache && v.patients.length ? patientPicker(v) : ''}
     ${notesSlot('list')}
+    ${v.cache && v.patients.length ? patientPicker(v) : ''}
     ${statusLine(v)}
     ${v.cache && v.patients.length ? arrangeBar(v) : ''}
     ${v.cache && v.patients.length ? editsBar(v) : ''}
@@ -945,9 +945,9 @@ function detailBody(p, v, { editing = false } = {}) {
     </header>
     <div class="ptb__main">
       ${v.hidden.rounded ? '' : roundsBox(p, v)}
+      ${notesSlot('patient')}
       ${patientNav(p, v)}
       <div class="ptb__edits">${editsBar(v, p)}${hylosCards(p, current())}</div>
-      ${notesSlot('patient')}
       ${editing ? boardSetup(v, board, byCol) : ''}
       <div class="ptb ptb--c${board.cols} ptb--w${board.wide}${editing ? ' is-editing' : ''}">
         ${top.length ? html`<div class="ptb__top">${top}</div>` : ''}
