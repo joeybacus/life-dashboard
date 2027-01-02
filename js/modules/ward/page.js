@@ -797,18 +797,29 @@ function hxLine(p) {
   };
 }
 
+/** The R in a patient's box: their PE / Services on Board box (by its heading) mentions Rehab. */
+const SERVICES_RE = /servic|\bpe\b/i;
+const REHAB_RE = /\brehab/i;
+function rehabMark(p, v) {
+  const on = v.columns.some((c) => c.readable && c.type !== 'check' && SERVICES_RE.test(c.label ?? '') && REHAB_RE.test(p.cells[c.col] ?? ''));
+  return on
+    ? { cls: ' has-rehab', mark: html`<span class="ptn__rehab" aria-hidden="true">R</span>`, tip: ' · Rehab' }
+    : { cls: '', mark: '', tip: '' };
+}
+
 /** On the list's page: one box per patient by location, their surname above it — tap either to open that patient. */
 function patientPicker(v) {
   const order = locationOrder(v);
   const box = (x, i) => {
     const done = x.p.rounded && !v.hidden.rounded;
     const hx = hxLine(x.p);
-    const tip = `${x.p.name || x.p.hn} · ${x.where}${done ? ' · rounded' : ''}${hx.tip}`;
+    const rehab = rehabMark(x.p, v);
+    const tip = `${x.p.name || x.p.hn} · ${x.where}${done ? ' · rounded' : ''}${rehab.tip}${hx.tip}`;
     const surname = (x.p.name || x.p.hn || '').split(',')[0].trim() || '—';
     return html`<div class="ward-pick__cell">
       <span class="ward-pick__name" data-action="ward:open" data-id="${x.p.id}" aria-hidden="true" title="${x.p.name || x.p.hn}">${surname}</span>
-      <button type="button" class="ptn__box${done ? ' is-done' : ''}${x.p.location ? '' : ' is-none'}" data-action="ward:open" data-id="${x.p.id}" data-focus="pick-${x.p.id}" aria-label="${i + 1} of ${order.length}: ${tip}" title="${tip}">
-        ${x.tag ? html`<span class="ptn__tag">${x.tag}</span>` : ''}<span class="ptn__bed">${x.p.location ? x.label : 'No bed'}</span>${hx.line}
+      <button type="button" class="ptn__box${done ? ' is-done' : ''}${x.p.location ? '' : ' is-none'}${rehab.cls}" data-action="ward:open" data-id="${x.p.id}" data-focus="pick-${x.p.id}" aria-label="${i + 1} of ${order.length}: ${tip}" title="${tip}">
+        ${rehab.mark}${x.tag ? html`<span class="ptn__tag">${x.tag}</span>` : ''}<span class="ptn__bed">${x.p.location ? x.label : 'No bed'}</span>${hx.line}
       </button>
     </div>`;
   };
@@ -889,14 +900,15 @@ function patientNav(p, v) {
   };
   const box = (x, i) => {
     const here = i === at;
-    const cls = `ptn__box${here ? ' is-here' : ''}${x.p.rounded && !v.hidden.rounded ? ' is-done' : ''}${x.p.location ? '' : ' is-none'}`;
+    const rehab = rehabMark(x.p, v);
+    const cls = `ptn__box${here ? ' is-here' : ''}${x.p.rounded && !v.hidden.rounded ? ' is-done' : ''}${x.p.location ? '' : ' is-none'}${rehab.cls}`;
     const hx = hxLine(x.p);
-    const tip = `${who(x)} · ${x.where}${x.p.rounded && !v.hidden.rounded ? ' · rounded' : ''}${hx.tip}`;
+    const tip = `${who(x)} · ${x.where}${x.p.rounded && !v.hidden.rounded ? ' · rounded' : ''}${rehab.tip}${hx.tip}`;
     const surname = (x.p.name || x.p.hn || '').split(',')[0].trim() || '—';
     return html`<div class="ward-pick__cell">
       <span class="ward-pick__name${here ? ' is-here' : ''}" data-dact="go" data-id="${x.p.id}" aria-hidden="true" title="${who(x)}">${surname}</span>
       <button type="button" class="${cls}"${here ? raw(' aria-current="true"') : ''} data-dact="go" data-id="${x.p.id}" data-focus="n-box-${x.p.id}" aria-label="${i + 1} of ${order.length}: ${tip}" title="${tip}">
-        ${x.tag ? html`<span class="ptn__tag">${x.tag}</span>` : ''}<span class="ptn__bed">${x.p.location ? x.label : 'No bed'}</span>${hx.line}
+        ${rehab.mark}${x.tag ? html`<span class="ptn__tag">${x.tag}</span>` : ''}<span class="ptn__bed">${x.p.location ? x.label : 'No bed'}</span>${hx.line}
       </button>
     </div>`;
   };
@@ -956,8 +968,8 @@ function detailBody(p, v, { editing = false } = {}) {
       </div>
     </header>
     <div class="ptb__main">
-      ${v.hidden.rounded ? '' : roundsBox(p, v)}
       ${notesSlot('patient')}
+      ${v.hidden.rounded ? '' : roundsBox(p, v)}
       ${patientNav(p, v)}
       <div class="ptb__edits">${editsBar(v, p)}${hylosCards(p, current())}</div>
       ${editing ? boardSetup(v, board, byCol) : ''}

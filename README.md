@@ -739,6 +739,9 @@ of its tabs) shown as a rounds list.
 - **History / PE line (0.11.85, no script update):** each patient's box in the location strip (list page and patient
   page) has a red line along the bottom in two halves: the left half shows when their History is filled in, the right
   half when their Admitting PE & other data is. No line means neither is.
+- **Rehab mark (0.11.86, no script update):** a small blue **R** at the left of a patient's box in the same strip means
+  their services box (any box whose heading has "Service" or "PE", like "PE/ Service on Board") mentions Rehab.
+  On a patient's page, My notes now sits above the rounds box.
 - **Private by design:** the logsheet links, the patients and the rounds history stay on each device —
   never synced to your Life Dashboard sheet, never in backup files, the app's code or its logs.
 - It works through your sync script (running as you), so sync must be set up on the device.

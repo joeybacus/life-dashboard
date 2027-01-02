@@ -490,6 +490,27 @@ button.wbadge { cursor: pointer; }
 .ptn__hx i { flex: 1; border-radius: 2px; }
 .ptn__hx .is-on { background: var(--danger); }
 .ptn__box.is-here .ptn__hx .is-on { background: #c4001a; } /* darker, to stand out on the lit green */
+/* R = referred to Rehab: at the far left of the box, or on its corner when the box is too narrow for both */
+.ptn__rehab {
+  position: absolute;
+  top: -5px;
+  left: -4px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 5px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+@container (min-width: 100px) {
+  .ptn__box.has-rehab { padding-inline: 24px; }
+  .ptn__rehab { top: calc(50% - 10px); left: 5px; }
+}
 /* Rounded: a small tick in the corner */
 .ptn__box.is-done::after {
   content: "";
@@ -523,7 +544,7 @@ button.wbadge { cursor: pointer; }
 .ward-pick__title .icon { width: .95rem; height: .95rem; }
 /* Each patient's surname sits above their bed box (two lines at most); boxes line up along the bottom.
    Used on the list's page and in the strip on each patient's page. */
-.ward-pick__cell { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; }
+.ward-pick__cell { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; container-type: inline-size; }
 .ward-pick__cell > .ptn__box { width: 100%; }
 .ward-pick__name {
   display: -webkit-box;
