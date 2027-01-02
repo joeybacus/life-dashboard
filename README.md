@@ -736,6 +736,9 @@ of its tabs) shown as a rounds list.
   TODAY'S SCRIPT** warning; one that only got a new date is flagged when this device read the older one; and your
   own edits from today show under it, with a yellow warning if you edited the patient after it was written. They come
   from the logsheet's EDITS tab (all devices) or, when that can't be read, from this device only.
+- **History / PE line (0.11.85, no script update):** each patient's box in the location strip (list page and patient
+  page) has a red line along the bottom in two halves: the left half shows when their History is filled in, the right
+  half when their Admitting PE & other data is. No line means neither is.
 - **Private by design:** the logsheet links, the patients and the rounds history stay on each device —
   never synced to your Life Dashboard sheet, never in backup files, the app's code or its logs.
 - It works through your sync script (running as you), so sync must be set up on the device.

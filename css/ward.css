@@ -470,8 +470,8 @@ button.wbadge { cursor: pointer; }
   align-items: center;
   justify-content: center;
   min-width: 0;
-  min-height: 30px;
-  padding: 3px 6px;
+  min-height: 32px;
+  padding: 3px 6px 8px;
   border-radius: 8px;
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -485,6 +485,11 @@ button.wbadge { cursor: pointer; }
 .ptn__bed { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 .ptn__tag { font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
 .ptn__box.is-none .ptn__bed { font-weight: 600; font-style: italic; }
+/* A red line along the bottom, in two halves: left = has a history, right = has an admitting PE */
+.ptn__hx { position: absolute; left: 7px; right: 7px; bottom: 3px; display: flex; gap: 4px; height: 3px; pointer-events: none; }
+.ptn__hx i { flex: 1; border-radius: 2px; }
+.ptn__hx .is-on { background: var(--danger); }
+.ptn__box.is-here .ptn__hx .is-on { background: #c4001a; } /* darker, to stand out on the lit green */
 /* Rounded: a small tick in the corner */
 .ptn__box.is-done::after {
   content: "";

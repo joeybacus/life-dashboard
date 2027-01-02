@@ -787,17 +787,28 @@ function locationOrder(v) {
   });
 }
 
+/** The red line in a patient's box: its left half shows when History is filled in, its right half when Admitting PE is. */
+function hxLine(p) {
+  const has = (part) => Boolean(p.hx?.[part]?.text?.trim());
+  const [history, pe] = [has('history'), has('pe')];
+  return {
+    line: history || pe ? html`<span class="ptn__hx" aria-hidden="true"><i class="${history ? 'is-on' : ''}"></i><i class="${pe ? 'is-on' : ''}"></i></span>` : '',
+    tip: history && pe ? ' · has history and PE' : history ? ' · has history, no PE' : pe ? ' · has PE, no history' : '',
+  };
+}
+
 /** On the list's page: one box per patient by location, their surname above it — tap either to open that patient. */
 function patientPicker(v) {
   const order = locationOrder(v);
   const box = (x, i) => {
     const done = x.p.rounded && !v.hidden.rounded;
-    const tip = `${x.p.name || x.p.hn} · ${x.where}${done ? ' · rounded' : ''}`;
+    const hx = hxLine(x.p);
+    const tip = `${x.p.name || x.p.hn} · ${x.where}${done ? ' · rounded' : ''}${hx.tip}`;
     const surname = (x.p.name || x.p.hn || '').split(',')[0].trim() || '—';
     return html`<div class="ward-pick__cell">
       <span class="ward-pick__name" data-action="ward:open" data-id="${x.p.id}" aria-hidden="true" title="${x.p.name || x.p.hn}">${surname}</span>
       <button type="button" class="ptn__box${done ? ' is-done' : ''}${x.p.location ? '' : ' is-none'}" data-action="ward:open" data-id="${x.p.id}" data-focus="pick-${x.p.id}" aria-label="${i + 1} of ${order.length}: ${tip}" title="${tip}">
-        ${x.tag ? html`<span class="ptn__tag">${x.tag}</span>` : ''}<span class="ptn__bed">${x.p.location ? x.label : 'No bed'}</span>
+        ${x.tag ? html`<span class="ptn__tag">${x.tag}</span>` : ''}<span class="ptn__bed">${x.p.location ? x.label : 'No bed'}</span>${hx.line}
       </button>
     </div>`;
   };
@@ -879,12 +890,13 @@ function patientNav(p, v) {
   const box = (x, i) => {
     const here = i === at;
     const cls = `ptn__box${here ? ' is-here' : ''}${x.p.rounded && !v.hidden.rounded ? ' is-done' : ''}${x.p.location ? '' : ' is-none'}`;
-    const tip = `${who(x)} · ${x.where}${x.p.rounded && !v.hidden.rounded ? ' · rounded' : ''}`;
+    const hx = hxLine(x.p);
+    const tip = `${who(x)} · ${x.where}${x.p.rounded && !v.hidden.rounded ? ' · rounded' : ''}${hx.tip}`;
     const surname = (x.p.name || x.p.hn || '').split(',')[0].trim() || '—';
     return html`<div class="ward-pick__cell">
       <span class="ward-pick__name${here ? ' is-here' : ''}" data-dact="go" data-id="${x.p.id}" aria-hidden="true" title="${who(x)}">${surname}</span>
       <button type="button" class="${cls}"${here ? raw(' aria-current="true"') : ''} data-dact="go" data-id="${x.p.id}" data-focus="n-box-${x.p.id}" aria-label="${i + 1} of ${order.length}: ${tip}" title="${tip}">
-        ${x.tag ? html`<span class="ptn__tag">${x.tag}</span>` : ''}<span class="ptn__bed">${x.p.location ? x.label : 'No bed'}</span>
+        ${x.tag ? html`<span class="ptn__tag">${x.tag}</span>` : ''}<span class="ptn__bed">${x.p.location ? x.label : 'No bed'}</span>${hx.line}
       </button>
     </div>`;
   };
